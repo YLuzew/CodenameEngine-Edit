@@ -170,20 +170,21 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 		{
 			if (buttonBinded)
 			{
-				if (TouchUtil.justReleased)
+				if (!FlxG.mouse.pressed)
 				{
 					bindButton = null;
 					buttonBinded = false;
 				}
 				else
-					moveButton(__activePointer(), bindButton);
+					moveButton(FlxG.mouse, bindButton);
 			}
-			else
+			else if (FlxG.mouse.justPressed)
 			{
 				control.touchPad.forEachAlive((button:TouchButton) ->
 				{
-					if (button.justPressed)
-						moveButton(__activePointer(), button);
+					if (buttonBinded || button == null) return;
+					if (FlxG.mouse.overlaps(button, ui))
+						moveButton(FlxG.mouse, button);
 				});
 			}
 			control.touchPad.forEachAlive((button:TouchButton) ->
@@ -315,18 +316,19 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 
 	function checkArrowButton(button:FlxSprite, func:Void->Void)
 	{
-		if (TouchUtil.overlaps(button))
+		final over = (button != null) && FlxG.mouse.overlaps(button, ui);
+		if (over)
 		{
-			if (TouchUtil.pressed)
+			if (FlxG.mouse.pressed)
 				button.animation.play('press');
-			if (TouchUtil.justPressed)
+			if (FlxG.mouse.justPressed)
 			{
 				if (options[curOption] == "Pad-Extra" && control.touchPad != null)
 					control.touchPad.setExtrasDefaultPos();
 				func();
 			}
 		}
-		if (TouchUtil.justReleased && button.animation.curAnim.name == 'press')
+		if (FlxG.mouse.justReleased && button.animation.curAnim != null && button.animation.curAnim.name == 'press')
 			button.animation.play('idle');
 		if (FlxG.keys.justPressed.LEFT && button == leftArrow || FlxG.keys.justPressed.RIGHT && button == rightArrow)
 			func();
@@ -336,9 +338,11 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 	{
 		if (touch == null || button == null) return;
 		bindButton = button;
-		buttonBinded = bindButton == null ? false : true;
-		bindButton.x = touch.x - Std.int(bindButton.width / 2);
-		bindButton.y = touch.y - Std.int(bindButton.height / 2);
+		buttonBinded = true;
+		// 按钮挂在 ui 相机下，必须用同一相机的坐标换算，否则拖到一半就飞出屏幕
+		final p = touch.getScreenPosition(ui, FlxPoint.get());
+		bindButton.x = Math.max(0, Math.min(p.x - bindButton.width / 2, ui.width - bindButton.width));
+		bindButton.y = Math.max(0, Math.min(p.y - bindButton.height / 2, ui.height - bindButton.height));
 		updatePosText();
 	}
 }
