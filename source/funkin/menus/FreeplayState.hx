@@ -247,6 +247,7 @@ class FreeplayState extends MusicBeatState
 			changeCoopMode(((controls.CHANGE_MODE || mobileCJustPressed("X")) ? 1 : 0)); // TODO: make this configurable
 			// putting it before so that its actually smooth
 
+			#if desktop // 手机上触摸板会被同时当成鼠标事件，这里不挡会点一下触发两个动作
 			if (FlxG.mouse.justPressed && grpSongs != null) {
 				for (index => sprite in grpSongs.members) {
 					if (curSelected != index && FlxG.mouse.overlaps(sprite)) {
@@ -255,6 +256,7 @@ class FreeplayState extends MusicBeatState
 					}
 				}
 			}
+			#end
 
 			updateOptionsAlpha();
 		}
@@ -310,7 +312,8 @@ class FreeplayState extends MusicBeatState
 		#end
 
 
-		if (controls.BACK || FlxG.mouse.justPressedRight)
+		if (controls.BACK
+			#if desktop || FlxG.mouse.justPressedRight #end)
 		{
 			CoolUtil.playMenuSFX(CANCEL, 0.7);
 			FlxG.switchState(new MainMenuState());
@@ -321,7 +324,9 @@ class FreeplayState extends MusicBeatState
 			convertChart();
 		#end
 
-		if ((controls.ACCEPT || (FlxG.mouse.justPressed && grpSongs?.members[curSelected] != null && FlxG.mouse.overlaps(grpSongs.members[curSelected])))
+		if ((controls.ACCEPT
+			#if desktop || (FlxG.mouse.justPressed && grpSongs?.members[curSelected] != null && FlxG.mouse.overlaps(grpSongs.members[curSelected])) #end
+			)
 			#if PRELOAD_ALL && !dontPlaySongThisFrame #end)
 		{
 			select();

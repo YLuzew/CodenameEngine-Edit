@@ -172,21 +172,21 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 		{
 			if (buttonBinded)
 			{
-				if (!FlxG.mouse.pressed)
+				if (TouchUtil.justReleased || !TouchUtil.pressed)
 				{
 					bindButton = null;
 					buttonBinded = false;
 				}
 				else
-					moveButton(FlxG.mouse, bindButton);
+					moveButton(__activePointer(), bindButton);
 			}
-			else if (FlxG.mouse.justPressed)
+			else if (TouchUtil.justPressed)
 			{
 				control.touchPad.forEachAlive((button:TouchButton) ->
 				{
 					if (buttonBinded || button == null) return;
-					if (FlxG.mouse.overlaps(button, ui))
-						moveButton(FlxG.mouse, button);
+					if (TouchUtil.overlaps(button, ui))
+						moveButton(__activePointer(), button);
 				});
 			}
 			control.touchPad.forEachAlive((button:TouchButton) ->
@@ -313,24 +313,27 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 	function __activePointer():flixel.input.FlxPointer
 	{
 		final t = TouchUtil.touch;
-		return (t != null) ? t : FlxG.mouse;
+		if (t != null) return t;
+		// FlxTouch 拿不到时才退回 mouse（部分机型 OpenFL 会把触摸同步过去）
+		return FlxG.mouse;
 	}
 
 	function checkArrowButton(button:FlxSprite, func:Void->Void)
 	{
-		final over = (button != null) && FlxG.mouse.overlaps(button, ui);
+		// 用 FlxTouch 判定（Exit&Save 能点证明触摸数据是通的），坐标走 ui 相机
+		final over = (button != null) && TouchUtil.overlaps(button, ui);
 		if (over)
 		{
-			if (FlxG.mouse.pressed)
+			if (TouchUtil.pressed)
 				button.animation.play('press');
-			if (FlxG.mouse.justPressed)
+			if (TouchUtil.justPressed)
 			{
 				if (options[curOption] == "Pad-Extra" && control.touchPad != null)
 					control.touchPad.setExtrasDefaultPos();
 				func();
 			}
 		}
-		if (FlxG.mouse.justReleased && button.animation.curAnim != null && button.animation.curAnim.name == 'press')
+		if (TouchUtil.justReleased && button.animation.curAnim != null && button.animation.curAnim.name == 'press')
 			button.animation.play('idle');
 		if (FlxG.keys.justPressed.LEFT && button == leftArrow || FlxG.keys.justPressed.RIGHT && button == rightArrow)
 			func();
