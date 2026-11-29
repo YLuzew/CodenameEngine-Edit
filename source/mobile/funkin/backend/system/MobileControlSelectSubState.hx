@@ -54,7 +54,9 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 
 		FlxG.mouse.visible = !FlxG.onMobile;
 
-		ui = new FlxCamera();
+		// 关键：FlxCamera 默认宽高是 0，尺寸不给的话 touch.getWorldPosition(ui) 全是错的，
+		// 结果就是「只有走默认相机的 FlxButton（Exit & Save）能点，其它全失灵」
+		ui = new FlxCamera(0, 0, FlxG.width, FlxG.height);
 		ui.bgColor.alpha = 0;
 		ui.alpha = 0;
 		FlxG.cameras.add(ui, false);
