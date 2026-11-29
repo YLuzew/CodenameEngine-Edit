@@ -176,14 +176,14 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 					buttonBinded = false;
 				}
 				else
-					moveButton(TouchUtil.touch, bindButton);
+					moveButton(__activePointer(), bindButton);
 			}
 			else
 			{
 				control.touchPad.forEachAlive((button:TouchButton) ->
 				{
 					if (button.justPressed)
-						moveButton(TouchUtil.touch, button);
+						moveButton(__activePointer(), button);
 				});
 			}
 			control.touchPad.forEachAlive((button:TouchButton) ->
@@ -306,6 +306,13 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 			positionText.visible = positionTextBg.visible = false;
 	}
 
+	/** Edit 里 FlxG.touches 可能为空，退回 FlxG.mouse（Android 上触摸会同步到它） **/
+	function __activePointer():flixel.input.FlxPointer
+	{
+		final t = TouchUtil.touch;
+		return (t != null) ? t : FlxG.mouse;
+	}
+
 	function checkArrowButton(button:FlxSprite, func:Void->Void)
 	{
 		if (TouchUtil.overlaps(button))
@@ -325,8 +332,9 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 			func();
 	}
 
-	function moveButton(touch:FlxTouch, button:TouchButton):Void
+	function moveButton(touch:flixel.input.FlxPointer, button:TouchButton):Void
 	{
+		if (touch == null || button == null) return;
 		bindButton = button;
 		buttonBinded = bindButton == null ? false : true;
 		bindButton.x = touch.x - Std.int(bindButton.width / 2);

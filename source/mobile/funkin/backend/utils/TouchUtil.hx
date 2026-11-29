@@ -19,6 +19,9 @@ class TouchUtil
 	public static function overlaps(object:FlxObject, ?camera:FlxCamera):Bool
 	{
 		var cam = (camera != null) ? camera : object.camera;
+		// Edit 里 FlxG.touches 有时读不到（触摸被别的体系接管），mouse 兜底
+		if (FlxG.mouse.overlaps(object, cam))
+			return true;
 		for (touch in FlxG.touches.list)
 			if (touch.overlaps(object, cam))
 				return true;
@@ -45,6 +48,7 @@ class TouchUtil
 	@:noCompletion
 	private static function get_pressed():Bool
 	{
+		if (FlxG.mouse.pressed) return true;
 		for (touch in FlxG.touches.list)
 			if (touch.pressed)
 				return true;
@@ -55,6 +59,7 @@ class TouchUtil
 	@:noCompletion
 	private static function get_justPressed():Bool
 	{
+		if (FlxG.mouse.justPressed) return true;
 		for (touch in FlxG.touches.list)
 			if (touch.justPressed)
 				return true;
@@ -65,6 +70,7 @@ class TouchUtil
 	@:noCompletion
 	private static function get_justReleased():Bool
 	{
+		if (FlxG.mouse.justReleased) return true;
 		for (touch in FlxG.touches.list)
 			if (touch.justReleased)
 				return true;

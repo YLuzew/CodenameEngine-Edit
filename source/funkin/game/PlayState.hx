@@ -1611,7 +1611,7 @@
 		{
 			#if TOUCH_CONTROLS
 			// 每帧校正：键位位置 + 触摸热区，避免被别处改写或与箭头脱节
-			if (mobile.funkin.backend.utils.MobileData.mode == 4) {
+			if (mobile.funkin.backend.utils.MobileData.mode == 4 && !qqqeb) {
 				for (sl in strumLines.members) alignOfficialStrumline(sl, officialSpacing);
 				alignOfficialHints();
 			}
@@ -2194,7 +2194,7 @@
 			note.wasGoodHit = true;
 
 			// 照搬 Psych Engine 的 hitsound：只在玩家命中时播放（对手 auto-hit 不响）
-			if (strumLine != null && !strumLine.cpu
+			if (strumLine != null && !strumLine.cpu && !note.isSustainNote
 				&& Options.hitsoundVolume > 0 && Options.hitsound != null && Options.hitsound != "None")
 				FlxG.sound.play(Paths.sound(Options.hitsound), Options.hitsoundVolume);
 
