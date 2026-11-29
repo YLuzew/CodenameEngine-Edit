@@ -3,6 +3,8 @@
 > **个人修改版。** 这是 [@辕卢泽](https://b23.tv/QMLskcX) 做的 Codename Engine 移动端修改版，基于橙子的移动端分支改出来 —— 不是官方版本。目前以自己使用为主，后续会整理成正式发行版。
 >
 > 想要原版请去上游；这里的改动、问题反馈和更新节奏都以这份分支为准。
+>
+> **名字是临时的。** 以后可能会改，比如 **The Yuan Engine** 或 **Star Fall Engine** —— 真改了会在 README 最上面写明，仓库地址和包名尽量不动。
 
 改动集中在 **Android 进歌加载性能**、**模组自定义 state 加载** 与 **移动端触摸板体系**，附带一条能直接出 APK 的 GitHub Actions 流水线。
 
@@ -263,6 +265,7 @@ addons/ mods/ adb/ key.keystore/ project.xml/ shell.nix/ ...
 | 作者 | B站 [@辕卢泽](https://b23.tv/QMLskcX) |
 | 包名 | `com.luzew.codename.edit` |
 | 用途 | 移动端体验（触摸板/键位布局）+ 进歌性能与模组兼容性修补 |
+| 名称 | 现在叫 CodenameEngine-Edit；以后可能改名，例如 **The Yuan Engine** 或 **Star Fall Engine** |
 | 反馈 | 提 issue 或 B 站留言都行；纯上游的问题请回 `azmlpoh/CodenameEngine-Mobile` 或 `CodenameCrew/CodenameEngine` |
 
 ## 5. 改动记录
