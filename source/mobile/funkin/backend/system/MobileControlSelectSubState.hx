@@ -172,7 +172,7 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 		{
 			if (buttonBinded)
 			{
-				if (TouchUtil.justReleased || !TouchUtil.pressed)
+				if (__anyJustReleased() || !__anyPressed())
 				{
 					bindButton = null;
 					buttonBinded = false;
@@ -180,12 +180,12 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 				else
 					moveButton(__activePointer(), bindButton);
 			}
-			else if (TouchUtil.justPressed)
+			else if (__anyJustPressed())
 			{
 				control.touchPad.forEachAlive((button:TouchButton) ->
 				{
 					if (buttonBinded || button == null) return;
-					if (TouchUtil.overlaps(button, ui))
+					if (__touchOverlaps(button, ui))
 						moveButton(__activePointer(), button);
 				});
 			}
@@ -312,28 +312,59 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 	/** Edit 里 FlxG.touches 可能为空，退回 FlxG.mouse（Android 上触摸会同步到它） **/
 	function __activePointer():flixel.input.FlxPointer
 	{
-		final t = TouchUtil.touch;
+		final t = __firstTouch();
 		if (t != null) return t;
 		// FlxTouch 拿不到时才退回 mouse（部分机型 OpenFL 会把触摸同步过去）
 		return FlxG.mouse;
 	}
 
+	/** 直连 FlxG.touches 的判定（编辑器 UI 一直这么用，手机上可用） **/
+	function __touchOverlaps(obj:FlxSprite, cam:FlxCamera):Bool
+	{
+		if (obj == null) return false;
+		for (t in FlxG.touches.list) {
+			if (t == null) continue;
+			if (obj.overlapsPoint(t.getWorldPosition(cam, FlxPoint.weak()), true, cam)) return true;
+		}
+		return false;
+	}
+
+	function __anyPressed():Bool {
+		for (t in FlxG.touches.list) if (t != null && t.pressed) return true;
+		return false;
+	}
+
+	function __anyJustPressed():Bool {
+		for (t in FlxG.touches.list) if (t != null && t.justPressed) return true;
+		return false;
+	}
+
+	function __anyJustReleased():Bool {
+		for (t in FlxG.touches.list) if (t != null && t.justReleased) return true;
+		return false;
+	}
+
+	function __firstTouch():FlxTouch {
+		for (t in FlxG.touches.list) if (t != null) return t;
+		return null;
+	}
+
 	function checkArrowButton(button:FlxSprite, func:Void->Void)
 	{
 		// 用 FlxTouch 判定（Exit&Save 能点证明触摸数据是通的），坐标走 ui 相机
-		final over = (button != null) && TouchUtil.overlaps(button, ui);
+		final over = (button != null) && __touchOverlaps(button, ui);
 		if (over)
 		{
-			if (TouchUtil.pressed)
+			if (__anyPressed())
 				button.animation.play('press');
-			if (TouchUtil.justPressed)
+			if (__anyJustPressed())
 			{
 				if (options[curOption] == "Pad-Extra" && control.touchPad != null)
 					control.touchPad.setExtrasDefaultPos();
 				func();
 			}
 		}
-		if (TouchUtil.justReleased && button.animation.curAnim != null && button.animation.curAnim.name == 'press')
+		if (__anyJustReleased() && button.animation.curAnim != null && button.animation.curAnim.name == 'press')
 			button.animation.play('idle');
 		if (FlxG.keys.justPressed.LEFT && button == leftArrow || FlxG.keys.justPressed.RIGHT && button == rightArrow)
 			func();
