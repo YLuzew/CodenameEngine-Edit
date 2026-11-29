@@ -380,6 +380,14 @@ class Script extends FlxBasic implements IFlxDestroyable {
 	 * @param parameters (Optional) Parameters of the function.
 	 * @return Result (if void, then null)
 	 */
+	/**
+	 * 官方 1.1.0-rc4 新增：用单个参数调用脚本函数。
+	**/
+	public function callOne(func:String, arg:Dynamic):Dynamic
+	{
+		return call(func, [arg]);
+	}
+
 	public function call(func:String, ?parameters:Array<Dynamic>):Dynamic {
 		var oldScript = curScript;
 		curScript = this;

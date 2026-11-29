@@ -304,6 +304,15 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 	 */
 	public var stateScripts:ScriptPack;
 
+	/**
+	 * 官方 1.1.0-rc4 新增：用单个参数调用 state 脚本的函数。
+	**/
+	public function callOne(name:String, arg:Dynamic, ?defaultVal:Dynamic):Dynamic {
+		if (stateScripts != null)
+			return stateScripts.callOne(name, arg);
+		return defaultVal;
+	}
+
 	public var scriptsAllowed:Bool = true;
 
 	public static var lastScriptName:String = null;
