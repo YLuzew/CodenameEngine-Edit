@@ -314,11 +314,11 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 	{
 		final t = __firstTouch();
 		if (t != null) return t;
-		// FlxTouch 拿不到时才退回 mouse（部分机型 OpenFL 会把触摸同步过去）
 		return FlxG.mouse;
 	}
 
 	/** 直连 FlxG.touches 的判定（编辑器 UI 一直这么用，手机上可用） **/
+	/** FlxTouch 与 mouse 双通道并集：哪条通就用哪条，不再赌单一通道 **/
 	function __touchOverlaps(obj:FlxSprite, cam:FlxCamera):Bool
 	{
 		if (obj == null) return false;
@@ -326,22 +326,22 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 			if (t == null) continue;
 			if (obj.overlapsPoint(t.getWorldPosition(cam, FlxPoint.weak()), true, cam)) return true;
 		}
-		return false;
+		return FlxG.mouse.overlaps(obj, cam);
 	}
 
 	function __anyPressed():Bool {
 		for (t in FlxG.touches.list) if (t != null && t.pressed) return true;
-		return false;
+		return FlxG.mouse.pressed;
 	}
 
 	function __anyJustPressed():Bool {
 		for (t in FlxG.touches.list) if (t != null && t.justPressed) return true;
-		return false;
+		return FlxG.mouse.justPressed;
 	}
 
 	function __anyJustReleased():Bool {
 		for (t in FlxG.touches.list) if (t != null && t.justReleased) return true;
-		return false;
+		return FlxG.mouse.justReleased;
 	}
 
 	function __firstTouch():FlxTouch {
