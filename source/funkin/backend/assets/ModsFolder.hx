@@ -71,6 +71,7 @@ class ModsFolder {
 	 */
 	public static function switchMod(mod:String) {
 		Options.lastLoadedMod = currentModFolder = mod;
+		Paths.resetExistingPathCache();
 		reloadMods();
 		if(mod == null) {
 			mod = "(default)";
@@ -96,9 +97,15 @@ class ModsFolder {
 		#if MOD_SUPPORT
 		for (ext in Flags.ALLOWED_ZIP_EXTENSIONS) {
 			if (!FileSystem.exists('$path.$ext')) continue;
-			return loadLibraryFromZip('$path'.toLowerCase(), '$path.$ext', force, modName);
+			final lib = loadLibraryFromZip('$path'.toLowerCase(), '$path.$ext', force, modName);
+			// [IC-EDIT] 新库刚挂上来：之前 Paths 记下的「这个文件不存在」全部作废，
+			// 否则模组里的 source/、data/states/ 会因为早期的 miss 缓存而永久失效。
+			Paths.resetExistingPathCache();
+			return lib;
 		}
-		return loadLibraryFromFolder('$path'.toLowerCase(), '$path', force, modName);
+		final lib = loadLibraryFromFolder('$path'.toLowerCase(), '$path', force, modName);
+		Paths.resetExistingPathCache();
+		return lib;
 
 		#else
 		return null;
