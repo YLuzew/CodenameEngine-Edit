@@ -166,7 +166,7 @@ class Chart {
 	}
 
 	// ------------------------------------------------------------------
-	// [IC-EDIT] 谱面解析缓存
+	// [Y-E] 谱面解析缓存
 	//
 	// 原实现每次都重走一遍：Paths.chart() 查路径 → Assets.exists() → Assets.getText()
 	// → Json.parse → 整段 CHART CONVERSION（LEGACY 要逐 section 逐 note 转）

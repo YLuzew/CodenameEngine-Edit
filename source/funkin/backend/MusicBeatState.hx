@@ -360,14 +360,14 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 					stateScripts.add(script);
 					script.load();
 				}
-				// ===== [IC-EDIT] 兼容「单文件」state 脚本 data/states/<StateName>.hx =====
+				// ===== [Y-E] 兼容「单文件」state 脚本 data/states/<StateName>.hx =====
 				// 原版只认 data/states/<StateName>/LIB_<modName>.hx（由 ModsFolderLibrary.__parseAsset
 				// 重写成 <StateName>.hx），但绝大多数模组用的是单文件结构，
 				// 结果 LIB_ 拼出来的路径永远不存在 → DummyScript → 自定义 state 全黑。
 				if (stateScripts.scripts.length == 0) {
 					var plainPath = Paths.script('data/states/${scriptName}');
 					var plainScript:Script = (plainPath != null) ? Script.create(plainPath) : null;
-					// [IC-EDIT] Assets 层拿不到时，直接扫模组目录找单文件 / 目录内的脚本
+					// [Y-E] Assets 层拿不到时，直接扫模组目录找单文件 / 目录内的脚本
 					if (plainScript == null || plainScript is DummyScript) {
 						var found = __findModStateScript(scriptName);
 						if (found != null) {
@@ -375,12 +375,12 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 						}
 					}
 					if (plainScript != null && !(plainScript is DummyScript)) {
-						trace('[IC-EDIT] state script $scriptName -> ${plainScript.fileName}');
+						trace('[Y-E] state script $scriptName -> ${plainScript.fileName}');
 						plainScript.remappedNames.set(plainScript.fileName, plainScript.fileName);
 						stateScripts.add(plainScript);
 						plainScript.load();
 					} else {
-						trace('[IC-EDIT] state script $scriptName NOT FOUND');
+						trace('[Y-E] state script $scriptName NOT FOUND');
 					}
 				}
 			}
@@ -390,7 +390,7 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		}
 	}
 
-	// [IC-EDIT] 直接扫模组目录找 state 脚本，绕开 Assets / Paths 的路径判断。支持：
+	// [Y-E] 直接扫模组目录找 state 脚本，绕开 Assets / Paths 的路径判断。支持：
 	//   data/states/<X>.hx            单文件
 	//   data/states/<X>/LIB_<mod>.hx  官方库结构
 	//   data/states/<X>/<任意>.hx      目录内第一个脚本
@@ -421,7 +421,7 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 				}
 			}
 		} catch (e:Dynamic) {
-			trace('[IC-EDIT] __findModStateScript fail $stateName :: $e');
+			trace('[Y-E] __findModStateScript fail $stateName :: $e');
 		}
 		return null;
 	}

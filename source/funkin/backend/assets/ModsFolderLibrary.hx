@@ -60,7 +60,7 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
         return e;
     }
 
-    // ===== [IC-EDIT] 补 getText =====
+    // ===== [Y-E] 补 getText =====
     // 基类 lime.utils.AssetLibrary.getText 默认返回 null（只认 manifest 里的 asset），
     // 而 HScript 的 import 与 Script.create 都走 Assets.getText。
     // 结果：模组 source/*.hx 与 data/states/*.hx 明明 exists() 命中，getText 却拿不到内容，
@@ -70,7 +70,7 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
         if (id == null) return null;
         if (!exists(id, "TEXT")) {
             if (id.indexOf(".hx") != -1 || id.indexOf(".hxs") != -1 || id.indexOf(".hscript") != -1)
-                trace('[IC-EDIT] mod getText MISS $libName :: $id (prefix=$prefix)');
+                trace('[Y-E] mod getText MISS $libName :: $id (prefix=$prefix)');
             return null;
         }
         var path = getAssetPath();
@@ -79,11 +79,11 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
         try {
             result = sys.io.File.getContent(path);
         } catch (e:Dynamic) {
-            trace('[IC-EDIT] mod getText READ-FAIL $path :: $e');
+            trace('[Y-E] mod getText READ-FAIL $path :: $e');
             return null;
         }
         if (id.indexOf(".hx") != -1 || id.indexOf(".hxs") != -1 || id.indexOf(".hscript") != -1)
-            trace('[IC-EDIT] mod getText OK $libName :: $id -> ${result == null ? "null" : Std.string(result.length) + " chars"}');
+            trace('[Y-E] mod getText OK $libName :: $id -> ${result == null ? "null" : Std.string(result.length) + " chars"}');
         return result;
     }
 

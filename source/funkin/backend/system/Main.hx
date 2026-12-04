@@ -132,6 +132,8 @@ class Main extends Sprite
 		#end
 		ShaderResizeFix.init();
 		Logs.init();
+		// [Y-E] 手机屏幕控制台：跟随 Options.mobileConsole，面板在首次 push 时建
+		MobileConsole.install();
 		Paths.init();
 
 		hscript.Interp.importRedirects = funkin.backend.scripting.Script.getDefaultImportRedirects();

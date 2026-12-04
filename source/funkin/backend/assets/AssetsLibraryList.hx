@@ -64,7 +64,7 @@ class AssetsLibraryList extends AssetLibrary {
 
 	public function getAssetPathLibrary(id:String, type:Null<String>, source:AssetSource = BOTH):Null<AssetLibrary> {
 		var cacheLibraryPaths:Map<String, AssetLibrary> = null;
-		// [IC-EDIT] 提到外层：只在命中时记时间，未命中不再写负缓存
+		// [Y-E] 提到外层：只在命中时记时间，未命中不再写负缓存
 		var cacheTimePaths:Map<String, Float> = null;
 		if (Flags.PATHS_CACHE_LIFETIME != 0) {
 			// Prevent massive lags on repetitive usage, primarily with getting note sprite sheets in mania charts (usually 2k+ notes)
@@ -113,7 +113,7 @@ class AssetsLibraryList extends AssetLibrary {
 			if (shouldSkipLib(library, source)) continue;
 			if (type == null ? library.exists(id, @:privateAccess library.types.get(id)) : library.exists(id, type)) {
 				if (cacheLibraryPaths != null) cacheLibraryPaths.set(id, library);
-				// [IC-EDIT] 只有命中才记时间。原先未命中也会写 cacheTimePaths，
+				// [Y-E] 只有命中才记时间。原先未命中也会写 cacheTimePaths，
 				// 而 PATHS_CACHE_LIFETIME 为 null 时未命中分支直接 return null，
 				// 于是「启动早期查过一次的路径」永久失效 —— 模组 source/ 就是这么没的。
 				if (cacheTimePaths != null) cacheTimePaths.set(id, haxe.Timer.stamp());
@@ -272,7 +272,7 @@ class AssetsLibraryList extends AssetLibrary {
 		}
 		assetPathCacheLibrary.clear();
 		assetPathCacheTime.clear();
-		// [IC-EDIT] Paths.getExistingPath 的结果缓存也一起清，
+		// [Y-E] Paths.getExistingPath 的结果缓存也一起清，
 		// 保证 mod 重载 / 手动无缓存时两者永远不会错位。
 		Paths.resetExistingPathCache();
 	}
@@ -281,7 +281,7 @@ class AssetsLibraryList extends AssetLibrary {
 		libraries.insert(0, lib);
 		if (tag != null) lib.tag = tag;
 		else if (lib.tag == null) lib.tag = MODS;
-		// [IC-EDIT] 新库刚挂上：路径缓存里的旧结论（含「来自别的库」）作废，
+		// [Y-E] 新库刚挂上：路径缓存里的旧结论（含「来自别的库」）作废，
 		// 让它按新的库顺序重新解析，否则模组自带的 source/ 永远查不到。
 		try resetAssetPathCache() catch (e:Dynamic) {}
 		#if TRANSLATIONS_SUPPORT

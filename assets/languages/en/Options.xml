@@ -257,6 +257,9 @@
 
 		<str id="intensiveBlur-name">Intensive Blur</str>
 		<str id="intensiveBlur-desc">If checked, will use more intensive blur that may be laggier but look better.</str>
+		<!-- [Y-E] 手机屏幕控制台 -->
+		<str id="mobileConsole-name">On-screen Console</str>
+		<str id="mobileConsole-desc">Show a log panel on the top of the screen (mobile only). Useful for debugging mods without a PC.</str>
 
 		<str id="charterAutoSaves-name">Editor Autosaves</str>
 		<str id="charterAutoSaves-desc">If checked, this will autosave your files in the editor, with the settings listed below.</str>

@@ -98,7 +98,7 @@ class ModsFolder {
 		for (ext in Flags.ALLOWED_ZIP_EXTENSIONS) {
 			if (!FileSystem.exists('$path.$ext')) continue;
 			final lib = loadLibraryFromZip('$path'.toLowerCase(), '$path.$ext', force, modName);
-			// [IC-EDIT] 新库刚挂上来：之前 Paths 记下的「这个文件不存在」全部作废，
+			// [Y-E] 新库刚挂上来：之前 Paths 记下的「这个文件不存在」全部作废，
 			// 否则模组里的 source/、data/states/ 会因为早期的 miss 缓存而永久失效。
 			Paths.resetExistingPathCache();
 			return lib;

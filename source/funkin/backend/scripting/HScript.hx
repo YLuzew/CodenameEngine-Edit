@@ -43,6 +43,14 @@ class HScript extends Script {
 
 		try {
 			if(Assets.exists(rawPath)) code = Assets.getText(rawPath);
+			// [Y-E] Assets 层拿不到内容（getText 走 manifest 会返回 null）时，直接按模组库 basePath 读盘。
+			// data/states/*.hx、data/*.hx 这些单文件脚本都从这里进来。
+			if ((code == null || code.length == 0) && rawPath != null && rawPath.indexOf('assets/') == 0) {
+				var rel = rawPath.substr(7);
+				code = __readModFile(rel);
+				if (code == null)
+					trace('[Y-E] onCreate $path :: Assets 与模组目录都没读到');
+			}
 		} catch(e) Logs.error('Error while reading $path: ${Std.string(e)}');
 
 		parser = getParser();
@@ -92,13 +100,13 @@ class HScript extends Script {
 			var p = '$assetsPath.$hxExt';
 			if (__importedPaths.exists(p))
 				return true; // no need to reimport again
-			// [IC-EDIT] 不再只信 Assets.exists：模组 source/*.hx 走 Assets 层可能 exists 命中却拿不到内容，
+			// [Y-E] 不再只信 Assets.exists：模组 source/*.hx 走 Assets 层可能 exists 命中却拿不到内容，
 			// 那就直接按模组库 basePath 读文件，避免「exists 为真、code 为空」的静默失效。
 			var code:String = Assets.exists(p) ? Assets.getText(p) : null;
 			if (code == null || code.length == 0)
 				code = __readModFile('${prefix}${cl.join("/")}.$hxExt');
 			if (code != null && code.length > 0) {
-				trace('[IC-EDIT] import ${cl.join("/")}.$hxExt -> ${Std.string(code.length)} chars');
+				trace('[Y-E] import ${cl.join("/")}.$hxExt -> ${Std.string(code.length)} chars');
 				var expr:Expr = null;
 				try {
 					parser.line = 1; // fun fact: this is all you need to reuse a parser without issues. all the other vars get reset on parse.
@@ -119,7 +127,7 @@ class HScript extends Script {
 		return false;
 	}
 
-	// [IC-EDIT] 直接从已加载的模组库读文件内容，绕开 Assets 层的 manifest / 缓存 / prefix 判断
+	// [Y-E] 直接从已加载的模组库读文件内容，绕开 Assets 层的 manifest / 缓存 / prefix 判断
 	private function __readModFile(rel:String):String {
 		#if (MOD_SUPPORT && sys)
 		try {
@@ -130,7 +138,7 @@ class HScript extends Script {
 				if (sys.FileSystem.exists(full)) return sys.io.File.getContent(full);
 			}
 		} catch (e:Dynamic) {
-			trace('[IC-EDIT] __readModFile fail $rel :: $e');
+			trace('[Y-E] __readModFile fail $rel :: $e');
 		}
 		#end
 		return null;

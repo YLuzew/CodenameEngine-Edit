@@ -29,7 +29,7 @@ class Paths
 	}
 
 	// ------------------------------------------------------------------
-	// [IC-EDIT] getExistingPath 结果缓存
+	// [Y-E] getExistingPath 结果缓存
 	//
 	// 原实现每次调用都要先走一次 Assets.exists()（Android 上是真文件系统 stat），
 	// 失败后还要按 PATHS_UNIX_FIX 逐段去 assetsTree 里做大小写匹配 ——
@@ -42,7 +42,7 @@ class Paths
 	// 默认跟随 PATHS_CACHE_RESET_ON_SWITCH_STATE 一起清。
 	// ------------------------------------------------------------------
 	static var __existingPathCache:Map<String, String> = [];
-	// [IC-EDIT] 未命中单独一张表：Map.get 拿不到 null 与「不存在」的区别
+	// [Y-E] 未命中单独一张表：Map.get 拿不到 null 和「不存在」的区别
 	static var __existingPathMiss:Map<String, Bool> = [];
 
 	public static function resetExistingPathCache():Void {

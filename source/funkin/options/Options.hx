@@ -86,6 +86,8 @@ class Options
 	 * EDITORS SETTINGS
 	 */
 	public static var intensiveBlur:Bool = true;
+	// [Y-E] 手机屏幕控制台（Dev Options 里开关）
+	public static var mobileConsole:Bool = false;
 	public static var editorSFX:Bool = true;
 	public static var charterSwapEventSides:Bool = false;
 

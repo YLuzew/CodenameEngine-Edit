@@ -131,8 +131,16 @@ final class Logs {
 		#end
 	}
 
-	public inline static function traceColored(text:Array<LogText>, level:Level = INFO)
-		__showInConsole(prepareColoredTrace(text, level));
+	public static function traceColored(text:Array<LogText>, level:Level = INFO) {
+		var prepared = prepareColoredTrace(text, level);
+		#if mobile
+		// [Y-E] 同步一份到屏幕控制台（Dev Options 里开关）
+		try {
+			MobileConsole.push([for(t in prepared) t.text].join(""));
+		} catch(e:Dynamic) {}
+		#end
+		__showInConsole(prepared);
+	}
 
 	public static function trace(text:String, level:Level = INFO, color:ConsoleColor = LIGHTGRAY, ?prefix:String) {
 		var text = [logText(text, color)];

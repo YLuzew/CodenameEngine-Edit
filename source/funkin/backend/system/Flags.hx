@@ -62,7 +62,7 @@ class Flags {
 	public static var REPO_URL:String = 'https://github.com/$REPO_OWNER/$REPO_NAME';
 
 	@:lazy public static var PATHS_CACHE_LIFETIME:Null<Int> = null;
-	// [IC-EDIT] 原来是 true：每次切 state 都清空 Paths/AssetsLibraryList 的路径缓存。
+	// [Y-E] 原来是 true：每次切 state 都清空 Paths/AssetsLibraryList 的路径缓存。
 	// 结果就是**每次进歌都是冷缓存**——一首歌进 PlayState 要查上千次路径，
 	// 全都要重新走 Assets.exists() 的真文件系统调用 + PATHS_UNIX_FIX 的全库遍历。
 	// 桌面端 IO 快看不出来，Android 上这段是实打实的秒级开销。
