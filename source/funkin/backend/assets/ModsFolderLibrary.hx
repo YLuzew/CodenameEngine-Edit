@@ -60,6 +60,33 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
         return e;
     }
 
+    // ===== [IC-EDIT] 补 getText =====
+    // 基类 lime.utils.AssetLibrary.getText 默认返回 null（只认 manifest 里的 asset），
+    // 而 HScript 的 import 与 Script.create 都走 Assets.getText。
+    // 结果：模组 source/*.hx 与 data/states/*.hx 明明 exists() 命中，getText 却拿不到内容，
+    // parseString 无输入 → 不 import、不报错 → 脚本静默失效。
+    // 这里直接 FileSystem 读，和 getBytes / getPath 一样的路子。
+    public override function getText(id:String):String {
+        if (id == null) return null;
+        if (!exists(id, "TEXT")) {
+            if (id.indexOf(".hx") != -1 || id.indexOf(".hxs") != -1 || id.indexOf(".hscript") != -1)
+                trace('[IC-EDIT] mod getText MISS $libName :: $id (prefix=$prefix)');
+            return null;
+        }
+        var path = getAssetPath();
+        editedTimes[id] = FileSystem.stat(path).mtime.getTime();
+        var result:String = null;
+        try {
+            result = sys.io.File.getContent(path);
+        } catch (e:Dynamic) {
+            trace('[IC-EDIT] mod getText READ-FAIL $path :: $e');
+            return null;
+        }
+        if (id.indexOf(".hx") != -1 || id.indexOf(".hxs") != -1 || id.indexOf(".hscript") != -1)
+            trace('[IC-EDIT] mod getText OK $libName :: $id -> ${result == null ? "null" : Std.string(result.length) + " chars"}');
+        return result;
+    }
+
     public override function getFont(id:String):Font {
         if (!exists(id, "FONT"))
             return null;

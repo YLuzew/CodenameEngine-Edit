@@ -92,14 +92,17 @@ class HScript extends Script {
 			var p = '$assetsPath.$hxExt';
 			if (__importedPaths.exists(p))
 				return true; // no need to reimport again
-			if (Assets.exists(p)) {
-				var code = Assets.getText(p);
+			// [IC-EDIT] 不再只信 Assets.exists：模组 source/*.hx 走 Assets 层可能 exists 命中却拿不到内容，
+			// 那就直接按模组库 basePath 读文件，避免「exists 为真、code 为空」的静默失效。
+			var code:String = Assets.exists(p) ? Assets.getText(p) : null;
+			if (code == null || code.length == 0)
+				code = __readModFile('${prefix}${cl.join("/")}.$hxExt');
+			if (code != null && code.length > 0) {
+				trace('[IC-EDIT] import ${cl.join("/")}.$hxExt -> ${Std.string(code.length)} chars');
 				var expr:Expr = null;
 				try {
-					if (code != null && code.length > 0) {
-						parser.line = 1; // fun fact: this is all you need to reuse a parser without issues. all the other vars get reset on parse.
-						expr = parser.parseString(code, cl.join("/") + "." + hxExt);
-					}
+					parser.line = 1; // fun fact: this is all you need to reuse a parser without issues. all the other vars get reset on parse.
+					expr = parser.parseString(code, cl.join("/") + "." + hxExt);
 				} catch(e:Error) {
 					_errorHandler(e);
 				} catch(e) {
@@ -114,6 +117,23 @@ class HScript extends Script {
 			}
 		}
 		return false;
+	}
+
+	// [IC-EDIT] 直接从已加载的模组库读文件内容，绕开 Assets 层的 manifest / 缓存 / prefix 判断
+	private function __readModFile(rel:String):String {
+		#if (MOD_SUPPORT && sys)
+		try {
+			for (lib in funkin.backend.assets.ModsFolder.getLoadedModsLibs()) {
+				var ml = Std.downcast(lib, funkin.backend.assets.ModsFolderLibrary);
+				if (ml == null) continue;
+				var full = '${ml.basePath}/$rel';
+				if (sys.FileSystem.exists(full)) return sys.io.File.getContent(full);
+			}
+		} catch (e:Dynamic) {
+			trace('[IC-EDIT] __readModFile fail $rel :: $e');
+		}
+		#end
+		return null;
 	}
 
 	private function _errorHandler(error:Error) {

@@ -366,11 +366,21 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 				// 结果 LIB_ 拼出来的路径永远不存在 → DummyScript → 自定义 state 全黑。
 				if (stateScripts.scripts.length == 0) {
 					var plainPath = Paths.script('data/states/${scriptName}');
-					var plainScript = Script.create(plainPath);
-					if (!(plainScript is DummyScript)) {
+					var plainScript:Script = (plainPath != null) ? Script.create(plainPath) : null;
+					// [IC-EDIT] Assets 层拿不到时，直接扫模组目录找单文件 / 目录内的脚本
+					if (plainScript == null || plainScript is DummyScript) {
+						var found = __findModStateScript(scriptName);
+						if (found != null) {
+							plainScript = Script.fromString(found.code, found.path);
+						}
+					}
+					if (plainScript != null && !(plainScript is DummyScript)) {
+						trace('[IC-EDIT] state script $scriptName -> ${plainScript.fileName}');
 						plainScript.remappedNames.set(plainScript.fileName, plainScript.fileName);
 						stateScripts.add(plainScript);
 						plainScript.load();
+					} else {
+						trace('[IC-EDIT] state script $scriptName NOT FOUND');
 					}
 				}
 			}
@@ -379,6 +389,43 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 			#end
 		}
 	}
+
+	// [IC-EDIT] 直接扫模组目录找 state 脚本，绕开 Assets / Paths 的路径判断。支持：
+	//   data/states/<X>.hx            单文件
+	//   data/states/<X>/LIB_<mod>.hx  官方库结构
+	//   data/states/<X>/<任意>.hx      目录内第一个脚本
+	#if (MOD_SUPPORT && sys)
+	private static function __findModStateScript(stateName:String):{code:String, path:String} {
+		try {
+			for (mod in funkin.backend.assets.ModsFolder.getLoadedMods()) {
+				var base = '${funkin.backend.assets.ModsFolder.modsPath}$mod/data/states/$stateName';
+				for (ext in Script.scriptExtensions) {
+					var p = '$base.$ext';
+					if (sys.FileSystem.exists(p))
+						return {code: sys.io.File.getContent(p), path: p};
+				}
+				if (sys.FileSystem.isDirectory(base)) {
+					for (ext in Script.scriptExtensions) {
+						var p = '$base/LIB_$mod.$ext';
+						if (sys.FileSystem.exists(p))
+							return {code: sys.io.File.getContent(p), path: p};
+					}
+					for (f in sys.FileSystem.readDirectory(base)) {
+						for (ext in Script.scriptExtensions) {
+							if (StringTools.endsWith(f, '.$ext')) {
+								var p = '$base/$f';
+								return {code: sys.io.File.getContent(p), path: p};
+							}
+						}
+					}
+				}
+			}
+		} catch (e:Dynamic) {
+			trace('[IC-EDIT] __findModStateScript fail $stateName :: $e');
+		}
+		return null;
+	}
+	#end
 
 	public override function tryUpdate(elapsed:Float):Void
 	{
