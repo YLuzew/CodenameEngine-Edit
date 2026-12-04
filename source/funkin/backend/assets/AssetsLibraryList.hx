@@ -199,6 +199,29 @@ class AssetsLibraryList extends AssetLibrary {
 	public override inline function getAsset(id:String, type:String):Dynamic
 		return getSpecificAsset(id, type, BOTH);
 
+	// [Y-E] 文本/字节必须转发到子库，否则模组里的 .hx / .json / .txt 全读不到。
+	// 原因：本类 extends lime AssetLibrary 却没有自己的 manifest，基类 getBytes 会落到
+	// `Bytes.fromFile(getPath(id))`，而 getPath 也是空表 → 传 null 进 fromFile 抛异常；
+	// 调用方（HScript / Chart）都在 try/catch 里，于是「什么都没发生」，脚本静默不加载。
+	// 图片之所以正常，是因为 getAsset 已经 override 成转发（getSpecificAsset）。
+	public override function getBytes(id:String):lime.utils.Bytes {
+		final lib = getAssetPathLibrary(id, "BINARY", BOTH);
+		if (lib != null) {
+			final bytes = lib.getBytes(id);
+			if (bytes != null) return bytes;
+		}
+		return super.getBytes(id);
+	}
+
+	public override function getText(id:String):String {
+		final lib = getAssetPathLibrary(id, "TEXT", BOTH);
+		if (lib != null) {
+			final text = lib.getText(id);
+			if (text != null) return text;
+		}
+		return super.getText(id);
+	}
+
 	public override function list(type:String):Array<String> {
 		// idk if there's a more efficient way tbh, correct if u find better
 		var files:Map<String, Bool> = [];

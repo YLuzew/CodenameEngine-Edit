@@ -126,7 +126,7 @@ class MobileConsole {
 		// 直接跟 Format 保证新写入的行字号一致
 		var fmt = new TextFormat(null, Std.int(FlxG.height * PANEL_RATIO * 0.052), 0x1A1A1A);
 		__tf.setTextFormat(fmt);
-		#ifndef html5
+		#if !html5
 		if (__tf.maxScrollV > 1) __tf.scrollV = __tf.maxScrollV;
 		#end
 	}
