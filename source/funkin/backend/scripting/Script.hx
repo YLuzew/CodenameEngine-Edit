@@ -273,7 +273,7 @@ class Script extends FlxBasic implements IFlxDestroyable {
 	 * @param path Path in assets
 	 */
 	public static function create(path:String):Script {
-		if (Assets.exists(path)) {
+		if (path != null && Assets.exists(path)) {
 			return switch(Path.extension(path).toLowerCase()) {
 				case "hx" | "hscript" | "hsc" | "hxs":
 					new HScript(path);
@@ -287,8 +287,44 @@ class Script extends FlxBasic implements IFlxDestroyable {
 					new DummyScript(path);
 			}
 		}
+		// [Y-E] Assets 层判不到时（模组库注册顺序、负缓存、路径大小写），
+		// 直接去 mods 目录读物理文件，避免「文件明明在，却被当成 DummyScript」的静默失效。
+		#if (MOD_SUPPORT && sys)
+		if (path != null) {
+			final src = __readModScript(path);
+			if (src != null) return fromString(src, path);
+		}
+		#end
 		return new DummyScript(path);
 	}
+
+	#if (MOD_SUPPORT && sys)
+	/**
+	 * [Y-E] 绕开 Assets / Paths，直接按 mods 目录找这个脚本的物理文件。
+	 * 只在已加载的模组里找，倒序（后加载的优先）。
+	 */
+	private static function __readModScript(path:String):String {
+		var rel = path;
+		if (StringTools.startsWith(rel, "assets/")) rel = rel.substr(7);
+		final ci = rel.indexOf(":");
+		if (ci > 0 && ci < rel.length - 1 && rel.indexOf("/") > ci) rel = rel.substr(ci + 1);
+
+		final mods = funkin.backend.assets.ModsFolder.getLoadedMods();
+		final root = funkin.backend.assets.ModsFolder.modsPath;
+		var i = mods.length;
+		while (i-- > 0) {
+			final p = '$root${mods[i]}/$rel';
+			if (Path.extension(p) == "") {
+				for (ex in scriptExtensions) {
+					if (sys.FileSystem.exists('$p.$ex')) return sys.io.File.getContent('$p.$ex');
+				}
+			}
+			if (sys.FileSystem.exists(p)) return sys.io.File.getContent(p);
+		}
+		trace('[Y-E] create() 未找到物理文件: $path | loadedMods=${mods.join(",")}');
+		return null;
+	}
+	#end
 
 	/**
 	 * Creates a script from the string. The language is determined based on the path.
