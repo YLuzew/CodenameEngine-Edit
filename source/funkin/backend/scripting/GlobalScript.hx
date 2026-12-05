@@ -112,6 +112,10 @@ class GlobalScript {
 			var modName = lib.modName;
 			var path = Paths.script('data/global/LIB_$modName');
 			var script = Script.create(path);
+			// [Y-E] 绝大多数模组用的是单文件 data/global.hx；官方这里只找 data/global/LIB_<mod>.hx，
+			// 于是 global.hx 从来没被执行 —— 模组在 new() 里设的 StateRedirects（标题画面/开场动画）
+			// 和存档默认值全部丢失，表现就是「模组进了但流程不对」。
+			if (script is DummyScript) script = Script.create(Paths.script('data/global'));
 			if (script is DummyScript) continue;
 			script.remappedNames.set(script.fileName, '$modName:${script.fileName}');
 			// so you can get the current mod's library in GloablScript :)

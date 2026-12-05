@@ -309,11 +309,12 @@ class Script extends FlxBasic implements IFlxDestroyable {
 		final ci = rel.indexOf(":");
 		if (ci > 0 && ci < rel.length - 1 && rel.indexOf("/") > ci) rel = rel.substr(ci + 1);
 
-		final mods = funkin.backend.assets.ModsFolder.getLoadedMods();
-		final root = funkin.backend.assets.ModsFolder.modsPath;
-		var i = mods.length;
+		final libs = funkin.backend.assets.ModsFolder.getLoadedModsLibs();
+		var i = libs.length;
 		while (i-- > 0) {
-			final p = '$root${mods[i]}/$rel';
+			final root = libs[i].basePath;
+			if (root == null) continue;
+			final p = '$root/$rel';
 			if (Path.extension(p) == "") {
 				for (ex in scriptExtensions) {
 					if (sys.FileSystem.exists('$p.$ex')) return sys.io.File.getContent('$p.$ex');
@@ -321,7 +322,7 @@ class Script extends FlxBasic implements IFlxDestroyable {
 			}
 			if (sys.FileSystem.exists(p)) return sys.io.File.getContent(p);
 		}
-		trace('[Y-E] create() 未找到物理文件: $path | loadedMods=${mods.join(",")}');
+		trace('[Y-E] create() no file: $path | mods=${[for (l in libs) l.modName].join(",")}');
 		return null;
 	}
 	#end

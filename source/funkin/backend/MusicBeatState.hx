@@ -398,8 +398,11 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 	#if (MOD_SUPPORT && sys)
 	private static function __findModStateScript(stateName:String):{code:String, path:String} {
 		try {
-			for (mod in funkin.backend.assets.ModsFolder.getLoadedMods()) {
-				var base = '${funkin.backend.assets.ModsFolder.modsPath}$mod/data/states/$stateName';
+			for (lib in funkin.backend.assets.ModsFolder.getLoadedModsLibs()) {
+				var mod = lib.modName;
+				var modRoot = lib.basePath;
+				if (modRoot == null) continue;
+				var base = '$modRoot/data/states/$stateName';
 				for (ext in Script.scriptExtensions) {
 					var p = '$base.$ext';
 					if (sys.FileSystem.exists(p))
