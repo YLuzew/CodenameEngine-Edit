@@ -746,8 +746,9 @@
 			// CHARACTER INITIALIZATION
 			#if REGION
 			// [Y-E] 评级图/连击数字是 HUD 元素：挂 camHUD 而不是 camGame，
-			// 否则会跟着镜头缩放/滚动跑。位置偏移照搬 PE 的 comboOffset。
-			comboGroup = new RotatingSpriteGroup(FlxG.width * 0.55 + Options.comboOffsetX, (FlxG.height * 0.5) - 60 + Options.comboOffsetY);
+			// 否则会跟着镜头缩放/滚动跑。偏移在各自生成时加（见 displayRating /
+			// displayCombo / displayRatingNumbers），和 PE 一样评级与数字分开调。
+			comboGroup = new RotatingSpriteGroup(FlxG.width * 0.55, (FlxG.height * 0.5) - 60);
 			comboGroup.maxSize = Flags.DEFAULT_COMBO_GROUP_MAX_SIZE;
 			comboGroup.cameras = [camHUD];
 			#end
@@ -2323,7 +2324,7 @@
 
 	public function displayRating(myRating:String, ?evt:NoteHitEvent):Void 
 	{
-		var event:RatingsShowEvent = EventManager.get(RatingsShowEvent).recycle(comboGroup.recycleLoop(FlxSprite), null, null, null, null, 0.7, true, "game/score/", "", 550, FlxPoint.get(FlxG.random.int(0, 10), FlxG.random.int(140, 175)), 0.2, (Conductor.crochet * 0.001), true, false, false, true, null, FlxPoint.get(comboGroup.x + -40, comboGroup.y + -60), true, myRating, null);
+		var event:RatingsShowEvent = EventManager.get(RatingsShowEvent).recycle(comboGroup.recycleLoop(FlxSprite), null, null, null, null, 0.7, true, "game/score/", "", 550, FlxPoint.get(FlxG.random.int(0, 10), FlxG.random.int(140, 175)), 0.2, (Conductor.crochet * 0.001), true, false, false, true, null, FlxPoint.get(comboGroup.x - 40 + Options.comboOffsetX, comboGroup.y - 60 + Options.comboOffsetY), true, myRating, null);
 		gameAndCharsEvent("onRatingsShown", event);
 
 		if (event.cancelled || !event.displayRating) { // TODO: Find a better way for this?
@@ -2366,7 +2367,7 @@
 
 	public function displayCombo(?evt:NoteHitEvent):Void {
 		if (minDigitDisplay >= 0 && (combo == 0 || combo >= minDigitDisplay)) {
-			var event:RatingsShowEvent = EventManager.get(RatingsShowEvent).recycle(null, null, comboGroup.recycleLoop(FlxSprite), null, null, 0.7, true, "game/score/", "", 600, FlxPoint.get(FlxG.random.int(0, 10), 150), 0.2, (Conductor.crochet * 0.001), false, false, evt != null && evt.displayCombo != null ? evt.displayCombo : defaultDisplayCombo, true, null, FlxPoint.get(comboGroup.x, comboGroup.y), true, null, null);
+			var event:RatingsShowEvent = EventManager.get(RatingsShowEvent).recycle(null, null, comboGroup.recycleLoop(FlxSprite), null, null, 0.7, true, "game/score/", "", 600, FlxPoint.get(FlxG.random.int(0, 10), 150), 0.2, (Conductor.crochet * 0.001), false, false, evt != null && evt.displayCombo != null ? evt.displayCombo : defaultDisplayCombo, true, null, FlxPoint.get(comboGroup.x + Options.comboNumOffsetX, comboGroup.y + Options.comboNumOffsetY), true, null, null);
 			gameAndCharsEvent("onRatingsShown", event);
 
 			if (event.cancelled || !event.displayCombo) { // TODO: Find a better way for this?
@@ -2413,7 +2414,7 @@
 			var separatedScore:String = Std.string(combo).addZeros(3);
 			for (i in 0...separatedScore.length)
 			{
-				var event:RatingsShowEvent = EventManager.get(RatingsShowEvent).recycle(null, comboGroup.recycleLoop(FlxSprite), null, 0.5, true, null, null, "game/score/", "", FlxG.random.int(200, 300), FlxPoint.get(FlxG.random.float(-5, 5), FlxG.random.int(140, 160)), 0.2, (Conductor.crochet * 0.002), false, true, false, true, 43, FlxPoint.get(comboGroup.x - 90, comboGroup.y + 80), true, null, null);
+				var event:RatingsShowEvent = EventManager.get(RatingsShowEvent).recycle(null, comboGroup.recycleLoop(FlxSprite), null, 0.5, true, null, null, "game/score/", "", FlxG.random.int(200, 300), FlxPoint.get(FlxG.random.float(-5, 5), FlxG.random.int(140, 160)), 0.2, (Conductor.crochet * 0.002), false, true, false, true, 43, FlxPoint.get(comboGroup.x - 90 + Options.comboNumOffsetX, comboGroup.y + 80 + Options.comboNumOffsetY), true, null, null);
 				gameAndCharsEvent("onRatingsShown", event);
 
 				if (event.cancelled || !event.displayNumbers) { // TODO: Find a better way for this?
