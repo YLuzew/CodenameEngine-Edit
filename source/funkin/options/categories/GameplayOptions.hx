@@ -34,6 +34,10 @@ class GameplayOptions extends TreeMenuScreen {
 	private function __changeAutoPause() FlxG.autoPause = Options.autoPause;
 
 	private function __openAdjustCombo() {
+		// 和 OptionsMenu 打开其它子界面一样：先停掉菜单自己的 update/draw，
+		// 否则两边同时跑输入，子界面还没来得及接管就被菜单吃掉了。
+		persistentUpdate = false;
+		persistentDraw = true;
 		final st:funkin.backend.MusicBeatState = cast FlxG.state;
 		if (st != null) st.openSubState(new funkin.options.AdjustComboSubState());
 	}

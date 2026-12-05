@@ -129,9 +129,7 @@ class AdjustComboSubState extends MusicBeatSubstate {
 			if (touch.justPressed) {
 				if (__hitButton(p) == 1) {
 					rX = rY = nX = nY = 0;
-					__push();
 					__layout();
-					continue;
 				}
 				if (__hitButton(p) == 2) {
 					close();
@@ -152,7 +150,6 @@ class AdjustComboSubState extends MusicBeatSubstate {
 			final mp = FlxG.mouse.getScreenPosition();
 			if (__hitButton(mp) == 1) {
 				rX = rY = nX = nY = 0;
-				__push();
 				__layout();
 			} else if (__hitButton(mp) == 2) {
 				close();
@@ -206,7 +203,6 @@ class AdjustComboSubState extends MusicBeatSubstate {
 			nX = Math.round(startOffX + dx);
 			nY = Math.round(startOffY + dy);
 		}
-		__push();
 		__layout();
 	}
 
@@ -229,7 +225,6 @@ class AdjustComboSubState extends MusicBeatSubstate {
 
 	override function close() {
 		__push();
-		Options.save();
 		super.close();
 	}
 }
