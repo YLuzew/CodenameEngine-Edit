@@ -78,36 +78,9 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 	}
 	/* TouchPad / MobileControls —— 照搬 dustin-build 的 mobile.objects 体系 */
 	#if TOUCH_CONTROLS
-	public var touchPad:mobile.objects.TouchPad;
 	public var mobileControls:mobile.objects.IMobileControls;
 	public var mobileControlsCam:FlxCamera;
-	public var tpadCam:FlxCamera;
 	#end
-
-	public function addTouchPad(DPad:String, Action:String)
-	{
-		#if TOUCH_CONTROLS
-		touchPad = new mobile.objects.TouchPad(DPad, Action);
-		add(touchPad);
-		#end
-	}
-
-	public function removeTouchPad():Void
-	{
-		#if TOUCH_CONTROLS
-		if (touchPad != null)
-		{
-			remove(touchPad);
-			touchPad = FlxDestroyUtil.destroy(touchPad);
-		}
-
-		if (tpadCam != null)
-		{
-			FlxG.cameras.remove(tpadCam);
-			tpadCam = FlxDestroyUtil.destroy(tpadCam);
-		}
-		#end
-	}
 
 	public function addMobileControls(defaultDrawTarget:Bool = false):Void
 	{
@@ -155,18 +128,6 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		{
 			FlxG.cameras.remove(mobileControlsCam);
 			mobileControlsCam = FlxDestroyUtil.destroy(mobileControlsCam);
-		}
-		#end
-	}
-
-	public function addTouchPadCamera(?defaultDrawTarget:Bool = false) {
-		#if TOUCH_CONTROLS
-		if (touchPad != null)
-		{
-			tpadCam = new FlxCamera();
-			tpadCam.bgColor.alpha = 0;
-			FlxG.cameras.add(tpadCam, defaultDrawTarget);
-			touchPad.cameras = [tpadCam];
 		}
 		#end
 	}
