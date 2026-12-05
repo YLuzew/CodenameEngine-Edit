@@ -30,6 +30,8 @@ class MobileConsole {
 	static var __container:Sprite;
 	static var __bg:Bitmap;
 	static var __tf:TextField;
+	static var __bgTries:Int = 0;
+	static var __fallback:Sprite;
 
 	static inline var BG_ALPHA:Float = 0.42; // 全屏背景图透明度
 	static inline var FONT_RATIO:Float = 0.024; // 字号 = 屏幕高 * 0.024
@@ -54,6 +56,7 @@ class MobileConsole {
 		lines.push(line);
 		while (lines.length > maxLines)
 			lines.shift();
+		__ensureBg();
 		__refresh();
 	}
 
@@ -65,6 +68,7 @@ class MobileConsole {
 	public static function show() {
 		enabled = true;
 		if (!__build()) return;
+		__ensureBg();
 		__container.visible = true;
 		__refresh();
 	}
@@ -75,6 +79,38 @@ class MobileConsole {
 	}
 
 	/** 建面板；FlxG.game 还没就绪时返回 false，下次 push 再试 */
+	/**
+		[Y-E] 背景图延迟加载：模组可以自己放一张 images/mobile_console_bg.png 覆盖，
+		但 install() 跑在模组库挂载之前，必须等 show()/push() 时再取一次。
+	**/
+	static function __ensureBg() {
+		if (__container == null || __bg != null || __bgTries >= 8) return;
+		__bgTries++;
+		var w:Float = FlxG.width;
+		var h:Float = FlxG.height;
+		try {
+			var bd:BitmapData = openfl.Assets.getBitmapData('assets/images/mobile_console_bg.png');
+			if (bd == null) return;
+			__bg = new Bitmap(bd);
+			__bg.scaleX = w / bd.width;
+			__bg.scaleY = h / bd.height;
+			__bg.alpha = BG_ALPHA;
+			__container.addChildAt(__bg, 0);
+			if (__fallback != null) {
+				__container.removeChild(__fallback);
+				__fallback = null;
+			}
+		} catch (e:Dynamic) {
+			if (__fallback == null) {
+				__fallback = new Sprite();
+				__fallback.graphics.beginFill(0xFFFFFF, 0.5);
+				__fallback.graphics.drawRect(0, 0, w, h);
+				__fallback.graphics.endFill();
+				__container.addChildAt(__fallback, 0);
+			}
+		}
+	}
+
 	static function __build():Bool {
 		if (__container != null) return true;
 		if (FlxG.game == null) return false;
@@ -86,22 +122,10 @@ class MobileConsole {
 		__container.mouseEnabled = false;
 		__container.mouseChildren = false;
 
-		// 背景图铺满整个屏幕（用户提供的是 1280x720 整屏图），再压低透明度，不挡画面
-		try {
-			var bd:BitmapData = openfl.Assets.getBitmapData('assets/images/mobile_console_bg.png');
-			__bg = new Bitmap(bd);
-			__bg.scaleX = w / bd.width;
-			__bg.scaleY = h / bd.height;
-			__bg.alpha = BG_ALPHA;
-			__container.addChild(__bg);
-		} catch (e:Dynamic) {
-			// 图丢了就退化成纯色，别让控制台整个失效
-			var sp = new Sprite();
-			sp.graphics.beginFill(0xFFFFFF, 0.5);
-			sp.graphics.drawRect(0, 0, w, h);
-			sp.graphics.endFill();
-			__container.addChild(sp);
-		}
+		// 背景图铺满整个屏幕（1280x720 整屏图），再压低透明度，不挡画面。
+		// 注意：install() 发生在 Main.hx 的 Paths.init() 之前，那时模组库还没挂，
+		// 所以这里只是先试一次，取不到会留占位，之后 show()/push() 再补。
+		__ensureBg();
 
 		__tf = new TextField();
 		__tf.x = w * 0.02;
