@@ -68,6 +68,7 @@ class HScript extends Script {
 	}
 
 	public override function loadFromString(code:String) {
+		code = __sanitizeMetadata(code);
 		try {
 			if (code != null && code.length > 0)
 				expr = parser.parseString(code, fileName);
@@ -97,6 +98,7 @@ class HScript extends Script {
 				return true; // no need to reimport again
 			var code:String = Assets.exists(p) ? Assets.getText(p) : null;
 			if (code == null || code.length == 0) code = __readModHx('$prefix${cl.join("/")}.$hxExt');
+			code = __sanitizeMetadata(code);
 			if (code != null && code.length > 0) {
 				var expr:Expr = null;
 				try {
@@ -145,6 +147,21 @@ class HScript extends Script {
 		return null;
 	}
 	#end
+
+	/**
+		[Y-E] hscript 不认识 Haxe 4.3 之后新增的一些元数据（`@:bypassAccessor`、`@:analyzer`、
+		`@:nullSafety` 等）。一旦出现，parser 在解析阶段直接抛 "Unexpected token"，
+		整个脚本不加载，调用方随后报 `Unknown variable: createModifier` 之类，
+		看起来像模组坏了。这些标记只对 Haxe 编译器有意义，运行时剥掉不影响行为。
+	**/
+	private static function __sanitizeMetadata(code:String):String {
+		if (code == null || code.length == 0 || code.indexOf("@:") < 0) return code;
+		for (m in ["@:bypassAccessor", "@:analyzer", "@:nullSafety(Off)", "@:nullSafety(Strict)",
+				   "@:nullSafety", "@:multiType", "@:unreflectiveAccess", "@:deprecated"]) {
+			if (code.indexOf(m) >= 0) code = StringTools.replace(code, m, "");
+		}
+		return code;
+	}
 
 	private function _errorHandler(error:Error) {
 		var fileName = error.origin;
