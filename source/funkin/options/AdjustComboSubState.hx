@@ -80,7 +80,7 @@ class AdjustComboSubState extends MusicBeatSubstate {
 		title.alignment = "center";
 		add(title);
 
-		hint = new FunkinText(0, 88, FlxG.width, '按住「评级图」或「连击数字」直接拖   ·   BACK 保存返回', 17);
+		hint = new FunkinText(0, 88, FlxG.width, 'Drag the rating or the combo numbers   -   BACK to save', 17);
 		hint.alignment = "center";
 		add(hint);
 
@@ -90,8 +90,8 @@ class AdjustComboSubState extends MusicBeatSubstate {
 
 		final bx:Float = FlxG.width * 0.5 - 190;
 		final by:Float = FlxG.height - 150;
-		btnReset = makeButton(bx, by, '重置');
-		btnSave = makeButton(bx + 260, by, '保存');
+		btnReset = makeButton(bx, by, 'RESET');
+		btnSave = makeButton(bx + 260, by, 'SAVE');
 
 		__layout();
 	}
@@ -122,7 +122,7 @@ class AdjustComboSubState extends MusicBeatSubstate {
 			digits[i].y = baseY + 80 + nY;
 		}
 
-		valueText.text = '评级 ${Std.int(rX)}, ${Std.int(rY)}     数字 ${Std.int(nX)}, ${Std.int(nY)}';
+		valueText.text = 'Rating ${Std.int(rX)}, ${Std.int(rY)}     Numbers ${Std.int(nX)}, ${Std.int(nY)}';
 	}
 
 	override function update(elapsed:Float) {
