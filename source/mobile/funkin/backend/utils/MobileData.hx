@@ -147,6 +147,9 @@ class MobileData
 	#if MOD_SUPPORT
 	private static function setModMap(folder:String, map:Map<String, TouchButtonsData>)
 	{
+		// [Y-E] 模组只有 mobile/ 而没有 mobile/DPadModes 时，readDirectory 会抛
+		// "Invalid directory" 把整个游戏打挂（dustin-mod 就是这种结构）。
+		if (!FileSystem.exists(folder) || !FileSystem.isDirectory(folder)) return;
 		for (file in FileSystem.readDirectory(folder))
 		{
 			if (Path.extension(file) == 'json')
