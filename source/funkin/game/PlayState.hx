@@ -1064,6 +1064,20 @@
 		 *   玩家：x 居中，y = (height - h) * 0.95 - 24 (+10 on android)
 		 *   对手：x = 18，y = 24 * 0.3
 		**/
+		// Official 布局下被缩放的箭头，以及它们缩放前的 scale（切模式时恢复）
+		public var officialScaled:Map<Strum, Bool> = new Map();
+		public var officialBaseScale:Map<Strum, Array<Float>> = new Map();
+
+		public function resetOfficialScale():Void {
+			for (st => bs in officialBaseScale) {
+				if (st == null || bs == null) continue;
+				st.scale.set(bs[0], bs[1]);
+				st.updateHitbox();
+			}
+			officialBaseScale.clear();
+			officialScaled.clear();
+		}
+
 		public function alignOfficialStrumline(sl:StrumLine, spacing:Float):Void {
 			if (sl == null || sl.members == null || sl.members.length == 0) return;
 			final n:Int = sl.members.length;
@@ -1074,12 +1088,17 @@
 			final arrowW:Float = FlxG.width * 0.103;
 			final gap:Float = arrowW * 1.575;
 
+			// 只缩一次，而且用「静态帧」的尺寸做基准。
+			// 之前是每帧 setGraphicSize：confirm 帧（238x235）比 static（157x154）大 1.5 倍，
+			// 每帧都按当前 frameWidth 重算 scale，打中的那一帧箭头就被缩回去 —— 看起来像「返老还童」。
 			if (isPlayerSide) {
 				for (i in 0...n) {
 					final st = sl.members[i];
-					if (st == null) continue;
-					st.setGraphicSize(Std.int(arrowW));
+					if (st == null || officialScaled.exists(st)) continue;
+					if (!officialBaseScale.exists(st)) officialBaseScale.set(st, [st.scale.x, st.scale.y]);
+					st.setGraphicSize(Std.int(arrowW), Std.int(arrowW));
 					st.updateHitbox();
+					officialScaled.set(st, true);
 				}
 			}
 
@@ -1614,6 +1633,9 @@
 			if (mobile.funkin.backend.utils.MobileData.mode == 4 && !qqqeb) {
 				for (sl in strumLines.members) alignOfficialStrumline(sl, officialSpacing);
 				alignOfficialHints();
+			} else if (Lambda.count(officialScaled) > 0) {
+				// 离开 Official 模式时把箭头 scale 还原，不然会带着放大后的尺寸进别的布局
+				resetOfficialScale();
 			}
 			#end
 			_ONE_ARG[0] = elapsed;
