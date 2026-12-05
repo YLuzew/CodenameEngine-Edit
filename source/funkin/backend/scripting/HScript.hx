@@ -43,14 +43,6 @@ class HScript extends Script {
 
 		try {
 			if(Assets.exists(rawPath)) code = Assets.getText(rawPath);
-			// [Y-E] Assets 层拿不到内容（getText 走 manifest 会返回 null）时，直接按模组库 basePath 读盘。
-			// data/states/*.hx、data/*.hx 这些单文件脚本都从这里进来。
-			if ((code == null || code.length == 0) && rawPath != null && rawPath.indexOf('assets/') == 0) {
-				var rel = rawPath.substr(7);
-				code = __readModFile(rel);
-				if (code == null)
-					trace('[Y-E] onCreate $path :: Assets 与模组目录都没读到');
-			}
 		} catch(e) Logs.error('Error while reading $path: ${Std.string(e)}');
 
 		parser = getParser();
@@ -88,10 +80,13 @@ class HScript extends Script {
 		return this;
 	}
 
-	private function importFailedCallback(cl:Array<String>, ?asName:String, ?isWildcard:Bool):Bool {
+	private function importFailedCallback(cl:Array<String>, ?asName:String):Bool {
 		if(_importFailedCallback(cl, "source/") || _importFailedCallback(cl, "")) {
 			return true;
 		}
+		// [Y-E] 模组 source/ 里的类 import 不到时，把试过的完整路径打出来，
+		// 一眼能看出是「路径不对」还是「Assets 层没登记这个文件」。
+		trace('[Y-E] import fail: ${cl.join(".")} | tried assets/source/${cl.join("/")}.hx');
 		return false;
 	}
 	private function _importFailedCallback(cl:Array<String>, prefix:String):Bool {
@@ -100,17 +95,15 @@ class HScript extends Script {
 			var p = '$assetsPath.$hxExt';
 			if (__importedPaths.exists(p))
 				return true; // no need to reimport again
-			// [Y-E] 不再只信 Assets.exists：模组 source/*.hx 走 Assets 层可能 exists 命中却拿不到内容，
-			// 那就直接按模组库 basePath 读文件，避免「exists 为真、code 为空」的静默失效。
 			var code:String = Assets.exists(p) ? Assets.getText(p) : null;
-			if (code == null || code.length == 0)
-				code = __readModFile('${prefix}${cl.join("/")}.$hxExt');
+			if (code == null || code.length == 0) code = __readModHx('$prefix${cl.join("/")}.$hxExt');
 			if (code != null && code.length > 0) {
-				trace('[Y-E] import ${cl.join("/")}.$hxExt -> ${Std.string(code.length)} chars');
 				var expr:Expr = null;
 				try {
-					parser.line = 1; // fun fact: this is all you need to reuse a parser without issues. all the other vars get reset on parse.
-					expr = parser.parseString(code, cl.join("/") + "." + hxExt);
+					if (code != null && code.length > 0) {
+						parser.line = 1; // fun fact: this is all you need to reuse a parser without issues. all the other vars get reset on parse.
+						expr = parser.parseString(code, cl.join("/") + "." + hxExt);
+					}
 				} catch(e:Error) {
 					_errorHandler(e);
 				} catch(e) {
@@ -127,22 +120,31 @@ class HScript extends Script {
 		return false;
 	}
 
-	// [Y-E] 直接从已加载的模组库读文件内容，绕开 Assets 层的 manifest / 缓存 / prefix 判断
-	private function __readModFile(rel:String):String {
-		#if (MOD_SUPPORT && sys)
-		try {
-			for (lib in funkin.backend.assets.ModsFolder.getLoadedModsLibs()) {
-				var ml = Std.downcast(lib, funkin.backend.assets.ModsFolderLibrary);
-				if (ml == null) continue;
-				var full = '${ml.basePath}/$rel';
-				if (sys.FileSystem.exists(full)) return sys.io.File.getContent(full);
-			}
-		} catch (e:Dynamic) {
-			trace('[Y-E] __readModFile fail $rel :: $e');
+	/**
+		[Y-E] 绕开 Assets / Paths / 路径缓存，直接到模组目录里读这个 .hx。
+		modName 是小写的（loadLibraryFromFolder 造成），所以必须用 basePath 拼，
+		不能拼 modsPath + modName，否则 Android 上大小写不一致直接 exists 失败。
+	**/
+	#if (MOD_SUPPORT && sys)
+	private static function __readModHx(rel:String):String {
+		if (rel == null || rel.length == 0) return null;
+		var rel2 = rel;
+		if (StringTools.startsWith(rel2, "assets/")) rel2 = rel2.substr("assets/".length);
+		var libs = funkin.backend.assets.ModsFolder.getLoadedModsLibs();
+		if (libs == null) return null;
+		var i = libs.length;
+		while (i-- > 0) {
+			var lib = libs[i];
+			if (lib == null || lib.basePath == null) continue;
+			var full = lib.basePath + "/" + rel2;
+			try {
+				if (sys.FileSystem.exists(full) && !sys.FileSystem.isDirectory(full))
+					return sys.io.File.getContent(full);
+			} catch (e:Dynamic) {}
 		}
-		#end
 		return null;
 	}
+	#end
 
 	private function _errorHandler(error:Error) {
 		var fileName = error.origin;
