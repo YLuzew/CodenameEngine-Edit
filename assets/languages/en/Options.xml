@@ -12,6 +12,8 @@
 
 		<str id="optionsTree.gameplay-name">Gameplay</str>
 		<str id="optionsTree.gameplay-desc">Change Gameplay options such as Downscroll, Scroll Speed, Naughtyness...</str>
+		<str id="optionsTree.adjustCombo-name">Adjust Combo</str>
+		<str id="optionsTree.adjustCombo-desc">Drag the rating image or the combo numbers to move them where you want.</str>
 		<str id="optionsTree.gameplay.advanced-desc">Change more advanced options such as Streaming Audio...</str>
 
 		<str id="optionsTree.appearance-name">Appearance</str>
@@ -186,8 +188,6 @@
 		<str id="hitsoundVolume-name">Hit Sound Volume</str>
 		<str id="hitsoundVolume-desc">Volume of the hit sound.</str>
 
-		<str id="adjustCombo-name">Adjust Combo</str>
-		<str id="adjustCombo-desc">Drag the rating image or the combo numbers to move them where you want.</str>
 
 		<str id="songOffset-name">Song Offset</str>
 		<str id="songOffset-desc">Changes the offset that songs should start with.</str>

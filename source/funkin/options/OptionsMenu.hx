@@ -28,6 +28,14 @@ class OptionsMenu extends TreeMenu {
 			state: GameplayOptions
 		},
 		{
+			// [Y-E] 搬 PE 的 Adjust Delay and Combo（只要 combo 部分）。
+			// 放在设置根目录，不走 Gameplay 子页，避免菜单栈里套子界面。
+			name: 'optionsTree.adjustCombo-name',
+			desc: 'optionsTree.adjustCombo-desc',
+			suffix: '',
+			substate: funkin.options.AdjustComboSubState
+		},
+		{
 			name: 'optionsTree.appearance-name',
 			desc: 'optionsTree.appearance-desc',
 			state: AppearanceOptions

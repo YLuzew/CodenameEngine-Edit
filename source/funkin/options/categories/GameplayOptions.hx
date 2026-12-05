@@ -23,9 +23,6 @@ class GameplayOptions extends TreeMenuScreen {
 			["None", "Hitsound"], 'hitsound'));
 		add(new SliderOption(getNameID('hitsoundVolume'), getDescID('hitsoundVolume'), 0, 1, 1, 10, 'hitsoundVolume'));
 
-		// 搬自 PE 的「Adjust Delay and Combo」：只要 combo，进可视化界面拖着调
-		add(new TextOption(getNameID('adjustCombo'), getDescID('adjustCombo'), ' >', __openAdjustCombo));
-
 		add(new Separator());
 		add(new TextOption('optionsMenu.advanced', 'optionsTree.gameplay.advanced-desc', ' >', () ->
 			parent.addMenu(new AdvancedGameplayOptions())));
@@ -33,14 +30,6 @@ class GameplayOptions extends TreeMenuScreen {
 
 	private function __changeAutoPause() FlxG.autoPause = Options.autoPause;
 
-	private function __openAdjustCombo() {
-		// 和 OptionsMenu 打开其它子界面一样：先停掉菜单自己的 update/draw，
-		// 否则两边同时跑输入，子界面还没来得及接管就被菜单吃掉了。
-		persistentUpdate = false;
-		persistentDraw = true;
-		final st:funkin.backend.MusicBeatState = cast FlxG.state;
-		if (st != null) st.openSubState(new funkin.options.AdjustComboSubState());
-	}
 	private function __changeOffset(offset:Float) Conductor.songOffset = offset;
 	private function __changeVolumeMusic(value:Float) FlxG.sound.defaultMusicGroup.volume = value;
 

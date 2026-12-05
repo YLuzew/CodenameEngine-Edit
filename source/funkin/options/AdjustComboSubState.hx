@@ -53,17 +53,22 @@ class AdjustComboSubState extends MusicBeatSubstate {
 
 	override function create() {
 		super.create();
+		try { __createUI(); } catch (e:Dynamic) trace('[Y-E] AdjustCombo create fail: $e');
+	}
 
+	function __createUI() {
 		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xC0000000));
 
-		rating = new FlxSprite().loadGraphic(Paths.image('game/score/sick'));
+		rating = new FlxSprite();
+		try rating.loadGraphic(Paths.image('game/score/sick')) catch (e:Dynamic) rating.makeGraphic(160, 60, 0xFFFF3355);
 		rating.scale.set(0.7, 0.7);
 		rating.updateHitbox();
 		rating.antialiasing = Options.antialiasing;
 		add(rating);
 
 		for (i in 0...3) {
-			var n = new FlxSprite().loadGraphic(Paths.image('game/score/num${(i + 1) % 10}'));
+			var n = new FlxSprite();
+			try n.loadGraphic(Paths.image('game/score/num${(i + 1) % 10}')) catch (e:Dynamic) n.makeGraphic(40, 50, 0xFFFF3355);
 			n.scale.set(0.7, 0.7);
 			n.updateHitbox();
 			n.antialiasing = Options.antialiasing;
@@ -122,20 +127,25 @@ class AdjustComboSubState extends MusicBeatSubstate {
 
 	override function update(elapsed:Float) {
 		super.update(elapsed);
+		try __updateUI(elapsed) catch (e:Dynamic) trace('[Y-E] AdjustCombo update fail: $e');
+	}
+
+	function __updateUI(elapsed:Float) {
 
 		// —— 触摸 ——
 		for (touch in FlxG.touches.list) {
 			final p = touch.getScreenPosition();
 			if (touch.justPressed) {
-				if (__hitButton(p) == 1) {
+				final btn:Int = __hitButton(p);
+				if (btn == 1) {
 					rX = rY = nX = nY = 0;
 					__layout();
-				}
-				if (__hitButton(p) == 2) {
+				} else if (btn == 2) {
 					close();
 					return;
+				} else {
+					__beginDrag(p, touch);
 				}
-				__beginDrag(p, touch);
 			}
 		}
 		if (dragTouch != null) {
