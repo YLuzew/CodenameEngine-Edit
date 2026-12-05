@@ -182,7 +182,7 @@ public override function getBytes(id:String):lime.utils.Bytes {
 | 3 | Hitbox | 判定线四键（默认） |
 | 4 | Official | 照 FunkinCrew/Funkin 官方手机版的箭头布局：强制 downscroll、敌方箭头挪到左上角、整屏热区 |
 
-拖动界面是 dustin 原版 `MobileControlSelectSubState`，入口在设置主菜单的 **Pad Customize**（`OptionCategory.substate` 必须传函数式，传 Class 会被 `Type.createInstance(..., [name, desc])` 强塞两个构造参数）。
+拖动界面源自**旧版 Psych Engine** 的拖拽布局界面（PE 老版本那套 `MobileControlSelectSubState`）；dustin-build 里那份是 **qqqeb 自己移植**的，不是 dustin 原创。入口在设置主菜单的 **Pad Customize**（`OptionCategory.substate` 必须传函数式，传 Class 会被 `Type.createInstance(..., [name, desc])` 强塞两个构造参数）。
 
 其余照搬的选项：`Hitbox Opacity`（0–100）、`Pad Opacity`（0–100）、`Old Pad Texture`（切 `virtualpad` 老皮）、`Hitbox Design`（noGradient / noGradientOld / gradient / hidden）、`Hitbox Position`。
 
