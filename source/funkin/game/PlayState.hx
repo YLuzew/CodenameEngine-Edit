@@ -745,8 +745,11 @@
 
 			// CHARACTER INITIALIZATION
 			#if REGION
-			comboGroup = new RotatingSpriteGroup(FlxG.width * 0.55, (FlxG.height * 0.5) - 60);
+			// [Y-E] 评级图/连击数字是 HUD 元素：挂 camHUD 而不是 camGame，
+			// 否则会跟着镜头缩放/滚动跑。位置偏移照搬 PE 的 comboOffset。
+			comboGroup = new RotatingSpriteGroup(FlxG.width * 0.55 + Options.comboOffsetX, (FlxG.height * 0.5) - 60 + Options.comboOffsetY);
 			comboGroup.maxSize = Flags.DEFAULT_COMBO_GROUP_MAX_SIZE;
+			comboGroup.cameras = [camHUD];
 			#end
 
 			// CAMERA FOLLOW, SCRIPTS & STAGE INITIALIZATION
@@ -2336,6 +2339,7 @@
 		var ratingScale:Float = hasEvent && evt.ratingScale != null ? evt.ratingScale : event.ratingScale;
 
 		var rating:FlxSprite = event.ratingSprite.loadAnimatedGraphic(Paths.image('${pre}${event.rating}${suf}'));
+		rating.cameras = [camHUD];
 		if (event.resetSprite) {
 			CoolUtil.resetSprite(rating, event.position.x, event.position.y);
 		}
@@ -2378,6 +2382,7 @@
 			var ratingScale:Float = hasEvent && evt.ratingScale != null ? evt.ratingScale : event.ratingScale;
 
 			var comboSpr:FlxSprite = event.comboSprite.loadAnimatedGraphic(Paths.image('${pre}combo${suf}'));
+			comboSpr.cameras = [camHUD];
 			if (event.resetSprite) {
 				CoolUtil.resetSprite(comboSpr, event.position.x, event.position.y);
 			}
@@ -2424,6 +2429,7 @@
 				var numScale:Float = hasEvent && evt.numScale != null ? evt.numScale : event.numScale;
 
 				var numScore:FlxSprite = event.numberSprite.loadAnimatedGraphic(Paths.image('${pre}num${separatedScore.charAt(i)}${suf}'));
+				numScore.cameras = [camHUD];
 				event.position.x += event.numSpacing * i;
 				if (event.resetSprite) {
 					CoolUtil.resetSprite(numScore, event.position.x, event.position.y);

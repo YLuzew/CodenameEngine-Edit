@@ -23,6 +23,10 @@ class GameplayOptions extends TreeMenuScreen {
 			["None", "Hitsound"], 'hitsound'));
 		add(new SliderOption(getNameID('hitsoundVolume'), getDescID('hitsoundVolume'), 0, 1, 1, 10, 'hitsoundVolume'));
 
+		// 搬自 PE 的 Combo Offset：评级图与连击数字整体的 X/Y 偏移
+		add(new SliderOption(getNameID('comboOffsetX'), getDescID('comboOffsetX'), -400, 400, 5, 160, 'comboOffsetX'));
+		add(new SliderOption(getNameID('comboOffsetY'), getDescID('comboOffsetY'), -400, 400, 5, 160, 'comboOffsetY'));
+
 		add(new Separator());
 		add(new TextOption('optionsMenu.advanced', 'optionsTree.gameplay.advanced-desc', ' >', () ->
 			parent.addMenu(new AdvancedGameplayOptions())));

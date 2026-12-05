@@ -48,6 +48,10 @@ class Options
 	public static var hitsound:String = "None";
 	/** 命中音效音量 0-1，0 = 静音 **/
 	public static var hitsoundVolume:Float = 1;
+
+	/** [Y-E] Combo（评级图 + 连击数字）的整体位置偏移，搬自 PE 的 comboOffset */
+	public static var comboOffsetX:Float = 0;
+	public static var comboOffsetY:Float = 0;
 	public static var fpsCounter:Bool = true;
 	public static var fpsCounterConductor:Bool = true;
 	public static var fpsCounterFlixel:Bool = true;
