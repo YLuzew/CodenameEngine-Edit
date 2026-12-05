@@ -85,38 +85,79 @@ if (Flags.PATHS_CACHE_RESET_ON_SWITCH_STATE) {
 
 原来每次切 state 都清一遍，进歌时必然是冷缓存 —— 缓存等于没加。改成 `false` 之后，缓存跨 state 存活；模组重载时由 `resetAssetPathCache()` 兜底。
 
-### 1.5 `MusicBeatState.hx` —— 单文件 state 脚本兜底（关键修复）
+### 1.5 模组脚本加载（五处兜底，关键修复）
 
-原版 `loadScript()` 只认一种布局：
+模组的内容分几类，原版只在特定布局下能找到。补完之后下面这些全都能跑。
+
+**① `data/states/<X>.hx` 单文件 state 脚本**（`MusicBeatState.loadScript`）
+
+原版只认 `data/states/<X>/LIB_<模组名>.hx`，指望 `ModsFolderLibrary.__parseAsset()` 把它重写成 `<X>.hx`。实测这条链路在手机上没命中（控制台一直刷 `[Y-E] create() ... MainMenuTransitionLIB.hx`），生态里也几乎没有模组这么放。
+
+现在 LIB_ 循环跑完之后，**无条件**再试一次单文件 / 目录内首个脚本，按 `fileName` 去重：
 
 ```haxe
-for (i in funkin.backend.assets.ModsFolder.getLoadedMods()) {
-    var path = Paths.script('data/states/${scriptName}/LIB_$i');
-    var script = Script.create(path);
-    if (script is DummyScript) continue;
-    ...
+var plainPath = Paths.script('data/states/${scriptName}');
+var plainScript = Script.create(plainPath);
+if (plainScript == null || plainScript is DummyScript) {
+    var found = __findModStateScript(scriptName);   // 直接扫 basePath
+    if (found != null) plainScript = Script.fromString(found.code, found.path);
+}
+// 去重后 stateScripts.add + load
+```
+
+兜底**不能**挂在 `if (stateScripts.scripts.length == 0)` 上 —— UndertaleMix 这类模组 `LIB_` 与单文件两种布局并存，条件成立时单文件那份就整个被跳过。
+
+**② `<模组>/source/*.hx` 裸类**（`HScript._importFailedCallback` + `__readModHx`）
+
+模组脚本写的是 `import UndertaleText;`（不带 `source.` 前缀），`importFailedCallback` 先试 `assets/source/UndertaleText.hx`。这条要走 `Assets.exists → AssetsLibraryList → ModsFolderLibrary → 路径缓存`，任何一环登记不到就静默返回 null，import 直接失败且不抛错。
+
+现在 `Assets` 拿不到时按物理路径直读：
+
+```haxe
+var code = Assets.exists(p) ? Assets.getText(p) : null;
+if (code == null || code.length == 0) code = __readModHx('$prefix${cl.join("/")}.$hxExt');
+```
+
+`__readModHx` 剥掉 `assets/` 后按 `IModsAssetLibrary.basePath` 倒序找文件。**必须用 `basePath`**：`getLoadedMods()` 返回的 `modName` 是小写的（`loadLibraryFromFolder('$path'.toLowerCase())`），拼 `modsPath + modName` 在 Android 上大小写对不上，永远 `FileSystem.exists` 失败。
+
+**③ `<模组>/data/global.hx`**（`GlobalScript.onModSwitch`）
+
+原版只找 `data/global/LIB_<模组名>.hx`。单文件 `global.hx` 被 `DummyScript` 丢掉，于是模组在 `new()` 里设的 `MOD_REDIRECT_STATES` 全部丢失 —— 表现是**模组进了、但流程不对**。Starry-Night-Revelry 的 `TitleState → starry/TitleState`、`MainMenuState → starry/MainMenuInauguralState` 都写在这份文件里，丢了就跳过开场动画和自定义标题，直接落到 `modpack.ini` 单独重定向的那个 state。
+
+```haxe
+if (script is DummyScript) script = Script.create(Paths.script('data/global'));
+```
+
+**④ `AssetsLibraryList` 补 `getBytes` / `getText` 转发**
+
+根子在这层：它 `extends lime.utils.AssetLibrary`，却没有自己的 manifest，也没 override 取内容的两个方法。lime 8 基类 `getBytes` 的兜底是 `Bytes.fromFile(getPath(id))`，而 `getPath` 也是空表 → 把 null 传给 `fromFile` 抛异常 → 调用方（`HScript.onCreate`、`_importFailedCallback`、`Chart.parse`）全包在 try/catch 里 → 异常被吞，不报错、不加载。
+
+```haxe
+public override function getBytes(id:String):lime.utils.Bytes {
+    final lib = getAssetPathLibrary(id, "BINARY", BOTH);
+    if (lib != null) { final bytes = lib.getBytes(id); if (bytes != null) return bytes; }
+    return super.getBytes(id);
 }
 ```
 
-`LIB_$i` 里的 `$i` 是模组名原样（含空格和大小写，例如 `Indie Cross CNE port`）。这个路径由 `ModsFolderLibrary.__parseAsset()`（`ModsFolderLibrary.hx:130-143`）重写成 `data/states/<StateName>.hx` —— 也就是说，**模组必须提供 `LIB_<模组名>.hx` 这种形态**，单文件才会被找到。
+图片一直正常，是因为 `getAsset` 早就被 override 成 `getSpecificAsset` 转发了 —— 只有文本/字节这条路是断的。
 
-实际生态里绝大多数模组用的是单文件 `data/states/IndieCrossMainMenu.hx`，`LIB_` 文件一个都没有。结果路径永远不存在 → `Script.create` 拿到 `DummyScript` → 脚本不加载 → state 自己又不绘制任何东西 → **纯黑（FPS 照跑）**。原版 state 不受影响，因为它们有 C++ 侧的实现。
+**⑤ 解析前剥离 Haxe 4.3 元数据**（`HScript.__sanitizeMetadata`）
 
-加一层兜底：
+模组脚本会写 `@:bypassAccessor`（Haxe 4.3 新增），hscript 的 parser 不认识，解析阶段直接抛 `Unexpected token: @:bypassAccessor` → 整个脚本不加载 → 调用方报 `Unknown variable: createModifier`。Starry-Night-Revelry 的 descent 就炸在这。
 
-```haxe
-if (stateScripts.scripts.length == 0) {
-    var plainPath = Paths.script('data/states/${scriptName}');
-    var plainScript = Script.create(plainPath);
-    if (!(plainScript is DummyScript)) {
-        plainScript.remappedNames.set(plainScript.fileName, plainScript.fileName);
-        stateScripts.add(plainScript);
-        plainScript.load();
-    }
-}
+`parseString` 之前把这批只对 Haxe 编译器有意义的元数据剥掉：`@:bypassAccessor`、`@:analyzer`、`@:nullSafety`、`@:multiType`、`@:unreflectiveAccess`、`@:deprecated`。副作用是报错行号会往前偏几行。
+
+**排查手段**：设置 → Debug Options → **On-screen Console** 打开屏幕控制台，脚本加载链路会打这几行 ——
+
+```
+[Y-E] loadScript <State> | mods=[...] | allowed=true
+[Y-E] state script <State> -> <文件名>      或   NOT FOUND
+[Y-E] import fail: <类名> | tried assets/source/....hx
+[Y-E] create() no file: <路径> | mods=...
 ```
 
-一次修所有模组，不动模组文件。`LIB_` 布局仍然优先，向后兼容。
+最后一行在单文件模组上是**预期噪声**（`LIB_` 拼出来的路径本来就不存在），判成败只看前两行。
 
 ### 1.6 移动端触摸板体系（照搬 dustin-build）
 
@@ -139,12 +180,27 @@ if (stateScripts.scripts.length == 0) {
 | 1 | Pad-Left | 左下角方向键（`LEFT_FULL`） |
 | 2 | Pad-Custom | 拖动自定义，位置存进 `MobileData.save` |
 | 3 | Hitbox | 判定线四键（默认） |
+| 4 | Official | 照 FunkinCrew/Funkin 官方手机版的箭头布局：强制 downscroll、敌方箭头挪到左上角、整屏热区 |
 
 拖动界面是 dustin 原版 `MobileControlSelectSubState`，入口在设置主菜单的 **Pad Customize**（`OptionCategory.substate` 必须传函数式，传 Class 会被 `Type.createInstance(..., [name, desc])` 强塞两个构造参数）。
 
 其余照搬的选项：`Hitbox Opacity`（0–100）、`Pad Opacity`（0–100）、`Old Pad Texture`（切 `virtualpad` 老皮）、`Hitbox Design`（noGradient / noGradientOld / gradient / hidden）、`Hitbox Position`。
 
+`MusicBeatState` 里旧的 `addTouchPad` / `removeTouchPad` / `addTouchPadCamera`（连同 `touchPad`、`tpadCam` 字段）**已移除**，只保留橙子端那套按需挂载的 `addDPad` / `removeDPad` / `addDPadCamera` / `addButton` / `removeButton` / `addButtonCamera`。模组脚本按原名调用即可，不用再区分触摸板整体和单独按键。
+
 **包名**：`com.yoshman29.codenameengine` → `com.luzew.codename.edit`（`project.xml` 两处 + `source/mobile/backend/MobileUtil.hx` 五处路径）。Android 视为全新应用，旧存档与模组目录要手动搬。
+
+### 1.7 屏幕控制台（`MobileConsole.hx`）
+
+Android 上没有可用的游戏内控制台 —— `ConsoleUI` 那一套整个在 `#if IMGUI_ENABLED` 里，而 `lime-imgui` 不在依赖表，等于永远不编译。所以另写了一个纯 openfl 的：
+
+- 挂 `openfl.display.Sprite` 到 `FlxG.game`，不走 flixel 的 camera/state —— state 切换、报错前那一行都留得住
+- 数据源是 `Logs.traceColored`，`trace` / `Logs.info` / `Logs.error` 全部进得来
+- 开关：设置 → Debug Options → **On-screen Console**（`Options.mobileConsole`，默认关）
+- 外观：背景图整屏拉伸、`alpha 0.42`；文字白色 + `GlowFilter` 黑描边，字号 `屏幕高 × 0.024`，保留 28 行
+- 背景图 `assets/images/mobile_console_bg.png` **可以被模组覆盖**：模组放一张同名 `images/mobile_console_bg.png` 即可。图是延迟加载的 —— `install()` 跑在 `Main.hx` 的 `Paths.init()` 之前，那时模组库还没挂上，所以首帧只留占位，`show()` / `push()` 时再补
+
+注意 `openfl.text.TextField` 用默认 TextFormat **渲染不了中文**，中文会整段消失。所以写进控制台的日志一律用纯英文。
 
 ### 未改动
 
@@ -275,3 +331,8 @@ addons/ mods/ adb/ key.keystore/ project.xml/ shell.nix/ ...
 | 2026-11-07 | 初版：路径缓存、谱面缓存、缓存失效、foxlite 剔除、CI 出包 |
 | 2026-11-08 | `Paths` 去掉未命中缓存，只留命中；`PATHS_CACHE_RESET_ON_SWITCH_STATE` 改 `false` |
 | 2026-11-13 | `setup-haxe` 加 504 兜底（apt）；`MusicBeatState.loadScript` 加单文件 state 脚本兜底，修「所有模组自定义 state 黑屏」 |
+| 2026-11-27 | 包名改 `com.luzew.codename.edit`；`hscript` 回调补 `isWildcard` 三参 |
+| 2026-11-28 | 搬入 Psych 的 Hit Sound（全局开关 + 音量，长条不响）；APK 图标换成自己的 |
+| 2026-11-29 | `FreeplayState` 三处裸 `FlxG.mouse` 加 `#if desktop`（一次触摸触发两个动作）；Pad-Custom 相机尺寸修正；搬入 `console/` 与 `ImGuiUtil`（条件编译，Android 不参与） |
+| 2026-12-04 | `[IC-EDIT]` 标记统一改成 `[Y-E]`；屏幕控制台上线；`AssetsLibraryList` 补 `getBytes`/`getText` 转发（模组脚本静默失效的根因） |
+| 2026-12-05 | `source/*.hx` 物理直读、`data/states` 单文件无条件兜底、`data/global.hx` 兜底（修模组流程/开场动画）；`@:bypassAccessor` 兼容；移除 `addTouchPad` 系列；控制台改全屏白字黑描边、支持模组换图；`MobileData.setModMap` 读目录前判存在（修 dustin-mod 闪退） |
