@@ -7,6 +7,7 @@ import openfl.display.BitmapData;
 import openfl.display.Sprite;
 import openfl.text.TextField;
 import openfl.text.TextFormat;
+import openfl.filters.GlowFilter;
 import funkin.options.Options;
 #end
 
@@ -23,14 +24,15 @@ import funkin.options.Options;
 class MobileConsole {
 	#if mobile
 	public static var lines:Array<String> = [];
-	public static var maxLines:Int = 14;
+	public static var maxLines:Int = 28;
 	public static var enabled:Bool = false;
 
 	static var __container:Sprite;
 	static var __bg:Bitmap;
 	static var __tf:TextField;
 
-	static inline var PANEL_RATIO:Float = 0.36; // 面板高度 = 屏幕高 * 0.36
+	static inline var BG_ALPHA:Float = 0.42; // 全屏背景图透明度
+	static inline var FONT_RATIO:Float = 0.024; // 字号 = 屏幕高 * 0.024
 
 	public static function install() {
 		if (Options.mobileConsole) setEnabled(true);
@@ -79,39 +81,40 @@ class MobileConsole {
 
 		var w:Float = FlxG.width;
 		var h:Float = FlxG.height;
-		var panelH:Float = h * PANEL_RATIO;
 
 		__container = new Sprite();
 		__container.mouseEnabled = false;
 		__container.mouseChildren = false;
 
-		// 背景图（用户提供的渐变条），拉伸填满面板
+		// 背景图铺满整个屏幕（用户提供的是 1280x720 整屏图），再压低透明度，不挡画面
 		try {
 			var bd:BitmapData = openfl.Assets.getBitmapData('assets/images/mobile_console_bg.png');
 			__bg = new Bitmap(bd);
 			__bg.scaleX = w / bd.width;
-			__bg.scaleY = panelH / bd.height;
+			__bg.scaleY = h / bd.height;
+			__bg.alpha = BG_ALPHA;
 			__container.addChild(__bg);
 		} catch (e:Dynamic) {
 			// 图丢了就退化成纯色，别让控制台整个失效
 			var sp = new Sprite();
-			sp.graphics.beginFill(0xFFFFFF, 0.88);
-			sp.graphics.drawRect(0, 0, w, panelH);
+			sp.graphics.beginFill(0xFFFFFF, 0.5);
+			sp.graphics.drawRect(0, 0, w, h);
 			sp.graphics.endFill();
 			__container.addChild(sp);
 		}
 
 		__tf = new TextField();
-		__tf.x = w * 0.012;
-		__tf.y = panelH * 0.16;
-		__tf.width = w * 0.976;
-		__tf.height = panelH * 0.80;
+		__tf.x = w * 0.02;
+		__tf.y = h * 0.025;
+		__tf.width = w * 0.96;
+		__tf.height = h * 0.95;
 		__tf.multiline = true;
 		__tf.wordWrap = true;
 		__tf.selectable = false;
 		__tf.mouseEnabled = false;
 		__tf.background = false;
-		var fmt = new TextFormat(null, Std.int(panelH * 0.052), 0x1A1A1A);
+		__tf.filters = [new GlowFilter(0x000000, 1, 6, 6, 8, 2)];
+		var fmt = new TextFormat(null, Std.int(h * FONT_RATIO), 0xFFFFFF);
 		__tf.defaultTextFormat = fmt;
 		__tf.setTextFormat(fmt);
 		__container.addChild(__tf);
@@ -124,7 +127,7 @@ class MobileConsole {
 		if (!enabled || __container == null || __tf == null) return;
 		__tf.text = lines.join("\n");
 		// 直接跟 Format 保证新写入的行字号一致
-		var fmt = new TextFormat(null, Std.int(FlxG.height * PANEL_RATIO * 0.052), 0x1A1A1A);
+		var fmt = new TextFormat(null, Std.int(FlxG.height * FONT_RATIO), 0xFFFFFF);
 		__tf.setTextFormat(fmt);
 		#if !html5
 		if (__tf.maxScrollV > 1) __tf.scrollV = __tf.maxScrollV;
