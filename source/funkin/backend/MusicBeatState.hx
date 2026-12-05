@@ -361,26 +361,29 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 					stateScripts.add(script);
 					script.load();
 				}
-				// ===== [Y-E] 兼容「单文件」state 脚本 data/states/<StateName>.hx =====
-				// 原版只认 data/states/<StateName>/LIB_<modName>.hx（由 ModsFolderLibrary.__parseAsset
-				// 重写成 <StateName>.hx），但绝大多数模组用的是单文件结构，
-				// 结果 LIB_ 拼出来的路径永远不存在 → DummyScript → 自定义 state 全黑。
-				if (stateScripts.scripts.length == 0) {
+				// ===== [Y-E] 兼容「单文件」state 脚本 =====
+				// 无论上面的 LIB_<mod>.hx 有没有命中，都再试一次单文件 / 目录内脚本。
+				// 有的模组两种布局并存（UndertaleMix 就是），只认 LIB_ 会漏掉单文件那份。
+				{
 					var plainPath = Paths.script('data/states/${scriptName}');
 					var plainScript:Script = (plainPath != null) ? Script.create(plainPath) : null;
 					// [Y-E] Assets 层拿不到时，直接扫模组目录找单文件 / 目录内的脚本
 					if (plainScript == null || plainScript is DummyScript) {
 						var found = __findModStateScript(scriptName);
-						if (found != null) {
+						if (found != null)
 							plainScript = Script.fromString(found.code, found.path);
-						}
 					}
+					var dup = false;
 					if (plainScript != null && !(plainScript is DummyScript)) {
+						for (sc in stateScripts.scripts)
+							if (sc.fileName == plainScript.fileName) { dup = true; break; }
+					}
+					if (!dup && plainScript != null && !(plainScript is DummyScript)) {
 						trace('[Y-E] state script $scriptName -> ${plainScript.fileName}');
 						plainScript.remappedNames.set(plainScript.fileName, plainScript.fileName);
 						stateScripts.add(plainScript);
 						plainScript.load();
-					} else {
+					} else if (!dup) {
 						trace('[Y-E] state script $scriptName NOT FOUND');
 					}
 				}
