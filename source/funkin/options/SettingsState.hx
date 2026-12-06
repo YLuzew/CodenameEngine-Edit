@@ -58,23 +58,22 @@ class SettingsState extends MusicBeatState {
 	var descText:FunkinText;
 
 	var curScreen:TreeMenuScreen;
+	var _needStripControls:Bool = false;
 
 	override function create() {
 		super.create();
 
-		S = FlxG.width / 1280;
-		if (S < 1) S = 1;
+		// CNE 用 FunkinRatioScaleMode 把 1280x720 等比拉到屏幕，
+		// 逻辑坐标本来就是 1280 宽，这里不再按 FlxG.width 缩放。
+		S = 1;
 
-		// 手机上不要虚拟按键：全部走触摸
-		#if TOUCH_CONTROLS
-		removeDPad();
-		removeButton();
-		#end
+		_needStripControls = true;
 
 		add(new FlxSprite().makeGraphic(Std.int(FlxG.width), Std.int(FlxG.height), C_BG));
 		final bgGlow = new FlxSprite().loadGraphic(Paths.image('ui/settings/bg_glow'));
 		bgGlow.setGraphicSize(Std.int(FlxG.width), Std.int(FlxG.height));
 		bgGlow.updateHitbox();
+		bgGlow.alpha = 0.9;
 		add(bgGlow);
 
 		// 分类选中底
@@ -222,6 +221,16 @@ class SettingsState extends MusicBeatState {
 	}
 
 	override function update(elapsed:Float) {
+		// 手机上不要虚拟按键：全部走触摸。放在第一帧做，
+		// 因为 create() 时 mobileManager 的 sprite 可能还没挂到 state 上。
+		if (_needStripControls) {
+			_needStripControls = false;
+			#if TOUCH_CONTROLS
+			removeDPad();
+			removeButton();
+			#end
+		}
+
 		for (tp in FlxG.touches.list)
 			if (tp.justPressed) __pointerAt(tp.x, tp.y);
 
