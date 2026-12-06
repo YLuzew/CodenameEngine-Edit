@@ -19,7 +19,7 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 	// 只保留触摸板布局：Hitbox 与 Official 不在这里切，走 设置 → Play Mode
 	var options:Array<String> = ['Pad-Left', 'Pad-Right', 'Pad-Custom'];
 	// 界面索引 -> MobileData.mode（Left=1, Right=0, Custom=2）
-	static inline var OPT_MODE:Array<Int> = [1, 0, 2];
+	static var OPT_MODE:Array<Int> = [1, 0, 2];
 	var control:MobileControls;
 	var leftArrow:FlxSprite;
 	var rightArrow:FlxSprite;
