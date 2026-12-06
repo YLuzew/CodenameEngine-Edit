@@ -3,7 +3,6 @@ package funkin.options;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
 import flixel.util.FlxColor;
-import flixel.util.FlxSpriteUtil;
 import funkin.backend.MusicBeatState;
 import funkin.options.TreeMenu.ITreeOption;
 import funkin.options.TreeMenu.ITreeFloatOption;
@@ -273,13 +272,10 @@ class RowView extends FlxSpriteGroup {
 
 		// 右侧
 		if (kind == 'bool') {
-			sw = new FlxSprite();
-			sw.makeGraphic(W_SW, H_SW, 0x00000000);
-			FlxSpriteUtil.drawRoundRect(sw, 0, 0, W_SW, H_SW, 11, 11, 0x28FFFFFF);
+			// 素材是预先画好放进 assets 的（不是运行时现画），抗锯齿和圆角都定了
+			sw = new FlxSprite().loadGraphic(Paths.image('ui/settings/switch_off'));
 			add(sw);
-			knob = new FlxSprite();
-			knob.makeGraphic(15, 15, 0x00000000);
-			FlxSpriteUtil.drawCircle(knob, 7.5, 7.5, 7.5, 0xFFFFFFFF);
+			knob = new FlxSprite().loadGraphic(Paths.image('ui/settings/knob'));
 			add(knob);
 		} else if (kind == 'num') {
 			valueText = new FunkinText(0, 24, 0, '', 15, false);
@@ -287,13 +283,10 @@ class RowView extends FlxSpriteGroup {
 			valueText.color = 0xFF9A9090;
 			add(valueText);
 
-			barBg = new FlxSprite();
-			barBg.makeGraphic(W_BAR, H_BAR, 0x24FFFFFF);
-			FlxSpriteUtil.drawRoundRect(barBg, 0, 0, W_BAR, H_BAR, 3, 3, 0x24FFFFFF);
+			barBg = new FlxSprite().loadGraphic(Paths.image('ui/settings/bar_bg'));
 			add(barBg);
-
-			barFill = new FlxSprite();
-			barFill.makeGraphic(1, H_BAR, 0x00000000);
+			barFill = new FlxSprite().loadGraphic(Paths.image('ui/settings/bar_fill'));
+			barFill.origin.set(0, 2.5);   // 从左往右拉伸，圆角不跑位
 			add(barFill);
 		} else {
 			valueText = new FunkinText(0, 24, 0, '', 15, false);
@@ -353,8 +346,7 @@ class RowView extends FlxSpriteGroup {
 	function __sync() {
 		if (kind == 'bool') {
 			final on:Bool = __boolValue();
-			FlxSpriteUtil.fill(sw, 0x00000000);
-			FlxSpriteUtil.drawRoundRect(sw, 0, 0, W_SW, H_SW, 11, 11, on ? 0xFFFF9C00 : 0x28FFFFFF);
+			sw.loadGraphic(Paths.image(on ? 'ui/settings/switch_on' : 'ui/settings/switch_off'));
 			knob.x = sw.x + (on ? 20 : 3);
 		} else if (kind == 'num') {
 			__syncBar();
@@ -370,14 +362,8 @@ class RowView extends FlxSpriteGroup {
 		final v:Float = __numValue();
 		final r:Float = (max > min) ? Math.max(0, Math.min(1, (v - min) / (max - min))) : 0;
 
-		FlxSpriteUtil.fill(barFill, 0x00000000);
-		final w:Int = Std.int(W_BAR * r);
-		if (w > 0) {
-			barFill.makeGraphic(W_BAR, H_BAR, 0x00000000);
-			FlxSpriteUtil.drawRoundRect(barFill, 0, 0, w, H_BAR, 3, 3, 0xFFFF9C00);
-		} else {
-			barFill.makeGraphic(1, 1, 0x00000000);
-		}
+		barFill.scale.set(Math.max(0.001, r), 1);
+		barFill.visible = r > 0.01;
 
 		// 当前值文本
 		valueText.text = (max <= 1.001 && min >= -0.001)
