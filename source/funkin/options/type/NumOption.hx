@@ -34,6 +34,7 @@ class NumOption extends TextOption {
 		this.max = max;
 		this.step = step;
 		this.optionName = optionName;
+		this.varName = optionName;
 		this.parent = parent = parent != null ? parent : Options;
 
 		if (Reflect.field(parent, optionName) != null) currentValue = Reflect.field(parent, optionName);

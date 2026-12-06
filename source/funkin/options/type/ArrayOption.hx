@@ -33,6 +33,7 @@ class ArrayOption extends TextOption {
 		this.displayOptions = displayOptions;
 		this.options = options;
 		this.optionName = optionName;
+		this.varName = optionName;
 		this.parent = parent = parent != null ? parent : Options;
 
 		var fieldValue = Reflect.field(parent, optionName);

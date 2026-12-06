@@ -27,6 +27,7 @@ class Checkbox extends TextOption {
 
 	public function new(text:String, desc:String, ?optionName:String, ?selectCallback:Void->Void, ?parent:Dynamic) {
 		this.optionName = optionName;
+		this.varName = optionName;
 		this.parent = parent = parent != null ? parent : Options;
 
 		checkbox = new FlxSprite(10, -30);
