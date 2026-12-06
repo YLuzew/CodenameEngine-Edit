@@ -13,8 +13,8 @@ class CreditsEdit extends TreeMenuScreen {
 	public function new() {
 		super('Codename Edit', 'A personal mobile build of Codename Engine.', '', ['UP_DOWN', 'A_B']);
 
-		add(new TextOption('YLuzew', 'Maintainer of Codename Edit  (Bilibili)', ' >',
-			() -> CoolUtil.openURL('https://b23.tv/QMLskcX')));
+		add(new TextOption('YLuzew', 'Maintainer of Codename Edit', ' >',
+			() -> CoolUtil.openURL('https://github.com/YLuzew')));
 		add(new TextOption('azmlpoh', 'Mobile port this build is based on', ' >',
 			() -> CoolUtil.openURL('https://github.com/azmlpoh/CodenameEngine-Mobile')));
 		add(new TextOption('Codename Crew', 'Original Codename Engine', ' >',
