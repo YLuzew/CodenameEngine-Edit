@@ -38,6 +38,9 @@ class SettingsState extends MusicBeatState {
 	static inline var C_LABEL:Int = 0xFFCFC7C7;
 	static inline var C_VALUE:Int = 0xFF9A9090;
 
+	/** 实际屏幕宽 / 设计稿 1280。手机是 2400x1080，不缩放的话整页会显得又小又散 */
+	public static var S:Float = 1;
+
 	var screens:Array<TreeMenuScreen> = [];
 	var catLabels:Array<String> = ['Gameplay', 'Visuals', 'Mobile'];
 	var catSel:Int = 0;
@@ -59,14 +62,27 @@ class SettingsState extends MusicBeatState {
 	override function create() {
 		super.create();
 
+		S = FlxG.width / 1280;
+		if (S < 1) S = 1;
+
+		// 手机上不要虚拟按键：全部走触摸
+		#if TOUCH_CONTROLS
+		removeDPad();
+		removeButton();
+		#end
+
 		add(new FlxSprite().makeGraphic(Std.int(FlxG.width), Std.int(FlxG.height), C_BG));
+		final bgGlow = new FlxSprite().loadGraphic(Paths.image('ui/settings/bg_glow'));
+		bgGlow.setGraphicSize(Std.int(FlxG.width), Std.int(FlxG.height));
+		bgGlow.updateHitbox();
+		add(bgGlow);
 
 		// 分类选中底
-		catBG = new FlxSprite(0, TOP_H + CAT_TOP).makeGraphic(Std.int(CAT_W), Std.int(CAT_ROW), 0x26FF9C00);
+		catBG = new FlxSprite(0, (TOP_H + CAT_TOP) * S).makeGraphic(Std.int(CAT_W * S), Std.int(CAT_ROW * S), 0x26FF9C00);
 		add(catBG);
 
 		// 行选中底
-		selBG = new FlxSprite(LIST_X - 24, 0).makeGraphic(Std.int(FlxG.width - LIST_X - 16), Std.int(ROW_H) - 2, 0x24FF9C00);
+		selBG = new FlxSprite((LIST_X - 24) * S, 0).makeGraphic(Std.int((FlxG.width / S - LIST_X - 16) * S), Std.int((ROW_H - 2) * S), 0x24FF9C00);
 		add(selBG);
 
 		screens = [new GameplayOptions(), new AppearanceOptions(), new MobileOptions()];
@@ -77,16 +93,16 @@ class SettingsState extends MusicBeatState {
 		}
 
 		// 顶栏
-		titleText = __text(24, 22, 'Settings', 22, 0xFFFFFFFF);
-		backText = __text(24 + 140, 28, '‹ Back', 14, 0xFF8A8080);
+		titleText = __text(24 * S, 22 * S, 'Settings', Std.int(22 * S), 0xFFFFFFFF);
+		backText = __text((24 + 140) * S, 28 * S, '‹ Back', Std.int(14 * S), 0xFF8A8080);
 
 		// 分类
 		for (i in 0...screens.length) {
-			final y = TOP_H + CAT_TOP + i * CAT_ROW;
-			final t = __text(46, y + 12, catLabels[i], 15, C_LABEL);
+			final y = (TOP_H + CAT_TOP + i * CAT_ROW) * S;
+			final t = __text(46 * S, y + 12 * S, catLabels[i], Std.int(15 * S), C_LABEL);
 			catTexts.push(t);
-			final d = new FlxSprite(26, y + 19);
-			d.makeGraphic(6, 6, C_ACCENT);
+			final d = new FlxSprite(26 * S, y + 19 * S);
+			d.makeGraphic(Std.int(6 * S), Std.int(6 * S), C_ACCENT);
 			d.visible = false;
 			catDots.push(d);
 			add(d);
@@ -95,8 +111,8 @@ class SettingsState extends MusicBeatState {
 		// 底部描述
 		add(new FlxSprite(0, FlxG.height - BOT_H).makeGraphic(Std.int(FlxG.width), Std.int(BOT_H), 0xFF120506));
 		add(new FlxSprite(0, FlxG.height - BOT_H).makeGraphic(Std.int(FlxG.width), 1, C_LINE));
-		descName = __text(24, FlxG.height - BOT_H + 16, '', 14, C_ACCENT);
-		descText = __text(24, FlxG.height - BOT_H + 38, '', 15, 0xFFCCC4C4);
+		descName = __text(24 * S, FlxG.height - BOT_H * S + 16 * S, '', Std.int(14 * S), C_ACCENT);
+		descText = __text(24 * S, FlxG.height - BOT_H * S + 38 * S, '', Std.int(15 * S), 0xFFCCC4C4);
 		descText.fieldWidth = FlxG.width - 48;
 
 		__switchCategory(0);
@@ -116,7 +132,7 @@ class SettingsState extends MusicBeatState {
 		catSel = FlxMath.wrap(idx, 0, screens.length - 1);
 		curScreen = screens[catSel];
 
-		catBG.y = TOP_H + CAT_TOP + catSel * CAT_ROW;
+		catBG.y = (TOP_H + CAT_TOP + catSel * CAT_ROW) * S;
 		for (i in 0...catTexts.length) {
 			catTexts[i].color = (i == catSel) ? 0xFFFFFFFF : C_LABEL;
 			catDots[i].visible = (i == catSel);
@@ -139,7 +155,7 @@ class SettingsState extends MusicBeatState {
 			final ot:OptionType = cast o;
 
 			final r = new RowView(vi, ot);
-			r.y = TOP_H + 8 + vi * ROW_H;
+			r.y = (TOP_H + 8 + vi * ROW_H) * S;
 			rows.push(r);
 			add(r);
 			vi++;
@@ -169,14 +185,14 @@ class SettingsState extends MusicBeatState {
 	// ── 输入 ──────────────────────────────────
 	function __pointerAt(x:Float, y:Float) {
 		// 左上角返回
-		if (y < TOP_H && x < 132) {
+		if (y < TOP_H * S && x < 132 * S) {
 			CoolUtil.playMenuSFX(CANCEL);
 			FlxG.switchState(new funkin.menus.MainMenuState());
 			return;
 		}
 		// 分类
-		if (x < CAT_W && y > TOP_H) {
-			final i:Int = Math.floor((y - TOP_H - CAT_TOP) / CAT_ROW);
+		if (x < CAT_W * S && y > TOP_H * S) {
+			final i:Int = Math.floor((y - (TOP_H + CAT_TOP) * S) / (CAT_ROW * S));
 			if (i >= 0 && i < screens.length && i != catSel) {
 				__switchCategory(i);
 				CoolUtil.playMenuSFX();
@@ -186,8 +202,8 @@ class SettingsState extends MusicBeatState {
 		// 行
 		for (i in 0...rows.length) {
 			final r = rows[i];
-			if (y < r.y || y > r.y + ROW_H) continue;
-			if (x < LIST_X - 24) continue;
+			if (y < r.y || y > r.y + ROW_H * S) continue;
+			if (x < (LIST_X - 24) * S) continue;
 
 			// 先给拖滑条机会（右半区）
 			if (r.trySlide(x)) {
@@ -259,13 +275,13 @@ class RowView extends FlxSpriteGroup {
 			kind = 'num';
 
 		// 变量名
-		varText = new FunkinText(0, 8, 0, optionName == null ? '' : optionName, 12, false);
+		varText = new FunkinText(0, 8 * SettingsState.S, 0, optionName == null ? '' : optionName, Std.int(12 * SettingsState.S), false);
 		varText.font = Paths.font('NotoSans');
 		varText.color = 0xFFB8B0B0;
 		add(varText);
 
 		// 标签
-		label = new FunkinText(0, 26, 0, title, 20, false);
+		label = new FunkinText(0, 26 * SettingsState.S, 0, title, Std.int(20 * SettingsState.S), false);
 		label.font = Paths.font('NotoSans');
 		label.color = 0xFFCFC7C7;
 		add(label);
@@ -274,8 +290,12 @@ class RowView extends FlxSpriteGroup {
 		if (kind == 'bool') {
 			// 素材是预先画好放进 assets 的（不是运行时现画），抗锯齿和圆角都定了
 			sw = new FlxSprite().loadGraphic(Paths.image('ui/settings/switch_off'));
+			sw.setGraphicSize(Std.int(W_SW * SettingsState.S), Std.int(H_SW * SettingsState.S));
+			sw.updateHitbox();
 			add(sw);
 			knob = new FlxSprite().loadGraphic(Paths.image('ui/settings/knob'));
+			knob.setGraphicSize(Std.int(15 * SettingsState.S), Std.int(15 * SettingsState.S));
+			knob.updateHitbox();
 			add(knob);
 		} else if (kind == 'num') {
 			valueText = new FunkinText(0, 24, 0, '', 15, false);
@@ -284,8 +304,12 @@ class RowView extends FlxSpriteGroup {
 			add(valueText);
 
 			barBg = new FlxSprite().loadGraphic(Paths.image('ui/settings/bar_bg'));
+			barBg.setGraphicSize(Std.int(W_BAR * SettingsState.S), Std.int(H_BAR * SettingsState.S));
+			barBg.updateHitbox();
 			add(barBg);
 			barFill = new FlxSprite().loadGraphic(Paths.image('ui/settings/bar_fill'));
+			barFill.setGraphicSize(Std.int(W_BAR * SettingsState.S), Std.int(H_BAR * SettingsState.S));
+			barFill.updateHitbox();
 			barFill.origin.set(0, 2.5);   // 从左往右拉伸，圆角不跑位
 			add(barFill);
 		} else {
@@ -305,26 +329,26 @@ class RowView extends FlxSpriteGroup {
 	}
 
 	function __layoutX() {
-		final baseX:Float = SettingsState.LIST_X - 24 + 24;
+		final baseX:Float = SettingsState.LIST_X * SettingsState.S;
 		varText.x = baseX;
 		label.x = baseX;
 
 		if (kind == 'bool') {
-			sw.x = FlxG.width - RIGHT_PAD - W_SW - 24;
-			sw.y = 16;
+			sw.x = FlxG.width - (RIGHT_PAD + W_SW + 24) * SettingsState.S;
+			sw.y = 16 * SettingsState.S;
 			knob.x = sw.x + (__boolValue() ? 20 : 3);
-			knob.y = 19;
+			knob.y = 19 * SettingsState.S;
 		} else if (kind == 'num') {
-			final right:Float = FlxG.width - RIGHT_PAD - 24;
-			barBg.x = right - W_BAR;
-			barBg.y = 28;
-			barFill.y = 28;
-			valueText.x = barBg.x - 92;
+			final right:Float = FlxG.width - (RIGHT_PAD + 24) * SettingsState.S;
+			barBg.x = right - W_BAR * SettingsState.S;
+			barBg.y = 28 * SettingsState.S;
+			barFill.y = 28 * SettingsState.S;
+			valueText.x = barBg.x - 92 * SettingsState.S;
 			valueText.fieldWidth = 84;
 			valueText.alignment = 'right';
 			__syncBar();
 		} else {
-			valueText.x = FlxG.width - RIGHT_PAD - 200;
+			valueText.x = FlxG.width - (RIGHT_PAD + 200) * SettingsState.S;
 			valueText.fieldWidth = 176;
 			valueText.alignment = 'right';
 			chev.x = FlxG.width - RIGHT_PAD - 16;
@@ -347,7 +371,7 @@ class RowView extends FlxSpriteGroup {
 		if (kind == 'bool') {
 			final on:Bool = __boolValue();
 			sw.loadGraphic(Paths.image(on ? 'ui/settings/switch_on' : 'ui/settings/switch_off'));
-			knob.x = sw.x + (on ? 20 : 3);
+			knob.x = sw.x + (on ? 20 : 3) * SettingsState.S;
 		} else if (kind == 'num') {
 			__syncBar();
 		} else {
