@@ -151,7 +151,8 @@ class TreeMenuScreen extends FlxSpriteGroup {
 
 	dynamic function updateItem(object:FlxSprite, itemHeight:Float, centerY:Float, lerpRatio:Float) {
 		object.y = CoolUtil.fpsLerp(object.y, centerY - itemHeight * 0.5, lerpRatio);
-		object.x = x + 100 - Math.pow(Math.abs((object.y - (FlxG.height - itemHeight) * 0.5) / itemHeight / FlxG.height * FlxG.initialHeight), 1.6) * 15;
+		// [Y-E] 新版：取消随距离缩进的透视位移，左边缘保持一条直线
+		object.x = x + 100;
 	}
 
 	public function updateItems(force = false) {

@@ -1,5 +1,6 @@
 package funkin.options.type;
 
+import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
 import flixel.util.FlxColor;
 import funkin.backend.system.Controls;
@@ -18,7 +19,9 @@ class OptionType extends FlxSpriteGroup implements ITreeOption {
 	public var desc:String;
 	public var rawDesc(default, set):String;
 
-	public var itemHeight:Float = 120;
+	public var itemHeight:Float = 68;   // [Y-E] 新版设置页：一行 68，一屏约 8 行
+	/** [Y-E] 选中时铺满整行的底色，比压暗文字更好认 */
+	public var __bg:FlxSprite;
 
 	public var editorFlashColor:FlxColor = FlxColor.WHITE;
 
@@ -26,6 +29,12 @@ class OptionType extends FlxSpriteGroup implements ITreeOption {
 		super();
 		rawText = text;
 		rawDesc = desc;
+
+		// 底色先加，保证在任何文字/slider 之下
+		__bg = new FlxSprite(-24, 0).makeGraphic(FlxG.width - 48, Std.int(itemHeight) - 2, 0xFFFF9C00);
+		__bg.alpha = 0;
+		__bg.scrollFactor.set();
+		add(__bg);
 	}
 
 	function set_locked(v:Bool) {
@@ -54,7 +63,8 @@ class OptionType extends FlxSpriteGroup implements ITreeOption {
 
 	public override function update(elapsed:Float) {
 		super.update(elapsed);
-		alpha = (selected ? 1 : 0.6);
+		alpha = 1;
+		if (__bg != null) __bg.alpha = (selected && !locked) ? 0.14 : 0;
 	}
 
 	public function changeSelection(change:Int) {}

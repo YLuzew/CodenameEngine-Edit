@@ -69,9 +69,12 @@ class OptionsMenu extends TreeMenu {
 
 		DiscordUtil.call("onMenuLoaded", ["Options Menu"]);
 
+		// [Y-E] 新版背景：暗红底（#180709）上压一层原版背景当纹理，透明度压到 0.18
+		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF180709));
 		add(bg = new FlxSprite().loadAnimatedGraphic(Paths.image('menus/menuBGBlue')));
 		bg.antialiasing = true;
 		bg.scrollFactor.set();
+		bg.alpha = 0.18;
 		updateBG();
 
 		for (i in mainOptions) if (i.name == "optionsTree.language-name" && Flags.DISABLE_LANGUAGES) mainOptions.remove(i);
@@ -242,4 +245,19 @@ class OptionsMenu extends TreeMenu {
 
 		return options;
 	}
+
+	// [Y-E] 新版布局：描述固定在底部一条，标题压在左上
+	override function update(elapsed:Float) {
+		super.update(elapsed);
+		if (descLabel != null) {
+			descLabel.x = 24;
+			descLabel.y = FlxG.height - 56;
+			descLabel.fieldWidth = FlxG.width - 48;
+		}
+		if (titleLabel != null) {
+			titleLabel.x = 24;
+			titleLabel.y = 22;
+		}
+	}
+
 }
