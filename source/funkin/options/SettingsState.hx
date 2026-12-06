@@ -27,7 +27,7 @@ class SettingsState extends MusicBeatState {
 	static inline var TOP_H:Float = 76;
 	static inline var BOT_H:Float = 76;
 	static inline var ROW_H:Float = 68;
-	static inline var LIST_X:Float = CAT_W + 32;
+	public static inline var LIST_X:Float = CAT_W + 32;
 	static inline var CAT_ROW:Float = 42;
 	static inline var CAT_TOP:Float = 16;
 
