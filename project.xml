@@ -11,7 +11,7 @@
 		title="Codename Edit" main="funkin.backend.system.Main"
 		file="CodenameEngine" packageName="com.luzew.codename.edit"
 		package="com.luzew.codename.edit"
-		version="1.0.1" company="Yoshman29" />
+		version="0.1.0" company="YLuzew" />
 
 	<!--
 		CHANGE THE SAVE PATH & NAME FOR YOUR MOD HERE!
