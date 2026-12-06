@@ -97,6 +97,9 @@ class SettingsState extends MusicBeatState {
 		for (s in screens) {
 			s.inputEnabled = false;
 			s.visible = false;
+			// FlxSpriteGroup 的 visible 只作用于组自身，成员要逐个关，
+			// 否则会看到原版 Alphabet 那套大字盖在我们自己的行上面。
+			for (m in s.members) if (m != null) m.visible = false;
 			add(s);
 		}
 
@@ -329,6 +332,8 @@ class RowView extends FlxSpriteGroup {
 	var knob:FlxSprite;
 	var barBg:FlxSprite;
 	var barFill:FlxSprite;
+	var minusBtn:FunkinText;
+	var plusBtn:FunkinText;
 
 	public function new(index:Int, o:OptionType) {
 		super();
@@ -377,6 +382,16 @@ class RowView extends FlxSpriteGroup {
 			barBg.setGraphicSize(Std.int(W_BAR * SettingsState.S), Std.int(H_BAR * SettingsState.S));
 			barBg.updateHitbox();
 			add(barBg);
+			minusBtn = new FunkinText(0, 24 * SettingsState.S, 0, '−', Std.int(17 * SettingsState.S), false);
+			minusBtn.font = Paths.font('NotoSans');
+			minusBtn.color = 0xFF9A9090;
+			add(minusBtn);
+
+			plusBtn = new FunkinText(0, 24 * SettingsState.S, 0, '+', Std.int(17 * SettingsState.S), false);
+			plusBtn.font = Paths.font('NotoSans');
+			plusBtn.color = 0xFF9A9090;
+			add(plusBtn);
+
 			barFill = new FlxSprite().loadGraphic(Paths.image('ui/settings/bar_fill'));
 			barFill.setGraphicSize(Std.int(W_BAR * SettingsState.S), Std.int(H_BAR * SettingsState.S));
 			barFill.updateHitbox();
@@ -484,9 +499,33 @@ class RowView extends FlxSpriteGroup {
 		__sync();
 	}
 
+	/** − / + 按一步改值 */
+	function __nudge(dir:Int) {
+		if (kind != 'num' || optionName == null) return;
+		final min:Float = Reflect.field(option, 'min');
+		final max:Float = Reflect.field(option, 'max');
+		final raw:Dynamic = Reflect.field(option, 'step');
+		final step:Float = raw == null ? 1 : cast raw;
+		var v:Float = __numValue() + dir * (step > 0 ? step : 1);
+		v = Math.max(min, Math.min(max, v));
+		Reflect.setField(Options, optionName, v);
+		CoolUtil.playMenuSFX();
+		__syncBar();
+	}
+
 	/** 点在滑条区域：按 x 比例改值。返回是否吃掉了这次点击 */
 	public function trySlide(x:Float):Bool {
 		if (kind != 'num' || barBg == null) return false;
+
+		// 先判断 − / + 按钮
+		if (minusBtn != null && x >= minusBtn.x - 8 && x <= minusBtn.x + 30) {
+			__nudge(-1);
+			return true;
+		}
+		if (plusBtn != null && x >= plusBtn.x - 8 && x <= plusBtn.x + 30) {
+			__nudge(1);
+			return true;
+		}
 		if (x < barBg.x - 4 || x > barBg.x + W_BAR + 4) return false;
 
 		final min:Float = Reflect.field(option, 'min');
