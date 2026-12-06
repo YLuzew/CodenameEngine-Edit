@@ -17,7 +17,7 @@ import mobile.objects.MobileControls;
 class MobileControlSelectSubState extends MusicBeatSubstate
 {
 	// 只保留触摸板布局：Hitbox 与 Official 不在这里切，走 设置 → Play Mode
-	var options:Array<String> = ['Pad-Right', 'Pad-Left', 'Pad-Custom'];
+	var options:Array<String> = ['Pad-Right', 'Pad-Left', 'Pad-Custom', 'Hitbox', 'Official'];
 	var control:MobileControls;
 	var leftArrow:FlxSprite;
 	var rightArrow:FlxSprite;
@@ -26,7 +26,7 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 	var positionTextBg:FlxSprite;
 	var bg:FlxBackdrop;
 	var ui:FlxCamera;
-	var curOption:Int = (MobileData.mode >= 0 && MobileData.mode < 3) ? MobileData.mode : 2;
+	var curOption:Int = (MobileData.mode >= 0 && MobileData.mode < 5) ? MobileData.mode : 2;
 	var buttonBinded:Bool = false;
 	var bindButton:TouchButton;
 	var reset:UIButton;
@@ -267,6 +267,10 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 				changeControls();
 			case 2:
 				reset.visible = true;
+				changeControls();
+			case 3 | 4:
+				// Hitbox / Official 不需要拖位置，隐藏重置按钮
+				reset.visible = false;
 				changeControls();
 		}
 		updatePosText();

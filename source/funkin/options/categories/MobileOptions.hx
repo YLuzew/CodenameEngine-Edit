@@ -59,8 +59,9 @@ class MobileOptions extends TreeMenuScreen
 			HitboxModes = ["Normal"];
 
 		add(new NumOption(getNameID('extraButtons'), getDescID('extraButtons'), 0, 2, 1, 'extraButtons'));
-		add(playModeOption = new ArrayOption(getNameID('mobileControlMode'), getDescID('mobileControlMode'), [0, 1, 2, 3, 4],
-			['Pad-Right', 'Pad-Left', 'Pad-Custom', 'Hitbox', 'Official'], 'mobileControlMode', __changePlayMode));
+		// [Y-E] 这里只留三种 Pad 形态；Hitbox / Official 归到 Pad-Custom 界面里选
+		add(playModeOption = new ArrayOption(getNameID('mobileControlMode'), getDescID('mobileControlMode'), [0, 1, 2],
+			['Pad-Right', 'Pad-Left', 'Pad-Custom'], 'mobileControlMode', __changePlayMode));
 		#if TOUCH_CONTROLS
 		// 只有 Play Mode 选到 Pad-Custom 时才可点，否则灰掉
 		add(padCustomOption = new TextOption(getNameID('padCustomize'), getDescID('padCustomize'), ' >', __openPadCustomize));
