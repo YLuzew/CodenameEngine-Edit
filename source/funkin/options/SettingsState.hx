@@ -455,24 +455,41 @@ class RowView extends FlxSpriteGroup {
 		label.x = baseX;
 
 		if (kind == 'bool') {
-			sw.x = FlxG.width - (RIGHT_PAD + W_SW + 24) * SettingsState.S;
+			// 设计稿基准：右边缘 1240（1280 - 40）
+			sw.x = 1240.0 - (W_SW + 24) * SettingsState.S;
 			sw.y = 16 * SettingsState.S;
-			knob.x = sw.x + (__boolValue() ? 20 : 3);
+			knob.x = sw.x + (__boolValue() ? 20 : 3) * SettingsState.S;
 			knob.y = 19 * SettingsState.S;
 		} else if (kind == 'num') {
-			final right:Float = FlxG.width - (RIGHT_PAD + 24) * SettingsState.S;
-			barBg.x = right - W_BAR * SettingsState.S;
+			final right:Float = 1240.0;
+			final plusW:Float = 26 * SettingsState.S;
+
+			if (plusBtn != null) {
+				plusBtn.x = right - plusW;
+				plusBtn.y = 22 * SettingsState.S;
+			}
+
+			barBg.x = right - plusW - 10 * SettingsState.S - W_BAR * SettingsState.S;
 			barBg.y = 28 * SettingsState.S;
+
+			// barFill 之前漏了定 x，一直挂在组原点，所以橙条跑到左上角
+			barFill.x = barBg.x;
 			barFill.y = 28 * SettingsState.S;
-			valueText.x = barBg.x - 92 * SettingsState.S;
-			valueText.fieldWidth = 84;
+
+			if (minusBtn != null) {
+				minusBtn.x = barBg.x - 10 * SettingsState.S - plusW;
+				minusBtn.y = 22 * SettingsState.S;
+			}
+
+			valueText.x = barBg.x - 96 * SettingsState.S;
+			valueText.fieldWidth = 88 * SettingsState.S;
 			valueText.alignment = 'right';
 			__syncBar();
 		} else {
-			valueText.x = FlxG.width - (RIGHT_PAD + 200) * SettingsState.S;
-			valueText.fieldWidth = 176;
+			valueText.x = 1240.0 - 210 * SettingsState.S;
+			valueText.fieldWidth = 180 * SettingsState.S;
 			valueText.alignment = 'right';
-			chev.x = FlxG.width - RIGHT_PAD - 16;
+			chev.x = 1240.0 + 4;
 		}
 	}
 
