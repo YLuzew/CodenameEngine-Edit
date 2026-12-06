@@ -414,8 +414,11 @@ class RowView extends FlxSpriteGroup {
 		final r:Float = Math.max(0, Math.min(1, (x - barBg.x) / W_BAR));
 		var v:Float = min + (max - min) * r;
 
-		final step:Float = Reflect.field(option, 'step');
-		if (step != null && step > 0) v = Math.round(v / step) * step;
+		final raw:Dynamic = Reflect.field(option, 'step');
+		if (raw != null) {
+			final step:Float = cast raw;
+			if (step > 0) v = Math.round(v / step) * step;
+		}
 
 		if (optionName != null) Reflect.setField(Options, optionName, v);
 		__syncBar();
