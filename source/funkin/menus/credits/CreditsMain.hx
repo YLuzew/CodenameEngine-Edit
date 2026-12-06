@@ -36,6 +36,8 @@ class CreditsMain extends TreeMenu {
 			}
 		}
 
+		// [Y-E] 这份改版自己的制作人员，排在原版 Codename Engine 上面
+		first.add(new TextOption('Codename Edit', 'This build, its fixes and mobile layout changes', ' >', () -> addMenu(new CreditsEdit())));
 		first.add(new TextOption('Codename Engine', 'credits.selectCodename', ' >', () -> addMenu(new CreditsCodename())));
 		first.add(new TextOption('Friday Night Funkin\'', 'credits.selectBase', ' >', () -> CoolUtil.openURL(Flags.URL_FNF_ITCH)));
 
