@@ -260,13 +260,13 @@ class RowView extends FlxSpriteGroup {
 			kind = 'num';
 
 		// 变量名
-		varText = new FunkinText(0, 10, 0, optionName == null ? '' : optionName, 11, false);
+		varText = new FunkinText(0, 8, 0, optionName == null ? '' : optionName, 12, false);
 		varText.font = Paths.font('NotoSans');
 		varText.color = 0xFFB8B0B0;
 		add(varText);
 
 		// 标签
-		label = new FunkinText(0, 28, 0, title, 18, false);
+		label = new FunkinText(0, 26, 0, title, 20, false);
 		label.font = Paths.font('NotoSans');
 		label.color = 0xFFCFC7C7;
 		add(label);
@@ -275,10 +275,10 @@ class RowView extends FlxSpriteGroup {
 		if (kind == 'bool') {
 			sw = new FlxSprite();
 			sw.makeGraphic(W_SW, H_SW, 0x00000000);
-			FlxSpriteUtil.drawRoundRect(sw, 0, 0, W_SW, H_SW, 11, 0x28FFFFFF);
+			FlxSpriteUtil.drawRoundRect(sw, 0, 0, W_SW, H_SW, 11, 11, 0x28FFFFFF);
 			add(sw);
 			knob = new FlxSprite();
-			knob.makeGraphic(15, 15, 0xFFFFFFFF);
+			knob.makeGraphic(15, 15, 0x00000000);
 			FlxSpriteUtil.drawCircle(knob, 7.5, 7.5, 7.5, 0xFFFFFFFF);
 			add(knob);
 		} else if (kind == 'num') {
@@ -289,7 +289,7 @@ class RowView extends FlxSpriteGroup {
 
 			barBg = new FlxSprite();
 			barBg.makeGraphic(W_BAR, H_BAR, 0x24FFFFFF);
-			FlxSpriteUtil.drawRoundRect(barBg, 0, 0, W_BAR, H_BAR, 3, 0x24FFFFFF);
+			FlxSpriteUtil.drawRoundRect(barBg, 0, 0, W_BAR, H_BAR, 3, 3, 0x24FFFFFF);
 			add(barBg);
 
 			barFill = new FlxSprite();
@@ -354,7 +354,7 @@ class RowView extends FlxSpriteGroup {
 		if (kind == 'bool') {
 			final on:Bool = __boolValue();
 			FlxSpriteUtil.fill(sw, 0x00000000);
-			FlxSpriteUtil.drawRoundRect(sw, 0, 0, W_SW, H_SW, 11, on ? 0xFFFF9C00 : 0x28FFFFFF);
+			FlxSpriteUtil.drawRoundRect(sw, 0, 0, W_SW, H_SW, 11, 11, on ? 0xFFFF9C00 : 0x28FFFFFF);
 			knob.x = sw.x + (on ? 20 : 3);
 		} else if (kind == 'num') {
 			__syncBar();
@@ -374,7 +374,7 @@ class RowView extends FlxSpriteGroup {
 		final w:Int = Std.int(W_BAR * r);
 		if (w > 0) {
 			barFill.makeGraphic(W_BAR, H_BAR, 0x00000000);
-			FlxSpriteUtil.drawRoundRect(barFill, 0, 0, w, H_BAR, 3, 0xFFFF9C00);
+			FlxSpriteUtil.drawRoundRect(barFill, 0, 0, w, H_BAR, 3, 3, 0xFFFF9C00);
 		} else {
 			barFill.makeGraphic(1, 1, 0x00000000);
 		}
