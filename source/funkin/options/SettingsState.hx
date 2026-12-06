@@ -2,6 +2,7 @@ package funkin.options;
 
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
+import flixel.math.FlxPoint;
 import flixel.util.FlxColor;
 import funkin.backend.MusicBeatState;
 import funkin.options.TreeMenu.ITreeOption;
@@ -59,6 +60,14 @@ class SettingsState extends MusicBeatState {
 
 	var curScreen:TreeMenuScreen;
 	var _needStripControls:Bool = false;
+
+	// 滚动
+	var scrollY:Float = 0;
+	var dragTouch:flixel.input.touch.FlxTouch;
+	var dragStartY:Float = 0;
+	var dragStartScroll:Float = 0;
+	var dragMoved:Bool = false;
+	var dragMouse:FlxPoint;
 
 	override function create() {
 		super.create();
@@ -154,7 +163,7 @@ class SettingsState extends MusicBeatState {
 			final ot:OptionType = cast o;
 
 			final r = new RowView(vi, ot);
-			r.y = (TOP_H + 8 + vi * ROW_H) * S;
+			r.y = (TOP_H + 8 + vi * ROW_H) * S - scrollY;
 			rows.push(r);
 			add(r);
 			vi++;
@@ -162,6 +171,20 @@ class SettingsState extends MusicBeatState {
 
 		rowSel = 0;
 		__refreshSelection();
+	}
+
+	/** 列表可滚范围：内容高 - 可视区高 */
+	function __maxScroll():Float {
+		if (rows.length == 0) return 0;
+		final contentH:Float = (rows.length * ROW_H + 8) * S;
+		final viewH:Float = FlxG.height - (TOP_H + BOT_H) * S;
+		return Math.max(0, contentH - viewH);
+	}
+
+	function __applyScroll() {
+		scrollY = Math.max(0, Math.min(__maxScroll(), scrollY));
+		for (i in 0...rows.length) rows[i].y = (TOP_H + 8 + i * ROW_H) * S - scrollY;
+		if (rows.length > 0) selBG.y = rows[rowSel].y;
 	}
 
 	function __refreshSelection() {
@@ -231,11 +254,49 @@ class SettingsState extends MusicBeatState {
 			#end
 		}
 
-		for (tp in FlxG.touches.list)
-			if (tp.justPressed) __pointerAt(tp.x, tp.y);
+		// 触摸：按下记起点，拖动滚动，松手若几乎没动才算点击
+		for (tp in FlxG.touches.list) {
+			if (tp.justPressed) {
+				dragTouch = tp;
+				dragStartY = tp.y;
+				dragStartScroll = scrollY;
+				dragMoved = false;
+			}
+		}
+		if (dragTouch != null) {
+			if (dragTouch.pressed || dragTouch.justReleased) {
+				final dy:Float = dragTouch.y - dragStartY;
+				if (Math.abs(dy) > 12 * S) dragMoved = true;
+				if (dragMoved) {
+					scrollY = dragStartScroll - dy;
+					__applyScroll();
+				}
+				if (dragTouch.justReleased) {
+					if (!dragMoved) __pointerAt(dragTouch.x, dragStartY);
+					dragTouch = null;
+				}
+			}
+		}
 
-		if (FlxG.mouse.justPressed && !funkin.backend.system.Controls.instance.mobileC)
-			__pointerAt(FlxG.mouse.x, FlxG.mouse.y);
+		// 桌面：鼠标同样一套
+		if (FlxG.mouse.justPressed && !funkin.backend.system.Controls.instance.mobileC) {
+			dragMouse = FlxPoint.get(FlxG.mouse.x, FlxG.mouse.y);
+			dragStartY = FlxG.mouse.y;
+			dragStartScroll = scrollY;
+			dragMoved = false;
+		}
+		if (dragMouse != null && FlxG.mouse.pressed) {
+			final dy:Float = FlxG.mouse.y - dragStartY;
+			if (Math.abs(dy) > 12 * S) dragMoved = true;
+			if (dragMoved) {
+				scrollY = dragStartScroll - dy;
+				__applyScroll();
+			}
+		}
+		if (dragMouse != null && FlxG.mouse.justReleased) {
+			if (!dragMoved) __pointerAt(dragMouse.x, dragMouse.y);
+			dragMouse = null;
+		}
 
 		super.update(elapsed);
 	}
