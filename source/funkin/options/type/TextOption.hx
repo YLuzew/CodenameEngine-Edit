@@ -43,11 +43,11 @@ class TextOption extends OptionType {
 		this.selectCallback = selectCallback;
 
 		__text = new FunkinText(24, 26, 0, "", 18, false);
-		__text.font = Paths.font('NotoSans.ttf');
+		__text.font = Paths.font('HarmonyOS_Sans.ttf');
 		__text.color = 0xFFFFFFFF;
 
 		__varText = new FunkinText(24, 10, 0, "", 11, false);
-		__varText.font = Paths.font('NotoSans.ttf');
+		__varText.font = Paths.font('HarmonyOS_Sans.ttf');
 		__varText.color = 0xFFB8B0B0;
 		__varText.visible = false;
 

@@ -144,7 +144,7 @@ class SettingsState extends MusicBeatState {
 
 	function __text(x:Float, y:Float, txt:String, size:Int, color:Int):FunkinText {
 		final t = new FunkinText(x, y, 0, txt, size, false);
-		t.font = Paths.font('NotoSans.ttf');
+		t.font = Paths.font('HarmonyOS_Sans.ttf');
 		t.color = color;
 		add(t);
 		return t;
@@ -387,13 +387,13 @@ class RowView extends FlxSpriteGroup {
 
 		// 变量名
 		varText = new FunkinText(0, 8 * SettingsState.S, 0, optionName == null ? '' : optionName, Std.int(12 * SettingsState.S), false);
-		varText.font = Paths.font('NotoSans.ttf');
+		varText.font = Paths.font('HarmonyOS_Sans.ttf');
 		varText.color = 0xFFB8B0B0;
 		add(varText);
 
 		// 标签
 		label = new FunkinText(0, 26 * SettingsState.S, 0, title, Std.int(20 * SettingsState.S), false);
-		label.font = Paths.font('NotoSans.ttf');
+		label.font = Paths.font('HarmonyOS_Sans.ttf');
 		label.color = 0xFFCFC7C7;
 		add(label);
 
@@ -410,7 +410,7 @@ class RowView extends FlxSpriteGroup {
 			add(knob);
 		} else if (kind == 'num') {
 			valueText = new FunkinText(0, 24, 0, '', 15, false);
-			valueText.font = Paths.font('NotoSans.ttf');
+			valueText.font = Paths.font('HarmonyOS_Sans.ttf');
 			valueText.color = 0xFF9A9090;
 			add(valueText);
 
@@ -419,12 +419,12 @@ class RowView extends FlxSpriteGroup {
 			barBg.updateHitbox();
 			add(barBg);
 			minusBtn = new FunkinText(0, 24 * SettingsState.S, 0, '−', Std.int(17 * SettingsState.S), false);
-			minusBtn.font = Paths.font('NotoSans.ttf');
+			minusBtn.font = Paths.font('HarmonyOS_Sans.ttf');
 			minusBtn.color = 0xFF9A9090;
 			add(minusBtn);
 
 			plusBtn = new FunkinText(0, 24 * SettingsState.S, 0, '+', Std.int(17 * SettingsState.S), false);
-			plusBtn.font = Paths.font('NotoSans.ttf');
+			plusBtn.font = Paths.font('HarmonyOS_Sans.ttf');
 			plusBtn.color = 0xFF9A9090;
 			add(plusBtn);
 
@@ -435,12 +435,12 @@ class RowView extends FlxSpriteGroup {
 			add(barFill);
 		} else {
 			valueText = new FunkinText(0, 24, 0, '', 15, false);
-			valueText.font = Paths.font('NotoSans.ttf');
+			valueText.font = Paths.font('HarmonyOS_Sans.ttf');
 			valueText.color = 0xFF9A9090;
 			add(valueText);
 
 			chev = new FunkinText(0, 22, 0, '›', 18, false);
-			chev.font = Paths.font('NotoSans.ttf');
+			chev.font = Paths.font('HarmonyOS_Sans.ttf');
 			chev.color = 0xFF6E6464;
 			add(chev);
 		}
