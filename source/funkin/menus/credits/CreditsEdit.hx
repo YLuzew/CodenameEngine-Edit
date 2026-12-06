@@ -1,27 +1,32 @@
 package funkin.menus.credits;
 
+import funkin.backend.system.github.GitHubContributor.CreditsGitHubContributor;
 import funkin.options.TreeMenuScreen;
-import funkin.options.type.TextOption;
+import funkin.options.type.GithubIconOption;
 
 /**
  * [Y-E] Codename Edit 自己的制作人员页。
  *
- * 放在 Credits 里 Codename Engine 那条上面，只列和这份改版直接相关的人与项目。
- * 文案一律用英文 —— 默认字体没有中文字形，中文会整段消失。
+ * 条目用 GithubIconOption，和 CreditsMain 里 XML 那套一致，头像从 github.com/<user>.png 拉；
+ * 拉不到只是没有头像，不会影响页面。文案全英文 —— 默认字体没有中文字形。
  */
 class CreditsEdit extends TreeMenuScreen {
 	public function new() {
 		super('Codename Edit', 'A personal mobile build of Codename Engine.', '', ['UP_DOWN', 'A_B']);
 
-		add(new TextOption('YLuzew', 'Maintainer of Codename Edit', ' >',
-			() -> CoolUtil.openURL('https://github.com/YLuzew')));
-		add(new TextOption('azmlpoh', 'Mobile port this build is based on', ' >',
-			() -> CoolUtil.openURL('https://github.com/azmlpoh/CodenameEngine-Mobile')));
-		add(new TextOption('Codename Crew', 'Original Codename Engine', ' >',
-			() -> CoolUtil.openURL('https://github.com/CodenameCrew/CodenameEngine')));
-		add(new TextOption('FunkinCrew', 'Official mobile arrow layout reference', ' >',
-			() -> CoolUtil.openURL('https://github.com/FunkinCrew/Funkin')));
-		add(new TextOption('QQQEB159', 'Mobile control assets & port reference', ' >',
-			() -> CoolUtil.openURL('https://github.com/QQQEB159/CodenameEngine-Mobile')));
+		addUser('YLuzew', 'Maintainer of Codename Edit');
+		addUser('azmlpoh', 'Mobile port this build is based on');
+		addUser('CodenameCrew', 'Original Codename Engine');
+		addUser('FunkinCrew', 'Official mobile arrow layout reference');
+		addUser('QQQEB159', 'Mobile control assets & port reference');
+	}
+
+	function addUser(username:String, desc:String) {
+		var user:CreditsGitHubContributor = {
+			login: username,
+			html_url: 'https://github.com/$username',
+			avatar_url: 'https://github.com/$username.png'
+		};
+		add(new GithubIconOption(user, desc, null, null, 96, true));
 	}
 }
