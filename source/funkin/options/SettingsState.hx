@@ -187,7 +187,7 @@ class SettingsState extends MusicBeatState {
 	public function pushSubPage(which:String) {
 		var scr:TreeMenuScreen = null;
 		switch (which) {
-			case 'Advanced': scr = new AdvancedGameplayOptions();
+			case 'Advanced': scr = new funkin.options.categories.AdvancedGameplayOptions();
 		}
 		if (scr == null) return;
 
