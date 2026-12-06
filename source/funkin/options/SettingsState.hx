@@ -43,7 +43,8 @@ class SettingsState extends MusicBeatState {
 	public static var S:Float = 1;
 
 	var screens:Array<TreeMenuScreen> = [];
-	var catLabels:Array<String> = ['Gameplay', 'Visuals', 'Mobile'];
+	// 分类名与 screens 一一对应；值为 null 的格子是 substate 页，点开单独弹
+	var catLabels:Array<String> = [];
 	var catSel:Int = 0;
 	var rowSel:Int = 0;
 
@@ -93,8 +94,20 @@ class SettingsState extends MusicBeatState {
 		selBG = new FlxSprite((LIST_X - 24) * S, 0).makeGraphic(Std.int((FlxG.width / S - LIST_X - 16) * S), Std.int((ROW_H - 2) * S), 0x24FF9C00);
 		add(selBG);
 
-		screens = [new GameplayOptions(), new AppearanceOptions(), new MobileOptions()];
+		screens = [new GameplayOptions(), new AppearanceOptions(), new MobileOptions(), new MiscOptions()];
+		catLabels = ['Gameplay', 'Visuals', 'Mobile', 'Misc'];
+
+		// 开了 dev 才显示 Debug
+		if (Options.devMode) {
+			screens.push(new DebugOptions());
+			catLabels.push('Debug');
+		}
+
+		// Controls / Adjust Combo 是 substate 页面：占位 null，点开单独弹
+		screens.push(null); catLabels.push('Controls');
+		screens.push(null); catLabels.push('Adjust Combo');
 		for (s in screens) {
+			if (s == null) continue;
 			s.inputEnabled = false;
 			s.visible = false;
 			// FlxSpriteGroup 的 visible 只作用于组自身，成员要逐个关，
@@ -108,7 +121,7 @@ class SettingsState extends MusicBeatState {
 		backText = __text((24 + 140) * S, 28 * S, '‹ Back', Std.int(14 * S), 0xFF8A8080);
 
 		// 分类
-		for (i in 0...screens.length) {
+		for (i in 0...catLabels.length) {
 			final y = (TOP_H + CAT_TOP + i * CAT_ROW) * S;
 			final t = __text(46 * S, y + 12 * S, catLabels[i], Std.int(15 * S), C_LABEL);
 			catTexts.push(t);
@@ -140,7 +153,19 @@ class SettingsState extends MusicBeatState {
 	// ── 分类 ──────────────────────────────────
 	function __switchCategory(idx:Int) {
 		if (screens.length == 0) return;
-		catSel = FlxMath.wrap(idx, 0, screens.length - 1);
+		catSel = FlxMath.wrap(idx, 0, catLabels.length - 1);
+
+		// substate 页：直接弹出，不切列表
+		if (screens[catSel] == null) {
+			catBG.y = (TOP_H + CAT_TOP + catSel * CAT_ROW) * S;
+			for (i in 0...catTexts.length) {
+				catTexts[i].color = (i == catSel) ? 0xFFFFFFFF : C_LABEL;
+				catDots[i].visible = (i == catSel);
+			}
+			__openSub(catLabels[catSel]);
+			return;
+		}
+
 		curScreen = screens[catSel];
 
 		catBG.y = (TOP_H + CAT_TOP + catSel * CAT_ROW) * S;
@@ -151,6 +176,17 @@ class SettingsState extends MusicBeatState {
 
 		rowSel = 0;
 		__rebuildRows();
+	}
+
+	function __openSub(which:String) {
+		final st = funkin.backend.MusicBeatState.instance;
+		if (st == null) return;
+		switch (which) {
+			case 'Controls':
+				st.openSubState(new funkin.options.keybinds.KeybindsOptions());
+			case 'Adjust Combo':
+				st.openSubState(new funkin.options.AdjustComboSubState());
+		}
 	}
 
 	// ── 行 ────────────────────────────────────
