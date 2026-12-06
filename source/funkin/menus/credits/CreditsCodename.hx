@@ -16,9 +16,8 @@ class CreditsCodename extends funkin.options.TreeMenuScreen {
 
 	public function new() {
 		super("Codename Engine", "credits.allContributors", "", ['UP_DOWN', 'A_B']);
-		// [Y-E] 首次进入不自动拉取贡献者列表：没网时会抛异常直接把游戏带崩。
-		// 需要时按 RESET 手动刷新。
-		// tryUpdating(true);
+		// [Y-E] 这里原来是 tryUpdating(true)，我一度注释掉导致页面空白；已恢复。
+		tryUpdating(true);
 	}
 
 	// blame the secondary threads if the code has to look this bad  - Nex

@@ -3,6 +3,7 @@ package funkin.menus.credits;
 import funkin.backend.system.github.GitHubContributor.CreditsGitHubContributor;
 import funkin.options.TreeMenuScreen;
 import funkin.options.type.GithubIconOption;
+import funkin.options.type.TextOption;
 
 /**
  * [Y-E] Codename Edit 自己的制作人员页。
@@ -22,11 +23,16 @@ class CreditsEdit extends TreeMenuScreen {
 	}
 
 	function addUser(username:String, desc:String) {
-		var user:CreditsGitHubContributor = {
-			login: username,
-			html_url: 'https://github.com/$username',
-			avatar_url: 'https://github.com/$username.png'
-		};
-		add(new GithubIconOption(user, desc, null, null, 96, true));
+		try {
+			var user:CreditsGitHubContributor = {
+				login: username,
+				html_url: 'https://github.com/$username',
+				avatar_url: 'https://github.com/$username.png'
+			};
+			add(new GithubIconOption(user, desc, null, null, 96, true));
+		} catch (e:Dynamic) {
+			// 头像这条路（HTTP / 图集）任何一步失败，就退回纯文字条目，别把整页带崩
+			add(new TextOption(username, desc, ' >', () -> CoolUtil.openURL('https://github.com/$username')));
+		}
 	}
 }

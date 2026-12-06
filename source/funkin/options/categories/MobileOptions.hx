@@ -121,6 +121,15 @@ class MobileOptions extends TreeMenuScreen
 		#end
 	}
 
+	/** 0/1（Pad-Left/Right）都算 Pad-Custom 那一档，2→0，3→1，4→2 */
+	private function __playModeIndex(mode:Int):Int {
+		return switch (mode) {
+			case 3: 1;
+			case 4: 2;
+			default: 0;
+		}
+	}
+
 	private function __changePadTexture() {
 		#if TOUCH_CONTROLS
 		var s = MusicBeatState.instance;
@@ -140,7 +149,12 @@ class MobileOptions extends TreeMenuScreen
 		final curMode:Int = mobile.funkin.backend.utils.MobileData.mode;
 		if (Options.mobileControlMode != curMode) Options.mobileControlMode = curMode;
 		if (padCustomOption != null) padCustomOption.locked = (curMode != 2);
-		if (playModeOption != null && playModeOption.currentSelection != curMode) playModeOption.currentSelection = curMode;
+		// [Y-E] curMode 是 MobileData.mode（0..4），Play Mode 的 options 是 [2,3,4]，
+		// 直接把 mode 当索引用会越界 → 显示 NULL。这里换算成索引。
+		if (playModeOption != null) {
+			final idx:Int = __playModeIndex(curMode);
+			if (playModeOption.currentSelection != idx) playModeOption.currentSelection = idx;
+		}
 		#end
 	}
 
