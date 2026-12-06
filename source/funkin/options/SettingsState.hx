@@ -46,7 +46,7 @@ class SettingsState extends MusicBeatState {
 	override function create() {
 		super.create();
 
-		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, C_BG));
+		add(new FlxSprite().makeGraphic(Std.int(FlxG.width), Std.int(FlxG.height), C_BG));
 
 		// 选中行底色：必须在 screens 之前加，不然会盖住行里的文字
 		selBG = new FlxSprite(LIST_X - 24, 0).makeGraphic(Std.int(FlxG.width - LIST_X - 16), Std.int(ROW_H) - 2, 0x24FF9C00);
@@ -76,8 +76,8 @@ class SettingsState extends MusicBeatState {
 		add(titleText);
 
 		// ── 底部描述 ───────────────────────────
-		add(new FlxSprite(0, FlxG.height - BOT_H).makeGraphic(FlxG.width, BOT_H, 0xFF120506));
-		add(new FlxSprite(0, FlxG.height - BOT_H).makeGraphic(FlxG.width, 1, C_LINE));
+		add(new FlxSprite(0, FlxG.height - BOT_H).makeGraphic(Std.int(FlxG.width), Std.int(BOT_H), 0xFF120506));
+		add(new FlxSprite(0, FlxG.height - BOT_H).makeGraphic(Std.int(FlxG.width), 1, C_LINE));
 
 		descName = new FunkinText(24, FlxG.height - BOT_H + 16, 0, '', 14, false);
 		descName.font = Paths.font('NotoSans');
