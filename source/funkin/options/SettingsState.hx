@@ -60,6 +60,8 @@ class SettingsState extends MusicBeatState {
 	var descText:FunkinText;
 
 	var curScreen:TreeMenuScreen;
+	/** 子页面栈（Gameplay 里的 Advanced 这类），parent 为 null 时走这里 */
+	var stack:Array<{label:String, screen:TreeMenuScreen}> = [];
 	var _needStripControls:Bool = false;
 
 	// 滚动
@@ -70,8 +72,11 @@ class SettingsState extends MusicBeatState {
 	var dragMoved:Bool = false;
 	var dragMouse:FlxPoint;
 
+	public static var instance:SettingsState;
+
 	override function create() {
 		super.create();
+		instance = this;
 
 		// CNE 用 FunkinRatioScaleMode 把 1280x720 等比拉到屏幕，
 		// 逻辑坐标本来就是 1280 宽，这里不再按 FlxG.width 缩放。
@@ -178,6 +183,45 @@ class SettingsState extends MusicBeatState {
 		__rebuildRows();
 	}
 
+	/** 进子页面：把它压到栈顶、当成新的列表来源 */
+	public function pushSubPage(which:String) {
+		var scr:TreeMenuScreen = null;
+		switch (which) {
+			case 'Advanced': scr = new AdvancedGameplayOptions();
+		}
+		if (scr == null) return;
+
+		scr.inputEnabled = false;
+		scr.visible = false;
+		for (m in scr.members) if (m != null) m.visible = false;
+		add(scr);
+
+		stack.push({label: which, screen: scr});
+		curScreen = scr;
+		catBG.visible = false;
+		for (t in catTexts) t.visible = false;
+		for (d in catDots) d.visible = false;
+		titleText.text = which;
+		scrollY = 0;
+		rowSel = 0;
+		__rebuildRows();
+	}
+
+	/** 退一层：有子页面先退子页面 */
+	public function popSubPage():Bool {
+		if (stack.length == 0) return false;
+		final top = stack.pop();
+		top.screen.destroy();
+		curScreen = screens[catSel];
+		catBG.visible = true;
+		for (t in catTexts) t.visible = true;
+		titleText.text = 'Settings';
+		scrollY = 0;
+		rowSel = 0;
+		__rebuildRows();
+		return true;
+	}
+
 	function __openSub(which:String) {
 		final st = funkin.backend.MusicBeatState.instance;
 		if (st == null) return;
@@ -248,6 +292,7 @@ class SettingsState extends MusicBeatState {
 		// 左上角返回
 		if (y < TOP_H * S && x < 132 * S) {
 			CoolUtil.playMenuSFX(CANCEL);
+			if (popSubPage()) return;
 			FlxG.switchState(new funkin.menus.MainMenuState());
 			return;
 		}
@@ -548,8 +593,19 @@ class RowView extends FlxSpriteGroup {
 			__sync();
 			return;
 		}
-		option.select();
+		// text / 子页面类型：不能调 option.select()，
+		// 那些回调是 () -> parent.addMenu(...)，而 screens 没有 TreeMenu 父级，
+		// 一点就 Null Object Reference（就是点 Advanced 崩的原因）。
+		CoolUtil.playMenuSFX(CONFIRM);
+		__enterSubPage();
 		__sync();
+	}
+
+	/** 根据行标题进对应子页面；没有对应项就什么都不做 */
+	function __enterSubPage() {
+		final host = SettingsState.instance;
+		if (host == null) return;
+		host.pushSubPage(title);
 	}
 
 	/** − / + 按一步改值 */
