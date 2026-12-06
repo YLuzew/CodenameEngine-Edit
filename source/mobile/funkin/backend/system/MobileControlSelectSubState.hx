@@ -17,7 +17,9 @@ import mobile.objects.MobileControls;
 class MobileControlSelectSubState extends MusicBeatSubstate
 {
 	// 只保留触摸板布局：Hitbox 与 Official 不在这里切，走 设置 → Play Mode
-	var options:Array<String> = ['Pad-Right', 'Pad-Left', 'Pad-Custom', 'Hitbox', 'Official'];
+	var options:Array<String> = ['Pad-Left', 'Pad-Right', 'Pad-Custom'];
+	// 界面索引 -> MobileData.mode（Left=1, Right=0, Custom=2）
+	static inline var OPT_MODE:Array<Int> = [1, 0, 2];
 	var control:MobileControls;
 	var leftArrow:FlxSprite;
 	var rightArrow:FlxSprite;
@@ -26,7 +28,7 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 	var positionTextBg:FlxSprite;
 	var bg:FlxBackdrop;
 	var ui:FlxCamera;
-	var curOption:Int = (MobileData.mode >= 0 && MobileData.mode < 5) ? MobileData.mode : 2;
+	var curOption:Int = (OPT_MODE.indexOf(MobileData.mode) >= 0) ? OPT_MODE.indexOf(MobileData.mode) : 2;
 	var buttonBinded:Bool = false;
 	var bindButton:TouchButton;
 	var reset:UIButton;
@@ -117,7 +119,7 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 				});
 				return;
 			}
-			MobileData.mode = curOption;
+			MobileData.mode = OPT_MODE[curOption];
 			if (options[curOption] == 'Pad-Custom')
 				MobileData.setTouchPadCustom(control.touchPad);
 			FlxG.mouse.visible = false;
@@ -240,7 +242,7 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 	function changeControls(?type:Int)
 	{
 		if (type == null)
-			type = curOption;
+			type = OPT_MODE[curOption];
 		if (control != null)
 			control.destroy();
 		if (members.contains(control))
@@ -267,10 +269,6 @@ class MobileControlSelectSubState extends MusicBeatSubstate
 				changeControls();
 			case 2:
 				reset.visible = true;
-				changeControls();
-			case 3 | 4:
-				// Hitbox / Official 不需要拖位置，隐藏重置按钮
-				reset.visible = false;
 				changeControls();
 		}
 		updatePosText();
