@@ -55,7 +55,11 @@ class Flags {
 	@:lazy public static var TITLE:String = Application.current.meta.get('name');
 	@:lazy public static var VERSION:String = Application.current.meta.get('version');
 
-	@:lazy public static var VERSION_MESSAGE:String = 'Codename Edit v$VERSION';
+	// [Y-E] 主菜单左下角显示两行：本改版版本 + 上游引擎版本。
+	// VERSION 来自 project.xml，是这份 Edit 的版本；ENGINE_VERSION 是上游基线。
+	public static var ENGINE_VERSION:String = "1.1.0-rc4";
+	@:lazy public static var EDIT_VERSION_MESSAGE:String = 'Codename Edit v$VERSION';
+	@:lazy public static var VERSION_MESSAGE:String = 'Codename Engine v$ENGINE_VERSION';
 
 	public static var REPO_NAME:String = "CodenameEngine";
 	public static var REPO_OWNER:String = "CodenameCrew";

@@ -78,6 +78,7 @@ class MainMenuState extends MusicBeatState
 		var modsKey:String = controls.mobileC ? "M" : controls.getKeyName(SWITCHMOD);
 
 		versionText = new FunkinText(5, FlxG.height - 2, 0, [
+			Flags.EDIT_VERSION_MESSAGE,
 			Flags.VERSION_MESSAGE,
 			TU.translate("mainMenu.commit", [Flags.COMMIT_NUMBER, Flags.COMMIT_HASH]),
 			TU.translate("mainMenu.openMods", [modsKey]),
