@@ -183,11 +183,29 @@ class SettingsState extends MusicBeatState {
 		__rebuildRows();
 	}
 
+	/** 子页面总入口：先看是不是 substate，再走列表页 */
+	public function enterSubPage(which:String) {
+		final st = funkin.backend.MusicBeatState.instance;
+		switch (which) {
+			case 'Pad Customize':
+				if (st != null) st.openSubState(new mobile.funkin.backend.system.MobileControlSelectSubState());
+				return;
+			case 'Adjust Combo':
+				if (st != null) st.openSubState(new funkin.options.AdjustComboSubState());
+				return;
+		}
+		pushSubPage(which);
+	}
+
 	/** 进子页面：把它压到栈顶、当成新的列表来源 */
 	public function pushSubPage(which:String) {
 		var scr:TreeMenuScreen = null;
 		switch (which) {
-			case 'Advanced': scr = new funkin.options.categories.AdvancedGameplayOptions();
+			case 'Advanced':
+				// AdvancedGameplayOptions 和 GameplayOptions 同文件，属于非主类，
+				// 编译期拿不到类型，只能运行时解析
+				final cls = Type.resolveClass('funkin.options.categories.AdvancedGameplayOptions');
+				if (cls != null) scr = Type.createInstance(cls, []);
 		}
 		if (scr == null) return;
 
@@ -429,6 +447,7 @@ class RowView extends FlxSpriteGroup {
 		if (Std.isOfType(o, funkin.options.type.Checkbox)) kind = 'bool';
 		else if (Std.isOfType(o, funkin.options.type.SliderOption) || Std.isOfType(o, funkin.options.type.NumOption))
 			kind = 'num';
+		else if (Std.isOfType(o, funkin.options.type.ArrayOption)) kind = 'array';
 
 		// 变量名
 		varText = new FunkinText(0, 8 * SettingsState.S, 0, optionName == null ? '' : optionName, Std.int(12 * SettingsState.S), false);
@@ -478,6 +497,21 @@ class RowView extends FlxSpriteGroup {
 			barFill.updateHitbox();
 			barFill.origin.set(0, 2.5);   // 从左往右拉伸，圆角不跑位
 			add(barFill);
+		} else if (kind == 'array') {
+			valueText = new FunkinText(0, 24, 0, '', 16, false);
+			valueText.font = Paths.font('HarmonyOS_Sans.ttf');
+			valueText.color = 0xFFD8D0D0;
+			add(valueText);
+
+			chev = new FunkinText(0, 22, 0, '›', 18, false);
+			chev.font = Paths.font('HarmonyOS_Sans.ttf');
+			chev.color = 0xFF8A8080;
+			add(chev);
+
+			minusBtn = new FunkinText(0, 22, 0, '‹', 18, false);
+			minusBtn.font = Paths.font('HarmonyOS_Sans.ttf');
+			minusBtn.color = 0xFF8A8080;
+			add(minusBtn);
 		} else {
 			valueText = new FunkinText(0, 24, 0, '', 15, false);
 			valueText.font = Paths.font('HarmonyOS_Sans.ttf');
@@ -530,6 +564,13 @@ class RowView extends FlxSpriteGroup {
 			valueText.fieldWidth = 88 * SettingsState.S;
 			valueText.alignment = 'right';
 			__syncBar();
+		} else if (kind == 'array') {
+			chev.x = 1240.0 - 4 * SettingsState.S;
+			valueText.x = chev.x - 260 * SettingsState.S;
+			valueText.fieldWidth = 240 * SettingsState.S;
+			valueText.alignment = 'right';
+			if (minusBtn != null) minusBtn.x = valueText.x - 30 * SettingsState.S;
+			__syncArray();
 		} else {
 			valueText.x = 1240.0 - 210 * SettingsState.S;
 			valueText.fieldWidth = 180 * SettingsState.S;
@@ -557,10 +598,19 @@ class RowView extends FlxSpriteGroup {
 			knob.x = sw.x + (on ? 20 : 3) * SettingsState.S;
 		} else if (kind == 'num') {
 			__syncBar();
+		} else if (kind == 'array') {
+			__syncArray();
 		} else {
 			valueText.text = '';
 			chev.visible = true;
 		}
+	}
+
+	function __syncArray() {
+		final disp:Array<String> = Reflect.field(option, 'displayOptions');
+		final sel:Int = Reflect.field(option, 'currentSelection');
+		if (disp == null || sel == null || sel < 0 || sel >= disp.length) return;
+		valueText.text = disp[sel];
 	}
 
 	function __syncBar() {
@@ -593,6 +643,13 @@ class RowView extends FlxSpriteGroup {
 			__sync();
 			return;
 		}
+		if (kind == 'array') {
+			(cast option : ITreeOption).changeSelection(1);
+			CoolUtil.playMenuSFX();
+			__syncArray();
+			return;
+		}
+
 		// text / 子页面类型：不能调 option.select()，
 		// 那些回调是 () -> parent.addMenu(...)，而 screens 没有 TreeMenu 父级，
 		// 一点就 Null Object Reference（就是点 Advanced 崩的原因）。
@@ -605,7 +662,7 @@ class RowView extends FlxSpriteGroup {
 	function __enterSubPage() {
 		final host = SettingsState.instance;
 		if (host == null) return;
-		host.pushSubPage(title);
+		host.enterSubPage(title);
 	}
 
 	/** − / + 按一步改值 */
@@ -624,6 +681,21 @@ class RowView extends FlxSpriteGroup {
 
 	/** 点在滑条区域：按 x 比例改值。返回是否吃掉了这次点击 */
 	public function trySlide(x:Float):Bool {
+		if (kind == 'array') {
+			if (minusBtn != null && x >= minusBtn.x - 10 && x <= minusBtn.x + 30) {
+				(cast option : ITreeOption).changeSelection(-1);
+				CoolUtil.playMenuSFX();
+				__syncArray();
+				return true;
+			}
+			if (chev != null && x >= chev.x - 10 && x <= chev.x + 40) {
+				(cast option : ITreeOption).changeSelection(1);
+				CoolUtil.playMenuSFX();
+				__syncArray();
+				return true;
+			}
+			return false;
+		}
 		if (kind != 'num' || barBg == null) return false;
 
 		// 先判断 − / + 按钮
