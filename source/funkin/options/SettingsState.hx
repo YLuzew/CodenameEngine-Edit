@@ -607,10 +607,13 @@ class RowView extends FlxSpriteGroup {
 	}
 
 	function __syncArray() {
-		final disp:Array<String> = Reflect.field(option, 'displayOptions');
-		final sel:Int = Reflect.field(option, 'currentSelection');
-		if (disp == null || sel == null || sel < 0 || sel >= disp.length) return;
-		valueText.text = disp[sel];
+		final disp:Dynamic = Reflect.field(option, 'displayOptions');
+		final rawSel:Dynamic = Reflect.field(option, 'currentSelection');
+		if (disp == null || rawSel == null) return;
+		final arr:Array<String> = cast disp;
+		final sel:Int = cast rawSel;
+		if (sel < 0 || sel >= arr.length) return;
+		valueText.text = arr[sel];
 	}
 
 	function __syncBar() {
