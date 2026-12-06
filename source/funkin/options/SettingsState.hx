@@ -2,6 +2,8 @@ package funkin.options;
 
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
+import flixel.util.FlxColor;
+import flixel.util.FlxSpriteUtil;
 import funkin.backend.MusicBeatState;
 import funkin.options.TreeMenu.ITreeOption;
 import funkin.options.TreeMenu.ITreeFloatOption;
@@ -13,230 +15,410 @@ import funkin.ui.FunkinText;
  * [Y-E] 新版设置界面。
  *
  * 布局照设计稿：左侧分类列 + 右侧选项行 + 底部描述条。
- * 不经过 TreeMenu / TreeMenuScreen 的默认排布（那套是「居中堆叠 + 透视位移」），
- * 只复用它的 OptionType 子类当行内容，导航、改值、子页面打开都在这里自己做。
+ * 右侧控件是这里用纯色矩形画的（圆角开关 / 细滑条 / 右侧当前值），
+ * 不复用原版 checkboxThingie 与 menus/options/slider 那两套位图素材 ——
+ * 它们是为 120px 行设计的，缩到 68px 会变成另一个东西。
+ *
+ * 交互全部走触摸：点分类切换、点行选中/确认、点滑条按比例改值、左上角返回。
  */
 class SettingsState extends MusicBeatState {
-	// 布局常量，改这里就能调版
+	// 布局
 	static inline var CAT_W:Float = 272;
 	static inline var TOP_H:Float = 76;
 	static inline var BOT_H:Float = 76;
 	static inline var ROW_H:Float = 68;
 	static inline var LIST_X:Float = CAT_W + 32;
+	static inline var CAT_ROW:Float = 42;
+	static inline var CAT_TOP:Float = 16;
 
-	// 配色
+	// 配色（来自设计稿）
 	static inline var C_BG:Int = 0xFF180709;
 	static inline var C_ACCENT:Int = 0xFFFF9C00;
 	static inline var C_LINE:Int = 0x1AFFFFFF;
+	static inline var C_VAR:Int = 0xFFB8B0B0;
+	static inline var C_LABEL:Int = 0xFFCFC7C7;
+	static inline var C_VALUE:Int = 0xFF9A9090;
 
 	var screens:Array<TreeMenuScreen> = [];
-	var catLabels:Array<String> = [];
+	var catLabels:Array<String> = ['Gameplay', 'Visuals', 'Mobile'];
 	var catSel:Int = 0;
 	var rowSel:Int = 0;
 
 	var catTexts:Array<FunkinText> = [];
-	var titleText:FunkinText;
-	var descName:FunkinText;
-	var descText:FunkinText;
+	var catDots:Array<FlxSprite> = [];
+	var catBG:FlxSprite;
+	var rows:Array<RowView> = [];
 	var selBG:FlxSprite;
 
+	var titleText:FunkinText;
+	var backText:FunkinText;
+	var descName:FunkinText;
+	var descText:FunkinText;
+
 	var curScreen:TreeMenuScreen;
-	var curOption:OptionType;
 
 	override function create() {
 		super.create();
 
 		add(new FlxSprite().makeGraphic(Std.int(FlxG.width), Std.int(FlxG.height), C_BG));
 
-		// 选中行底色：必须在 screens 之前加，不然会盖住行里的文字
+		// 分类选中底
+		catBG = new FlxSprite(0, TOP_H + CAT_TOP).makeGraphic(Std.int(CAT_W), Std.int(CAT_ROW), 0x26FF9C00);
+		add(catBG);
+
+		// 行选中底
 		selBG = new FlxSprite(LIST_X - 24, 0).makeGraphic(Std.int(FlxG.width - LIST_X - 16), Std.int(ROW_H) - 2, 0x24FF9C00);
 		add(selBG);
 
-		// ── 分类 ──────────────────────────────
 		screens = [new GameplayOptions(), new AppearanceOptions(), new MobileOptions()];
-		catLabels = ['Gameplay', 'Visuals', 'Mobile'];
-
-		for (i in 0...screens.length) {
-			final s = screens[i];
-			s.inputEnabled = false;  // 输入统一由本 state 处理
-			s.persistentUpdate = true;
+		for (s in screens) {
+			s.inputEnabled = false;
+			s.visible = false;
 			add(s);
 		}
 
-		// 分类文字要在 screens 之后加，否则被行内容盖住
-		for (i in 0...catLabels.length) {
-			final t = new FunkinText(46, 0, CAT_W - 60, catLabels[i], 15, false);
-			t.font = Paths.font('NotoSans');
-			t.y = TOP_H + 16 + i * 42 + 12;
-			t.color = 0xFFB8B0B0;
+		// 顶栏
+		titleText = __text(24, 22, 'Settings', 22, 0xFFFFFFFF);
+		backText = __text(24 + 140, 28, '‹ Back', 14, 0xFF8A8080);
+
+		// 分类
+		for (i in 0...screens.length) {
+			final y = TOP_H + CAT_TOP + i * CAT_ROW;
+			final t = __text(46, y + 12, catLabels[i], 15, C_LABEL);
 			catTexts.push(t);
-			add(t);
+			final d = new FlxSprite(26, y + 19);
+			d.makeGraphic(6, 6, C_ACCENT);
+			d.visible = false;
+			catDots.push(d);
+			add(d);
 		}
 
-		// ── 顶部标题 ───────────────────────────
-		titleText = new FunkinText(24, 22, 0, 'Settings', 22, false);
-		titleText.font = Paths.font('NotoSans');
-		add(titleText);
-
-		// ── 底部描述 ───────────────────────────
+		// 底部描述
 		add(new FlxSprite(0, FlxG.height - BOT_H).makeGraphic(Std.int(FlxG.width), Std.int(BOT_H), 0xFF120506));
 		add(new FlxSprite(0, FlxG.height - BOT_H).makeGraphic(Std.int(FlxG.width), 1, C_LINE));
-
-		descName = new FunkinText(24, FlxG.height - BOT_H + 16, 0, '', 14, false);
-		descName.font = Paths.font('NotoSans');
-		descName.color = C_ACCENT;
-		add(descName);
-
-		descText = new FunkinText(24, FlxG.height - BOT_H + 38, FlxG.width - 48, '', 15, false);
-		descText.font = Paths.font('NotoSans');
-		descText.color = 0xFFCCC4C4;
-		add(descText);
-
+		descName = __text(24, FlxG.height - BOT_H + 16, '', 14, C_ACCENT);
+		descText = __text(24, FlxG.height - BOT_H + 38, '', 15, 0xFFCCC4C4);
+		descText.fieldWidth = FlxG.width - 48;
 
 		__switchCategory(0);
 	}
 
-	/** 点哪儿算哪儿：左侧点分类，右侧点行（再点一次=确认） */
+	function __text(x:Float, y:Float, txt:String, size:Int, color:Int):FunkinText {
+		final t = new FunkinText(x, y, 0, txt, size, false);
+		t.font = Paths.font('NotoSans');
+		t.color = color;
+		add(t);
+		return t;
+	}
+
+	// ── 分类 ──────────────────────────────────
+	function __switchCategory(idx:Int) {
+		if (screens.length == 0) return;
+		catSel = FlxMath.wrap(idx, 0, screens.length - 1);
+		curScreen = screens[catSel];
+
+		catBG.y = TOP_H + CAT_TOP + catSel * CAT_ROW;
+		for (i in 0...catTexts.length) {
+			catTexts[i].color = (i == catSel) ? 0xFFFFFFFF : C_LABEL;
+			catDots[i].visible = (i == catSel);
+		}
+
+		rowSel = 0;
+		__rebuildRows();
+	}
+
+	// ── 行 ────────────────────────────────────
+	function __rebuildRows() {
+		for (r in rows) r.destroy();
+		rows = [];
+		if (curScreen == null) return;
+
+		var vi:Int = 0;
+		for (i in 0...curScreen.length) {
+			final o = curScreen.members[i];
+			if (o == null || !(o is OptionType)) continue;
+			final ot:OptionType = cast o;
+
+			final r = new RowView(vi, ot);
+			r.y = TOP_H + 8 + vi * ROW_H;
+			rows.push(r);
+			add(r);
+			vi++;
+		}
+
+		rowSel = 0;
+		__refreshSelection();
+	}
+
+	function __refreshSelection() {
+		for (i in 0...rows.length) rows[i].setSelected(i == rowSel);
+		if (rows.length == 0) return;
+		final r = rows[rowSel];
+		selBG.y = r.y;
+		selBG.visible = true;
+		descName.text = r.title;
+		descText.text = r.descText;
+	}
+
+	function __moveRow(dir:Int) {
+		if (rows.length == 0) return;
+		rowSel = FlxMath.wrap(rowSel + dir, 0, rows.length - 1);
+		__refreshSelection();
+		CoolUtil.playMenuSFX();
+	}
+
+	// ── 输入 ──────────────────────────────────
 	function __pointerAt(x:Float, y:Float) {
-		// 左上角：返回主菜单（手机没有 BACK 键）
-		if (x < 120 && y < TOP_H) {
+		// 左上角返回
+		if (y < TOP_H && x < 132) {
 			CoolUtil.playMenuSFX(CANCEL);
 			FlxG.switchState(new funkin.menus.MainMenuState());
 			return;
 		}
-		// 左侧分类列
+		// 分类
 		if (x < CAT_W && y > TOP_H) {
-			final i:Int = Math.floor((y - TOP_H - 16) / 42);
+			final i:Int = Math.floor((y - TOP_H - CAT_TOP) / CAT_ROW);
 			if (i >= 0 && i < screens.length && i != catSel) {
 				__switchCategory(i);
 				CoolUtil.playMenuSFX();
 			}
 			return;
 		}
-		// 右侧行
-		if (curScreen == null) return;
-		for (i in 0...curScreen.length) {
-			final o = curScreen.members[i];
-			if (o == null || !(o is ITreeOption)) continue;
-			if (y >= o.y && y <= o.y + ROW_H && x >= LIST_X - 24) {
-				if (rowSel == i) (cast o : ITreeOption).select();
-				else {
-					rowSel = i;
-					__layoutRows();
-					__refreshTexts();
-					CoolUtil.playMenuSFX();
-				}
-				return;
-			}
-		}
-	}
+		// 行
+		for (i in 0...rows.length) {
+			final r = rows[i];
+			if (y < r.y || y > r.y + ROW_H) continue;
+			if (x < LIST_X - 24) continue;
 
-	/** 上下移动，跳过 Separator 这类不可选的行 */
-	function __moveRow(dir:Int) {
-		if (curScreen == null || curScreen.length == 0) return;
-		var i:Int = rowSel;
-		for (_ in 0...curScreen.length) {
-			i = FlxMath.wrap(i + dir, 0, curScreen.length - 1);
-			if (curScreen.members[i] is ITreeOption) {
+			// 先给拖滑条机会（右半区）
+			if (r.trySlide(x)) {
 				rowSel = i;
-				__layoutRows();
-				__refreshTexts();
-				CoolUtil.playMenuSFX();
+				__refreshSelection();
 				return;
 			}
+			if (rowSel == i) r.activate();
+			else {
+				rowSel = i;
+				__refreshSelection();
+				CoolUtil.playMenuSFX();
+			}
+			return;
 		}
-	}
-
-	/** 切分类：把上一个分类的行移出显示，把新的排好 */
-	function __switchCategory(idx:Int) {
-		if (screens.length == 0) return;
-		catSel = FlxMath.wrap(idx, 0, screens.length - 1);
-
-		for (i in 0...screens.length) {
-			final s = screens[i];
-			s.visible = (i == catSel);
-			if (i != catSel) continue;
-			curScreen = s;
-		}
-
-		rowSel = 0;
-		__moveRow(1);
-		__layoutRows();
-		__refreshTexts();
-	}
-
-	function __layoutRows() {
-		if (curScreen == null) return;
-		final s = curScreen;
-		for (i in 0...s.length) {
-			final o = s.members[i];
-			if (o == null) continue;
-			o.x = LIST_X - 24;
-			o.y = TOP_H + 8 + i * ROW_H;
-			if (o is OptionType) (cast o : OptionType).selected = (i == rowSel);
-		}
-		__refreshSelectionVisual();
-	}
-
-	function __refreshSelectionVisual() {
-		if (curScreen == null || curScreen.length == 0) return;
-		final o = curScreen.members[rowSel];
-		if (o == null) return;
-		selBG.y = o.y;
-		selBG.visible = true;
-	}
-
-	function __refreshTexts() {
-		if (curScreen == null || curScreen.length == 0) return;
-		final o = curScreen.members[rowSel];
-		if (o == null || !(o is OptionType)) return;
-		final ot:OptionType = cast o;
-		descName.text = ot.text;
-		descText.text = ot.desc == null ? '' : ot.desc;
 	}
 
 	override function update(elapsed:Float) {
-		// 分类 / 行的上下移动、左右改值、确认进入
-		if (curScreen != null && curScreen.length > 0) {
-			if (controls.UP_P) __moveRow(-1);
-			if (controls.DOWN_P) __moveRow(1);
-			if (controls.LEFT_P) {
-				if (curScreen.members[rowSel] is ITreeFloatOption)
-					(cast curScreen.members[rowSel] : ITreeFloatOption).changeValue(-1);
-				else if (curScreen.members[rowSel] is ITreeOption)
-					(cast curScreen.members[rowSel] : ITreeOption).changeSelection(-1);
-			}
-			if (controls.RIGHT_P) {
-				if (curScreen.members[rowSel] is ITreeFloatOption)
-					(cast curScreen.members[rowSel] : ITreeFloatOption).changeValue(1);
-				else if (curScreen.members[rowSel] is ITreeOption)
-					(cast curScreen.members[rowSel] : ITreeOption).changeSelection(1);
-			}
-			if (controls.ACCEPT && curScreen.members[rowSel] is ITreeOption)
-				(cast curScreen.members[rowSel] : ITreeOption).select();
-		}
-
-		// 触屏：手机上没有 DPad / A B 键，全部靠点
 		for (tp in FlxG.touches.list)
 			if (tp.justPressed) __pointerAt(tp.x, tp.y);
 
-		// 桌面调试用鼠标
 		if (FlxG.mouse.justPressed && !funkin.backend.system.Controls.instance.mobileC)
 			__pointerAt(FlxG.mouse.x, FlxG.mouse.y);
 
-		// 左右切分类（键盘调试用）
-		if (FlxG.keys.justPressed.Q) __switchCategory(catSel - 1);
-		if (FlxG.keys.justPressed.E) __switchCategory(catSel + 1);
+		super.update(elapsed);
+	}
+}
 
-		if (controls.BACK) {
-			FlxG.switchState(new funkin.menus.MainMenuState());
-			return;
+/**
+ * 一行：变量名小字 + 标签 + 右侧控件（开关 / 滑条+当前值 / 箭头）
+ * 控件全是纯色矩形画的。
+ */
+class RowView extends FlxSpriteGroup {
+	static inline var W_SW:Int = 38;
+	static inline var H_SW:Int = 21;
+	static inline var W_BAR:Int = 140;
+	static inline var H_BAR:Int = 5;
+	static inline var RIGHT_PAD:Float = 40;
+
+	public var title:String;
+	public var descText:String;
+
+	var option:OptionType;
+	var kind:String;   // bool | num | text
+	var optionName:String;
+
+	var label:FunkinText;
+	var varText:FunkinText;
+	var valueText:FunkinText;
+	var chev:FunkinText;
+
+	var sw:FlxSprite;
+	var knob:FlxSprite;
+	var barBg:FlxSprite;
+	var barFill:FlxSprite;
+
+	public function new(index:Int, o:OptionType) {
+		super();
+		option = o;
+		title = o.text;
+		descText = o.desc == null ? '' : o.desc;
+
+		// 取字段名与类型
+		optionName = Reflect.field(o, 'optionName');
+		// 用类型判断，比 Reflect.hasField 稳（属性在编译后不一定是字段）
+		kind = 'text';
+		if (Std.isOfType(o, funkin.options.type.Checkbox)) kind = 'bool';
+		else if (Std.isOfType(o, funkin.options.type.SliderOption) || Std.isOfType(o, funkin.options.type.NumOption))
+			kind = 'num';
+
+		// 变量名
+		varText = new FunkinText(0, 10, 0, optionName == null ? '' : optionName, 11, false);
+		varText.font = Paths.font('NotoSans');
+		varText.color = 0xFFB8B0B0;
+		add(varText);
+
+		// 标签
+		label = new FunkinText(0, 28, 0, title, 18, false);
+		label.font = Paths.font('NotoSans');
+		label.color = 0xFFCFC7C7;
+		add(label);
+
+		// 右侧
+		if (kind == 'bool') {
+			sw = new FlxSprite();
+			sw.makeGraphic(W_SW, H_SW, 0x00000000);
+			FlxSpriteUtil.drawRoundRect(sw, 0, 0, W_SW, H_SW, 11, 0x28FFFFFF);
+			add(sw);
+			knob = new FlxSprite();
+			knob.makeGraphic(15, 15, 0xFFFFFFFF);
+			FlxSpriteUtil.drawCircle(knob, 7.5, 7.5, 7.5, 0xFFFFFFFF);
+			add(knob);
+		} else if (kind == 'num') {
+			valueText = new FunkinText(0, 24, 0, '', 15, false);
+			valueText.font = Paths.font('NotoSans');
+			valueText.color = 0xFF9A9090;
+			add(valueText);
+
+			barBg = new FlxSprite();
+			barBg.makeGraphic(W_BAR, H_BAR, 0x24FFFFFF);
+			FlxSpriteUtil.drawRoundRect(barBg, 0, 0, W_BAR, H_BAR, 3, 0x24FFFFFF);
+			add(barBg);
+
+			barFill = new FlxSprite();
+			barFill.makeGraphic(1, H_BAR, 0x00000000);
+			add(barFill);
+		} else {
+			valueText = new FunkinText(0, 24, 0, '', 15, false);
+			valueText.font = Paths.font('NotoSans');
+			valueText.color = 0xFF9A9090;
+			add(valueText);
+
+			chev = new FunkinText(0, 22, 0, '›', 18, false);
+			chev.font = Paths.font('NotoSans');
+			chev.color = 0xFF6E6464;
+			add(chev);
 		}
 
-		super.update(elapsed);
+		__layoutX();
+		__sync();
+	}
 
-		// TreeMenuScreen.update 末尾会按「居中堆叠」重排一次，
-		// 这里再压回我们的左列表布局。
-		__layoutRows();
+	function __layoutX() {
+		final baseX:Float = SettingsState.LIST_X - 24 + 24;
+		varText.x = baseX;
+		label.x = baseX;
+
+		if (kind == 'bool') {
+			sw.x = FlxG.width - RIGHT_PAD - W_SW - 24;
+			sw.y = 16;
+			knob.x = sw.x + (__boolValue() ? 20 : 3);
+			knob.y = 19;
+		} else if (kind == 'num') {
+			final right:Float = FlxG.width - RIGHT_PAD - 24;
+			barBg.x = right - W_BAR;
+			barBg.y = 28;
+			barFill.y = 28;
+			valueText.x = barBg.x - 92;
+			valueText.fieldWidth = 84;
+			valueText.alignment = 'right';
+			__syncBar();
+		} else {
+			valueText.x = FlxG.width - RIGHT_PAD - 200;
+			valueText.fieldWidth = 176;
+			valueText.alignment = 'right';
+			chev.x = FlxG.width - RIGHT_PAD - 16;
+		}
+	}
+
+	function __boolValue():Bool {
+		if (optionName == null) return false;
+		final v = Reflect.field(Options, optionName);
+		return v == true;
+	}
+
+	function __numValue():Float {
+		if (optionName == null) return 0;
+		final v = Reflect.field(Options, optionName);
+		return v == null ? 0 : cast v;
+	}
+
+	function __sync() {
+		if (kind == 'bool') {
+			final on:Bool = __boolValue();
+			FlxSpriteUtil.fill(sw, 0x00000000);
+			FlxSpriteUtil.drawRoundRect(sw, 0, 0, W_SW, H_SW, 11, on ? 0xFFFF9C00 : 0x28FFFFFF);
+			knob.x = sw.x + (on ? 20 : 3);
+		} else if (kind == 'num') {
+			__syncBar();
+		} else {
+			valueText.text = '';
+			chev.visible = true;
+		}
+	}
+
+	function __syncBar() {
+		final min:Float = Reflect.field(option, 'min');
+		final max:Float = Reflect.field(option, 'max');
+		final v:Float = __numValue();
+		final r:Float = (max > min) ? Math.max(0, Math.min(1, (v - min) / (max - min))) : 0;
+
+		FlxSpriteUtil.fill(barFill, 0x00000000);
+		final w:Int = Std.int(W_BAR * r);
+		if (w > 0) {
+			barFill.makeGraphic(W_BAR, H_BAR, 0x00000000);
+			FlxSpriteUtil.drawRoundRect(barFill, 0, 0, w, H_BAR, 3, 0xFFFF9C00);
+		} else {
+			barFill.makeGraphic(1, 1, 0x00000000);
+		}
+
+		// 当前值文本
+		valueText.text = (max <= 1.001 && min >= -0.001)
+			? '${Std.int(Math.round(v * 100))}%'
+			: '${Std.int(v)}';
+	}
+
+	public function setSelected(v:Bool) {
+		label.color = v ? 0xFFFFFFFF : 0xFFCFC7C7;
+		if (v) label.text = title; else label.text = title;
+	}
+
+	public function activate() {
+		if (kind == 'bool') {
+			if (optionName != null) {
+				final nv:Bool = !__boolValue();
+				Reflect.setField(Options, optionName, nv);
+				CoolUtil.playMenuSFX(nv ? CHECKED : UNCHECKED);
+			}
+			__sync();
+			return;
+		}
+		option.select();
+		__sync();
+	}
+
+	/** 点在滑条区域：按 x 比例改值。返回是否吃掉了这次点击 */
+	public function trySlide(x:Float):Bool {
+		if (kind != 'num' || barBg == null) return false;
+		if (x < barBg.x - 4 || x > barBg.x + W_BAR + 4) return false;
+
+		final min:Float = Reflect.field(option, 'min');
+		final max:Float = Reflect.field(option, 'max');
+		final r:Float = Math.max(0, Math.min(1, (x - barBg.x) / W_BAR));
+		var v:Float = min + (max - min) * r;
+
+		final step:Float = Reflect.field(option, 'step');
+		if (step != null && step > 0) v = Math.round(v / step) * step;
+
+		if (optionName != null) Reflect.setField(Options, optionName, v);
+		__syncBar();
+		return true;
 	}
 }
