@@ -96,6 +96,41 @@ class SettingsState extends MusicBeatState {
 		__switchCategory(0);
 	}
 
+	/** 点哪儿算哪儿：左侧点分类，右侧点行（再点一次=确认） */
+	function __pointerAt(x:Float, y:Float) {
+		// 左上角：返回主菜单（手机没有 BACK 键）
+		if (x < 120 && y < TOP_H) {
+			CoolUtil.playMenuSFX(CANCEL);
+			FlxG.switchState(new funkin.menus.MainMenuState());
+			return;
+		}
+		// 左侧分类列
+		if (x < CAT_W && y > TOP_H) {
+			final i:Int = Math.floor((y - TOP_H - 16) / 42);
+			if (i >= 0 && i < screens.length && i != catSel) {
+				__switchCategory(i);
+				CoolUtil.playMenuSFX();
+			}
+			return;
+		}
+		// 右侧行
+		if (curScreen == null) return;
+		for (i in 0...curScreen.length) {
+			final o = curScreen.members[i];
+			if (o == null || !(o is ITreeOption)) continue;
+			if (y >= o.y && y <= o.y + ROW_H && x >= LIST_X - 24) {
+				if (rowSel == i) (cast o : ITreeOption).select();
+				else {
+					rowSel = i;
+					__layoutRows();
+					__refreshTexts();
+					CoolUtil.playMenuSFX();
+				}
+				return;
+			}
+		}
+	}
+
 	/** 上下移动，跳过 Separator 这类不可选的行 */
 	function __moveRow(dir:Int) {
 		if (curScreen == null || curScreen.length == 0) return;
@@ -181,7 +216,15 @@ class SettingsState extends MusicBeatState {
 				(cast curScreen.members[rowSel] : ITreeOption).select();
 		}
 
-		// 左右切分类（在分类列上时）—— 用 LB/RB 或 Q/E
+		// 触屏：手机上没有 DPad / A B 键，全部靠点
+		for (tp in FlxG.touches.list)
+			if (tp.justPressed) __pointerAt(tp.x, tp.y);
+
+		// 桌面调试用鼠标
+		if (FlxG.mouse.justPressed && !funkin.backend.system.Controls.instance.mobileC)
+			__pointerAt(FlxG.mouse.x, FlxG.mouse.y);
+
+		// 左右切分类（键盘调试用）
 		if (FlxG.keys.justPressed.Q) __switchCategory(catSel - 1);
 		if (FlxG.keys.justPressed.E) __switchCategory(catSel + 1);
 
