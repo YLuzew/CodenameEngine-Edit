@@ -31,7 +31,7 @@ class OptionType extends FlxSpriteGroup implements ITreeOption {
 		rawDesc = desc;
 
 		// 底色先加，保证在任何文字/slider 之下
-		__bg = new FlxSprite(-24, 0).makeGraphic(FlxG.width - 48, Std.int(itemHeight) - 2, 0xFFFF9C00);
+		__bg = new FlxSprite(-24, 0).makeGraphic(FlxG.width - 300, Std.int(itemHeight) - 2, 0xFFFF9C00);
 		__bg.alpha = 0;
 		__bg.scrollFactor.set();
 		add(__bg);

@@ -61,7 +61,10 @@ class SettingsState extends MusicBeatState {
 			s.inputEnabled = false;  // 输入统一由本 state 处理
 			s.persistentUpdate = true;
 			add(s);
+		}
 
+		// 分类文字要在 screens 之后加，否则被行内容盖住
+		for (i in 0...catLabels.length) {
 			final t = new FunkinText(46, 0, CAT_W - 60, catLabels[i], 15, false);
 			t.font = Paths.font('NotoSans');
 			t.y = TOP_H + 16 + i * 42 + 12;

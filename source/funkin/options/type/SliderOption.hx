@@ -24,7 +24,7 @@ class SliderOption extends TextOption implements ITreeFloatOption {
 
 	override function set_text(v:String) {
 		super.set_text(v);
-		slider.x = __text.x + __text.width + 30;
+		slider.x = FlxG.width - 380;
 		if (dynamicWidth) {
 			slider.barWidth = 1100 - __text.width;
 			slider.updateHitbox();
@@ -45,8 +45,9 @@ class SliderOption extends TextOption implements ITreeFloatOption {
 
 		if (Reflect.field(parent, optionName) != null) currentValue = Reflect.field(parent, optionName);
 
-		slider = new Slider(12, 0, getValue(), (dynamicWidth = barWidth < 0) ? 600 : barWidth, segments);
-		slider.scale.set(0.75, 0.75);
+		// [Y-E] 新版行内滑条：默认 160 宽，贴右
+		slider = new Slider(FlxG.width - 380, 22, getValue(), (dynamicWidth = barWidth < 0) ? 160 : barWidth, segments);
+		slider.scale.set(0.55, 0.55);
 		slider.updateHitbox();
 
 		super(text, desc);
