@@ -72,13 +72,31 @@ jobs:
           haxelib set flixel-animate git
           haxelib set hxdiscord_rpc git
 
-      - name: 编译（iOS）
+      - name: 编译（iOS，关签名）
+        # lime 生成的 xcodeproj 默认 CODE_SIGN_STYLE=Automatic，
+        # CI 上没有开发者团队会直接失败。先让 lime 生成工程，
+        # 再用 xcodebuild 加 CODE_SIGNING_ALLOWED=NO 重编。
         run: |
-          if [ "${{ inputs.experimental }}" == "true" ]; then
-            haxelib run lime build ios -release -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
-          else
-            haxelib run lime build ios -release --app-version="$APP_VERSION"
+          set -o pipefail
+          EXP=""
+          if [ "${{ inputs.experimental }}" == "true" ]; then EXP="-D COMPILE_EXPERIMENTAL"; fi
+
+          # 第一次：让它把 xcodeproj 和源码生成出来（允许失败）
+          haxelib run lime build ios -release $EXP --app-version="$APP_VERSION" -D no-compile || true
+
+          PROJ=$(find export/release/ios -maxdepth 2 -name '*.xcodeproj' | head -1)
+          if [ -z "$PROJ" ]; then
+            echo "::error::lime 没生成 xcodeproj"
+            find export/release/ios -maxdepth 2 -type d | head -20
+            exit 1
           fi
+          echo "工程: $PROJ"
+
+          xcodebuild -project "$PROJ" -scheme CodenameEngine -configuration Release \
+            -sdk iphoneos -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" DEVELOPMENT_TEAM="" \
+            build | tail -40
 
       - name: 找 .app 产物
         run: |

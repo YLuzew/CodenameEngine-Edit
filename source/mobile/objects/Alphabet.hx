@@ -10,6 +10,7 @@ import flixel.util.FlxTimer;
 import flixel.system.FlxSound;
 import mobile.objects.Alphabet as ThisAlphabet;
 import openfl.media.Sound;
+import funkin.backend.assets.Paths;   // [Y-E] 桌面构建要，funkin/import.hx 不覆盖 mobile/ 包
 
 using StringTools;
 
