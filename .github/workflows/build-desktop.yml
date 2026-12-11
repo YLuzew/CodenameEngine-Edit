@@ -166,3 +166,74 @@ jobs:
           path: export/release/linux/bin/*
           if-no-files-found: warn
           retention-days: 14
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 定版本号
+        run: |
+          V=$(grep -o 'version="[0-9.]*"' project.xml | head -1 | sed 's/version="//;s/"//')
+          echo "APP_VERSION=$V" >> $GITHUB_ENV
+
+      - name: Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: 缓存
+        uses: actions/cache@v4
+        with:
+          key: cache-desktop-mac-${{ hashFiles('building/libs.xml','project.xml') }}
+          path: |
+            .haxelib/
+            ~/haxelib/
+            export/release/macos/haxe/
+            export/release/macos/obj/
+          restore-keys: cache-desktop-mac-
+
+      - name: 装依赖
+        run: |
+          haxelib setup ~/haxelib
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+
+      - name: lime 配置 + git 版依赖
+        run: |
+          haxelib run lime setup -alias -y
+          haxelib set lime git
+          haxelib set hxcpp git
+          haxelib set flixel git
+          haxelib set flixel-addons git
+          haxelib set flixel-animate git
+          haxelib set hxdiscord_rpc git
+
+      - name: 编译
+        run: |
+          if [ "${{ inputs.experimental }}" == "true" ]; then
+            haxelib run lime build mac -release -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
+          else
+            haxelib run lime build mac -release --app-version="$APP_VERSION"
+          fi
+
+      - name: 打包 zip（保留 .app 结构）
+        continue-on-error: true
+        run: |
+          cd export/release/macos/bin
+          zip -qry "../../../../CodenameEdit-macOS-${APP_VERSION}.zip" *.app
+          cd - >/dev/null
+          ls -lh CodenameEdit-macOS-*.zip || true
+
+      - name: 传产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodenameEdit-macOS-${{ env.APP_VERSION }}
+          path: |
+            CodenameEdit-macOS-*.zip
+            export/release/macos/bin/*
+          if-no-files-found: warn
+          retention-days: 14
