@@ -188,7 +188,10 @@ class SettingsState extends MusicBeatState {
 		final st = funkin.backend.MusicBeatState.instance;
 		switch (which) {
 			case 'Pad Customize':
+				// 这个界面在 #if TOUCH_CONTROLS 里，桌面构建没有它
+				#if TOUCH_CONTROLS
 				if (st != null) st.openSubState(new mobile.funkin.backend.system.MobileControlSelectSubState());
+				#end
 				return;
 			case 'Adjust Combo':
 				if (st != null) st.openSubState(new funkin.options.AdjustComboSubState());

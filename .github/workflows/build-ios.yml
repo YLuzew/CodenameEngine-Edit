@@ -81,8 +81,9 @@ jobs:
           EXP=""
           if [ "${{ inputs.experimental }}" == "true" ]; then EXP="-D COMPILE_EXPERIMENTAL"; fi
 
-          # 第一次：让它把 xcodeproj 和源码生成出来（允许失败）
-          haxelib run lime build ios -release $EXP --app-version="$APP_VERSION" -D no-compile || true
+          # 第一次：跑完整 lime 构建。它会在编译前生成 xcodeproj，
+          # 然后因为签名失败退出——这里容忍这个失败，只取工程。
+          haxelib run lime build ios -release $EXP --app-version="$APP_VERSION" || true
 
           PROJ=$(find export/release/ios -maxdepth 2 -name '*.xcodeproj' | head -1)
           if [ -z "$PROJ" ]; then
