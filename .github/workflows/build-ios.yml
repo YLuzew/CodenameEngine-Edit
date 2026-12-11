@@ -1,0 +1,113 @@
+name: Build iOS
+
+# iOS 构建：macOS runner + Xcode。
+# 没有开发者证书，所以只产出未签名的 .ipa（越狱设备 / SideStore / AltStore 侧载用）。
+# 要上架或 TestFlight，需要自己补 Provisioning Profile 与证书，再启用下面注释掉的签名步骤。
+on:
+  workflow_dispatch:
+    inputs:
+      experimental:
+        description: '开 COMPILE_EXPERIMENTAL'
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'art/**'
+      - '**/*.md'
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HAXE_VERSION: 4.3.7
+  HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 240
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 定版本号
+        run: |
+          V=$(grep -o 'version="[0-9.]*"' project.xml | head -1 | sed 's/version="//;s/"//')
+          echo "APP_VERSION=$V" >> $GITHUB_ENV
+          echo "版本: $V"
+
+      - name: Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: 缓存
+        uses: actions/cache@v4
+        with:
+          key: cache-ios-${{ hashFiles('building/libs-mobile.xml','project.xml') }}
+          path: |
+            .haxelib/
+            ~/haxelib/
+            export/release/ios/haxe/
+            export/release/ios/obj/
+          restore-keys: cache-ios-
+
+      - name: 装依赖
+        run: |
+          haxelib setup ~/haxelib
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+
+      - name: lime 配置 + git 版依赖
+        run: |
+          haxelib run lime setup -alias -y
+          haxelib set lime git
+          haxelib set hxcpp git
+          haxelib set flixel git
+          haxelib set flixel-addons git
+          haxelib set flixel-animate git
+          haxelib set hxdiscord_rpc git
+
+      - name: 编译（iOS）
+        run: |
+          if [ "${{ inputs.experimental }}" == "true" ]; then
+            haxelib run lime build ios -release -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
+          else
+            haxelib run lime build ios -release --app-version="$APP_VERSION"
+          fi
+
+      - name: 找 .app 产物
+        run: |
+          ls -la export/release/ios/ || true
+          APP=$(find export/release/ios -name '*.app' -maxdepth 4 | head -1)
+          if [ -z "$APP" ]; then
+            echo "::error::没找到 .app，看看上面的目录列表"
+            exit 1
+          fi
+          echo "APP_PATH=$APP" >> $GITHUB_ENV
+          echo "产物: $APP"
+
+      # 无证书：直接把这个 .app 塞进 Payload/ 打成未签名 ipa
+      - name: 打未签名 ipa
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          zip -qry "../../CodenameEdit-iOS-${APP_VERSION}-unsigned.ipa" Payload
+          cd ../..
+          ls -lh CodenameEdit-iOS-${APP_VERSION}-unsigned.ipa
+
+      - name: 传 ipa
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodenameEdit-iOS-${{ env.APP_VERSION }}
+          path: |
+            CodenameEdit-iOS-*.ipa
+            export/release/ios/**/*.app
+          if-no-files-found: warn
+          retention-days: 14

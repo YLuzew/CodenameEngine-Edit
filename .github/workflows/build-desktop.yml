@@ -1,0 +1,168 @@
+name: Build Desktop
+
+# 桌面端：Windows / Linux。照官方 CodenameEngine 的构建参数来，
+# 只把依赖装法与移动端仓库统一（haxelib git 版 + commandline/Main setup）。
+on:
+  workflow_dispatch:
+    inputs:
+      experimental:
+        description: '开 COMPILE_EXPERIMENTAL'
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'art/**'
+      - '**/*.md'
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HAXE_VERSION: 4.3.7
+  HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 定版本号
+        shell: bash
+        run: |
+          V=$(grep -o 'version="[0-9.]*"' project.xml | head -1 | sed 's/version="//;s/"//')
+          echo "APP_VERSION=$V" >> $GITHUB_ENV
+          echo "版本: $V"
+
+      - name: Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: 缓存
+        uses: actions/cache@v4
+        with:
+          key: cache-desktop-win-${{ hashFiles('building/libs.xml','project.xml') }}
+          path: |
+            .haxelib/
+            ~/haxelib/
+            export/release/windows/haxe/
+            export/release/windows/obj/
+          restore-keys: cache-desktop-win-
+
+      - name: 装依赖
+        shell: bash
+        run: |
+          haxelib setup ~/haxelib
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+
+      - name: lime 配置 + git 版依赖
+        shell: bash
+        run: |
+          haxelib run lime setup -alias -y
+          haxelib set lime git
+          haxelib set hxcpp git
+          haxelib set flixel git
+          haxelib set flixel-addons git
+          haxelib set flixel-animate git
+          haxelib set hxdiscord_rpc git
+
+      - name: 编译
+        shell: bash
+        run: |
+          if [ "${{ inputs.experimental }}" == "true" ]; then
+            haxelib run lime build windows -release -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
+          else
+            haxelib run lime build windows -release --app-version="$APP_VERSION"
+          fi
+
+      - name: 传产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodenameEdit-Windows-${{ env.APP_VERSION }}
+          path: export/release/windows/bin/*
+          if-no-files-found: warn
+          retention-days: 14
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 系统依赖
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libgl1-mesa-dev libglu1-mesa-dev libxi-dev libx11-dev \
+            libxrandr-dev libxinerama-dev libxcursor-dev libfreetype6-dev libopenal-dev \
+            libssl-dev libasound2-dev libpulse-dev libudev-dev
+
+      - name: 定版本号
+        run: |
+          V=$(grep -o 'version="[0-9.]*"' project.xml | head -1 | sed 's/version="//;s/"//')
+          echo "APP_VERSION=$V" >> $GITHUB_ENV
+
+      - name: Haxe
+        id: setup_haxe
+        uses: krdlab/setup-haxe@v2
+        continue-on-error: true
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Haxe 兜底
+        if: steps.setup_haxe.outcome == 'failure'
+        run: |
+          sudo apt-get install -y haxe neko
+          haxe -version
+
+      - name: 缓存
+        uses: actions/cache@v4
+        with:
+          key: cache-desktop-linux-${{ hashFiles('building/libs.xml','project.xml') }}
+          path: |
+            .haxelib/
+            ~/haxelib/
+            export/release/linux/haxe/
+            export/release/linux/obj/
+          restore-keys: cache-desktop-linux-
+
+      - name: 装依赖
+        run: |
+          haxelib setup ~/haxelib
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+
+      - name: lime 配置 + git 版依赖
+        run: |
+          haxelib run lime setup -alias -y
+          haxelib set lime git
+          haxelib set hxcpp git
+          haxelib set flixel git
+          haxelib set flixel-addons git
+          haxelib set flixel-animate git
+          haxelib set hxdiscord_rpc git
+
+      - name: 编译
+        run: |
+          if [ "${{ inputs.experimental }}" == "true" ]; then
+            haxelib run lime build linux -release -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
+          else
+            haxelib run lime build linux -release --app-version="$APP_VERSION"
+          fi
+
+      - name: 传产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodenameEdit-Linux-${{ env.APP_VERSION }}
+          path: export/release/linux/bin/*
+          if-no-files-found: warn
+          retention-days: 14
