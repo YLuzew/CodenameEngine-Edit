@@ -53,16 +53,17 @@ class UpdateUtil {
 							#if mac "mac" #end
 							#if linux "linux" #end;
 		return 'update-${target}';
+	}
 
-	public static function waitForUpdates(force = false, callback:UpdateCheckCallback->Void, lazy = false) {
+	public static function waitForUpdates(force:Null<Bool> = false, ?callback:UpdateCheckCallback->Void, lazy:Bool = false) {
 		#if (target.threaded)
 		if (__mutex.tryAcquire()) {
 			__mutex.release();
 			if (__shouldCheck(lazy) || force) {
-				__waitCallbacks.push(callback);
+				if (callback != null) __waitCallbacks.push(callback);
 				#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(checkForUpdates.bind(force, false));
 			}
-			else
+			else if (callback != null)
 				callback(lastUpdateCheck);
 		}
 		else
