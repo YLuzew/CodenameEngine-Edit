@@ -654,6 +654,17 @@ class RowView extends FlxSpriteGroup {
 			add(chev);
 
 			// 设计稿里 array 行只有右箭头，向左切改成点值本身
+		} else {
+			// 普通文本行（子页面入口 / 只读信息）：右侧值 + 箭头
+			valueText = new FunkinText(0, 24, 0, '', 15, false);
+			valueText.font = Paths.font('HarmonyOS_Sans.ttf');
+			valueText.color = 0xFF9A9090;
+			add(valueText);
+
+			chev = new FunkinText(0, 22, 0, '›', 18, false);
+			chev.font = Paths.font('HarmonyOS_Sans.ttf');
+			chev.color = 0xFF6E6464;
+			add(chev);
 		}
 
 		__layoutX();
