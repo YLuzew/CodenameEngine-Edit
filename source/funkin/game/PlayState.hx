@@ -557,7 +557,17 @@
 		/**
 		* Manager that helps judge note hits to return ratings.
 		*/
-		public var ratingManager:RatingManager = new RatingManager();
+		public var ratingManager:RatingManager = null;
+
+		/** [Y-E] 实验性开关变了之后要重建判定表 */
+		public function rebuildRatingManager():Void {
+			final preset = Options.peJudgement
+				? funkin.game.scoring.HitWindowData.WindowPreset.PSYCH
+				: null;
+			ratingManager = new RatingManager(preset);
+			ratingManager.onRatingAdded.add(onRatingChange);
+			ratingManager.onRatingRemoved.add(onRatingChange);
+		}
 		/**
 		* Whenever the Rating sprites should be shown or not.
 		*
@@ -723,6 +733,9 @@
 
 			detailsText = isStoryMode ? ("Story Mode: " + storyWeek.name) : "Freeplay";
 
+		// [Y-E] 先按实验性开关建好判定表（PE 判定 / CNE 默认）
+		rebuildRatingManager();
+
 		for (rating in [for (i in ratingManager.ratingData) i.name]) hits.set(rating, 0); // Ensure all keys exist as to prevent null errors.
 		if (Options.ghostTapping) {
 			comboBreaks = false;
@@ -730,8 +743,6 @@
 				comboBreaks = comboBreaks || rating.breaksCombo;
 		} else
 			comboBreaks = true;
-		ratingManager.onRatingAdded.add(onRatingChange);
-		ratingManager.onRatingRemoved.add(onRatingChange);
 
 			// Checks if cutscene files exists
 			var cutscenePath = Paths.script('songs/${SONG.meta.name}/cutscene');
@@ -2225,7 +2236,16 @@
 				FlxG.sound.play(Paths.sound(Options.hitsound), Options.hitsoundVolume);
 
 			var noteDiff = Math.abs(Conductor.songPosition - note.strumTime), rating:Rating;
-			if (!Flags.USE_LEGACY_TIMING) rating = ratingManager.judgeNote(noteDiff);
+
+			// [Y-E] 判定走哪套：
+			//   peJudgement          → 全部用 Psych 的窗口（ratingManager 已按 PSYCH 建表）
+			//   peSpecialNoteJudgement → 只让带 noteType 的特殊 note 走 PE 规则
+			//   否则                 → 沿用引擎原本的 legacy / 非 legacy 选择
+			var useManager:Bool = !Flags.USE_LEGACY_TIMING;
+			if (Options.peJudgement) useManager = true;
+			else if (Options.peSpecialNoteJudgement && note.noteType != null) useManager = true;
+
+			if (useManager) rating = ratingManager.judgeNote(noteDiff);
 			else {
 				(rating = _legacyRating).splash = false;
 				if (noteDiff > hitWindow * 0.9) {

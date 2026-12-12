@@ -8,6 +8,7 @@ import funkin.backend.MusicBeatState;
 import funkin.options.TreeMenu.ITreeOption;
 import funkin.options.TreeMenu.ITreeFloatOption;
 import funkin.options.categories.*;
+import funkin.options.categories.ExperimentalOptions;
 import funkin.options.type.OptionType;
 import funkin.ui.FunkinText;
 
@@ -55,6 +56,7 @@ class SettingsState extends MusicBeatState {
 	var selBG:FlxSprite;
 
 	var titleText:FunkinText;
+	var backBtn:FlxSprite;
 	var backText:FunkinText;
 	var descName:FunkinText;
 	var descText:FunkinText;
@@ -108,6 +110,16 @@ class SettingsState extends MusicBeatState {
 			catLabels.push('Debug');
 		}
 
+		// 语言
+		#if TRANSLATIONS_SUPPORT
+		screens.push(new LanguageOptions());
+		catLabels.push('Language');
+		#end
+
+		// 实验性
+		screens.push(new ExperimentalOptions());
+		catLabels.push('Experimental');
+
 		// Controls / Adjust Combo 是 substate 页面：占位 null，点开单独弹
 		screens.push(null); catLabels.push('Controls');
 		screens.push(null); catLabels.push('Adjust Combo');
@@ -123,7 +135,13 @@ class SettingsState extends MusicBeatState {
 
 		// 顶栏
 		titleText = __text(24 * S, 22 * S, 'Settings', Std.int(22 * S), 0xFFFFFFFF);
-		backText = __text((24 + 140) * S, 28 * S, '‹ Back', Std.int(14 * S), 0xFF8A8080);
+		// [Y-E] Back 做成按钮样式（和设计稿里 Reset to default 一个规格）
+		backBtn = new FlxSprite(0, 20 * S).loadGraphic(Paths.image('ui/settings/btn_bg'));
+		backBtn.setGraphicSize(Std.int(96 * S), Std.int(36 * S));
+		backBtn.updateHitbox();
+		backBtn.x = 1240.0 - backBtn.width;
+		add(backBtn);
+		backText = __text(backBtn.x + 16 * S, backBtn.y + 8 * S, '‹ Back', Std.int(14 * S), 0xFFD8D0D0);
 
 		// 分类
 		for (i in 0...catLabels.length) {
@@ -186,6 +204,11 @@ class SettingsState extends MusicBeatState {
 	/** 子页面总入口：先看是不是 substate，再走列表页 */
 	public function enterSubPage(which:String) {
 		final st = funkin.backend.MusicBeatState.instance;
+		// 进二级界面不能把触摸板带出来
+		#if TOUCH_CONTROLS
+		removeDPad();
+		removeButton();
+		#end
 		switch (which) {
 			case 'Pad Customize':
 				// 这个界面在 #if TOUCH_CONTROLS 里，桌面构建没有它
@@ -205,10 +228,18 @@ class SettingsState extends MusicBeatState {
 		var scr:TreeMenuScreen = null;
 		switch (which) {
 			case 'Advanced':
-				// AdvancedGameplayOptions 和 GameplayOptions 同文件，属于非主类，
-				// 编译期拿不到类型，只能运行时解析
-				final cls = Type.resolveClass('funkin.options.categories.AdvancedGameplayOptions');
+				// [Y-E] 同一个 "Advanced" 在三个分类里指向三个不同页面。
+				// 这些类都是文件里的非主类，编译期拿不到类型，只能运行时解析。
+				var clsName:String = 'funkin.options.categories.AdvancedGameplayOptions';
+				if (curScreen != null) {
+					if (Std.isOfType(curScreen, AppearanceOptions))
+						clsName = 'funkin.options.categories.AdvancedAppearanceOptions';
+					else if (Std.isOfType(curScreen, MobileOptions))
+						clsName = 'funkin.options.categories.AdvancedMobileOptions';
+				}
+				final cls = Type.resolveClass(clsName);
 				if (cls != null) scr = Type.createInstance(cls, []);
+				else return;
 		}
 		if (scr == null) return;
 
@@ -217,6 +248,10 @@ class SettingsState extends MusicBeatState {
 		for (m in scr.members) if (m != null) m.visible = false;
 		add(scr);
 
+		#if TOUCH_CONTROLS
+		removeDPad();
+		removeButton();
+		#end
 		stack.push({label: which, screen: scr});
 		curScreen = scr;
 		catBG.visible = false;
@@ -311,7 +346,8 @@ class SettingsState extends MusicBeatState {
 	// ── 输入 ──────────────────────────────────
 	function __pointerAt(x:Float, y:Float) {
 		// 左上角返回
-		if (y < TOP_H * S && x < 132 * S) {
+		if (backBtn != null && x >= backBtn.x - 8 && x <= backBtn.x + backBtn.width + 8
+			&& y >= backBtn.y - 8 && y <= backBtn.y + backBtn.height + 8) {
 			CoolUtil.playMenuSFX(CANCEL);
 			if (popSubPage()) return;
 			FlxG.switchState(new funkin.menus.MainMenuState());

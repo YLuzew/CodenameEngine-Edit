@@ -49,6 +49,11 @@ class Options
 	/** 命中音效音量 0-1，0 = 静音 **/
 	public static var hitsoundVolume:Float = 1;
 
+	/** [Y-E] 实验性：改用 Psych Engine 的判定窗口（45/90/135/166） */
+	public static var peJudgement:Bool = false;
+	/** [Y-E] 实验性：特殊 note 也走 PE 的判定规则（不受 CNE 的 legacy timing 影响） */
+	public static var peSpecialNoteJudgement:Bool = false;
+
 	/** [Y-E] 搬自 PE 的 comboOffset：评级图与连击数字各自一对偏移，和 PE 一致 */
 	public static var comboOffsetX:Float = 0;
 	public static var comboOffsetY:Float = 0;
