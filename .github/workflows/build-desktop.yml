@@ -23,11 +23,14 @@ concurrency:
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  # hxcpp 默认单线程编 C++，Linux/macOS 上几千个文件要一两小时。
+  # 开并行能砍掉大半时间（runner 一般 4 核）。
+  HXCPP_COMPILE_THREADS: 4
 
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -93,7 +96,7 @@ jobs:
 
   linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -169,7 +172,7 @@ jobs:
 
   macos:
     runs-on: macos-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
