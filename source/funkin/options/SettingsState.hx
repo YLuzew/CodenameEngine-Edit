@@ -72,6 +72,11 @@ class SettingsState extends MusicBeatState {
 	var _needStripControls:Bool = false;
 
 	// 滚动
+	// 搜索
+	var searchQuery:String = "";
+	var searchField:openfl.text.TextField;
+	var searching:Bool = false;
+
 	var scrollY:Float = 0;
 	var dragTouch:flixel.input.touch.FlxTouch;
 	var dragStartY:Float = 0;
@@ -307,6 +312,53 @@ class SettingsState extends MusicBeatState {
 		return true;
 	}
 
+	/** 打开搜索：起一个透明的原生 TextField 拉软键盘，边打边过滤 */
+	function __openSearch() {
+		if (searching) { __closeSearch(); return; }
+		searching = true;
+
+		searchField = new openfl.text.TextField();
+		searchField.type = openfl.text.TextFieldType.INPUT;
+		searchField.text = searchQuery;
+		searchField.width = 1;
+		searchField.height = 1;
+		searchField.x = -200;
+		searchField.y = -200;
+		searchField.textColor = 0xFFFFFF;
+		searchField.background = false;
+		searchField.needsSoftKeyboard = true;
+
+		openfl.Lib.current.stage.addChild(searchField);
+		openfl.Lib.current.stage.focus = searchField;
+		searchField.setSelection(0, searchQuery.length);
+		#if (openfl >= "9.0.0") searchField.requestSoftKeyboard(); #end
+
+		searchField.addEventListener(openfl.events.Event.CHANGE, __onSearchChange);
+
+		searchText.text = searchQuery == "" ? "Type to filter..." : searchQuery;
+		searchText.color = 0xFFFFFFFF;
+	}
+
+	function __closeSearch() {
+		searching = false;
+		if (searchField != null) {
+			searchField.removeEventListener(openfl.events.Event.CHANGE, __onSearchChange);
+			if (searchField.parent != null) searchField.parent.removeChild(searchField);
+			searchField = null;
+		}
+		searchText.text = searchQuery == "" ? "Search settings" : searchQuery;
+		searchText.color = 0xFF7E7474;
+	}
+
+	function __onSearchChange(_) {
+		if (searchField == null) return;
+		searchQuery = searchField.text;
+		searchText.text = searchQuery == "" ? "Type to filter..." : searchQuery;
+		rowSel = 0;
+		scrollY = 0;
+		__rebuildRows();
+	}
+
 	/** Reset to default：把设置恢复成 Options 的出厂值（不碰模组与存档） */
 	function __resetDefaults() {
 		CoolUtil.playMenuSFX(CONFIRM);
@@ -344,6 +396,14 @@ class SettingsState extends MusicBeatState {
 			final o = curScreen.members[i];
 			if (o == null || !(o is OptionType)) continue;
 			final ot:OptionType = cast o;
+
+			// 搜索过滤：标签或变量名命中才保留
+			if (searchQuery != "") {
+				final q = searchQuery.toLowerCase();
+				final nm:String = (Reflect.field(ot, 'optionName') == null) ? "" : Std.string(Reflect.field(ot, 'optionName')).toLowerCase();
+				final lb:String = (ot.text == null) ? "" : ot.text.toLowerCase();
+				if (lb.indexOf(q) < 0 && nm.indexOf(q) < 0) continue;
+			}
 
 			final r = new RowView(vi, ot);
 			r.y = (TOP_H + 8 + vi * ROW_H) * S - scrollY;
@@ -390,6 +450,8 @@ class SettingsState extends MusicBeatState {
 	// ── 输入 ──────────────────────────────────
 	function __pointerAt(x:Float, y:Float) {
 		// 左上角返回
+		if (searching) { __closeSearch(); return; }
+
 		if (backBtn != null && x >= backBtn.x - 8 && x <= backBtn.x + backBtn.width + 8
 			&& y >= backBtn.y - 8 && y <= backBtn.y + backBtn.height + 8) {
 			CoolUtil.playMenuSFX(CANCEL);
