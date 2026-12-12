@@ -1,7 +1,8 @@
 name: Build Desktop
 
 # 桌面端：Windows / Linux。照官方 CodenameEngine 的构建参数来，
-# 只把依赖装法与移动端仓库统一（haxelib git 版 + commandline/Main setup）。
+# 依赖装法照官方 CodenameEngine 的 .github/workflows/{linux,windows,macos}.yml：
+# Main setup --no-gitcheck + haxelib 发布版（不指向 git 源码）。
 on:
   workflow_dispatch:
     inputs:
@@ -63,7 +64,7 @@ jobs:
         shell: bash
         run: |
           haxelib setup ~/haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
 
       - name: lime 配置 + git 版依赖
         shell: bash
@@ -137,7 +138,7 @@ jobs:
       - name: 装依赖
         run: |
           haxelib setup ~/haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
 
       - name: lime 配置 + git 版依赖
         run: |
@@ -194,7 +195,7 @@ jobs:
       - name: 装依赖
         run: |
           haxelib setup ~/haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
 
       - name: lime 配置 + git 版依赖
         run: |
