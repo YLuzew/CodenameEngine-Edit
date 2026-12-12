@@ -69,12 +69,8 @@ jobs:
         shell: bash
         run: |
           haxelib run lime setup -alias -y
-          haxelib set lime git
-          haxelib set hxcpp git
-          haxelib set flixel git
-          haxelib set flixel-addons git
-          haxelib set flixel-animate git
-          haxelib set hxdiscord_rpc git
+          # 官方 CI 用 haxelib 发布版（ndll 预编译好）。
+          # 把 lime/hxcpp 指向 git 会连它们自己的 C++ 一起编，桌面端要几小时。
 
       - name: 编译
         shell: bash
@@ -146,19 +142,15 @@ jobs:
       - name: lime 配置 + git 版依赖
         run: |
           haxelib run lime setup -alias -y
-          haxelib set lime git
-          haxelib set hxcpp git
-          haxelib set flixel git
-          haxelib set flixel-addons git
-          haxelib set flixel-animate git
-          haxelib set hxdiscord_rpc git
+          # 官方 CI 用 haxelib 发布版（ndll 预编译好）。
+          # 把 lime/hxcpp 指向 git 会连它们自己的 C++ 一起编，桌面端要几小时。
 
       - name: 编译
         run: |
           if [ "${{ inputs.experimental }}" == "true" ]; then
-            haxelib run lime build linux -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
+            haxelib run lime build linux -release -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
           else
-            haxelib run lime build linux --app-version="$APP_VERSION"
+            haxelib run lime build linux -release --app-version="$APP_VERSION"
           fi
 
       - name: 传产物
@@ -207,19 +199,15 @@ jobs:
       - name: lime 配置 + git 版依赖
         run: |
           haxelib run lime setup -alias -y
-          haxelib set lime git
-          haxelib set hxcpp git
-          haxelib set flixel git
-          haxelib set flixel-addons git
-          haxelib set flixel-animate git
-          haxelib set hxdiscord_rpc git
+          # 官方 CI 用 haxelib 发布版（ndll 预编译好）。
+          # 把 lime/hxcpp 指向 git 会连它们自己的 C++ 一起编，桌面端要几小时。
 
       - name: 编译
         run: |
           if [ "${{ inputs.experimental }}" == "true" ]; then
-            haxelib run lime build mac -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
+            haxelib run lime build mac -release -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
           else
-            haxelib run lime build mac --app-version="$APP_VERSION"
+            haxelib run lime build mac -release --app-version="$APP_VERSION"
           fi
 
       - name: 打包 zip（保留 .app 结构）
