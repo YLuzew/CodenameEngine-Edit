@@ -102,11 +102,12 @@ jobs:
             build | tail -40
 
       - name: 找 .app 产物
+        # xcodebuild 用 -derivedDataPath build/dd，产物在 build/dd/Build/Products/Release-iphoneos/
         run: |
-          ls -la export/release/ios/ || true
-          APP=$(find export/release/ios -name '*.app' -maxdepth 4 | head -1)
+          APP=$(find build/dd -name '*.app' -maxdepth 6 | head -1)
           if [ -z "$APP" ]; then
-            echo "::error::没找到 .app，看看上面的目录列表"
+            echo "::error::build/dd 里没找到 .app"
+            find build -maxdepth 6 -name '*.app' -o -maxdepth 3 -type d | head -30
             exit 1
           fi
           echo "APP_PATH=$APP" >> $GITHUB_ENV
@@ -129,6 +130,6 @@ jobs:
           name: CodenameEdit-iOS-${{ env.APP_VERSION }}
           path: |
             CodenameEdit-iOS-*.ipa
-            export/release/ios/**/*.app
+            build/dd/Build/Products/**/*.app
           if-no-files-found: warn
           retention-days: 14
