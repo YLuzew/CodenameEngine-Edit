@@ -156,9 +156,9 @@ jobs:
       - name: 编译
         run: |
           if [ "${{ inputs.experimental }}" == "true" ]; then
-            haxelib run lime build linux -release -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
+            haxelib run lime build linux -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
           else
-            haxelib run lime build linux -release --app-version="$APP_VERSION"
+            haxelib run lime build linux --app-version="$APP_VERSION"
           fi
 
       - name: 传产物
@@ -217,9 +217,9 @@ jobs:
       - name: 编译
         run: |
           if [ "${{ inputs.experimental }}" == "true" ]; then
-            haxelib run lime build mac -release -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
+            haxelib run lime build mac -D COMPILE_EXPERIMENTAL --app-version="$APP_VERSION"
           else
-            haxelib run lime build mac -release --app-version="$APP_VERSION"
+            haxelib run lime build mac --app-version="$APP_VERSION"
           fi
 
       - name: 打包 zip（保留 .app 结构）
