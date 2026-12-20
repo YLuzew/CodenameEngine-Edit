@@ -15,6 +15,15 @@ typedef OptionCategory = {
 }
 
 class OptionsMenu extends TreeMenu {
+	/**
+	 * [Y-E] 当前是否启用了模组。
+	 *
+	 * 有模组时，OptionsMenu 回退到 CNE 原版的外观与菜单项，
+	 * 好让模组自带的同名 OptionsMenu.hx 叠在「原版」上，
+	 * 而不是叠在 CN-E 的修改版上（会错位 / 对不上）。
+	 */
+	public static var modded:Bool = false;
+
 	public static var mainOptions:Array<OptionCategory> = [
 		{  // name and desc are actually the translations ids!  - Nex
 			name: 'optionsTree.controls-name',
@@ -69,17 +78,30 @@ class OptionsMenu extends TreeMenu {
 
 		DiscordUtil.call("onMenuLoaded", ["Options Menu"]);
 
-		// [Y-E] 新版背景：暗红底（#180709）上压一层原版背景当纹理，透明度压到 0.18
-		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF180709));
+		// [Y-E] 模组检测：有模组 → 走原版样式（给模组的同名 OptionsMenu.hx 当底）
+		modded = false;
+		#if MOD_SUPPORT
+		final __ml = funkin.backend.assets.ModsFolder.getModsList();
+		modded = __ml != null && __ml.length > 0;
+		#end
+
+		if (!modded) {
+			// [Y-E] 新版背景：暗红底（#180709）上压一层原版背景当纹理，透明度压到 0.18
+			add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF180709));
+		}
 		add(bg = new FlxSprite().loadAnimatedGraphic(Paths.image('menus/menuBGBlue')));
 		bg.antialiasing = true;
 		bg.scrollFactor.set();
-		bg.alpha = 0.18;
+		bg.alpha = modded ? 1 : 0.18;
 		updateBG();
 
 		for (i in mainOptions) if (i.name == "optionsTree.language-name" && Flags.DISABLE_LANGUAGES) mainOptions.remove(i);
 
-		addMenu(new TreeMenuScreen('optionsMenu.header.title', 'optionsMenu.header.desc', [for (o in mainOptions) new TextOption(o.name, o.desc, o.suffix != null ? o.suffix : " >", () -> {
+		// [Y-E] 原版没有 Adjust Combo；模组启用时构造列表里跳过它。
+		// 不能直接 mainOptions.remove()——那是 static 数组，删了就永久没了。
+		var __visible = [for (o in mainOptions) if (!modded || o.name != "optionsTree.adjustCombo-name") o];
+
+		addMenu(new TreeMenuScreen('optionsMenu.header.title', 'optionsMenu.header.desc', [for (o in __visible) new TextOption(o.name, o.desc, o.suffix != null ? o.suffix : " >", () -> {
 			if (o.substate != null) {
 				persistentUpdate = false;
 				persistentDraw = true;
@@ -249,6 +271,8 @@ class OptionsMenu extends TreeMenu {
 	// [Y-E] 新版布局：描述固定在底部一条，标题压在左上
 	override function update(elapsed:Float) {
 		super.update(elapsed);
+		if (modded) return;   // 原版布局：不覆盖 titleLabel / descLabel 位置
+
 		if (descLabel != null) {
 			descLabel.x = 24;
 			descLabel.y = FlxG.height - 56;
