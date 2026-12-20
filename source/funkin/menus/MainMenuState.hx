@@ -217,7 +217,12 @@ class MainMenuState extends MusicBeatState
 				case 'story mode': FlxG.switchState(new StoryMenuState());
 				case 'freeplay': FlxG.switchState(new FreeplayState());
 				case 'donate', 'credits': FlxG.switchState(new CreditsMain());  // kept donate for not breaking scripts, if you don't want donate to bring you to the credits menu, thats easy softcodable  - Nex
-				case 'options': FlxG.switchState(new funkin.options.SettingsState());   // [Y-E] 新版设置界面
+				case 'options':
+				// [Y-E] 有模组 → 原版 OptionsMenu（模组同名文件叠在它上面）；没模组 → 新版 SettingsState
+				if (funkin.backend.assets.ModsFolder.currentModFolder != null)
+					FlxG.switchState(new funkin.options.OptionsMenu());
+				else
+					FlxG.switchState(new funkin.options.SettingsState());
 			}
 		});
 	}

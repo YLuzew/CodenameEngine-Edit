@@ -9,7 +9,7 @@ import funkin.editors.stage.StageEditor;
 import funkin.game.Stage;
 import funkin.game.Character;
 import funkin.editors.character.CharacterEditor;
-import funkin.options.OptionsMenu;
+import funkin.options.SettingsState;
 import funkin.editors.charter.Charter;
 import funkin.backend.chart.Chart;
 import funkin.menus.TitleState;

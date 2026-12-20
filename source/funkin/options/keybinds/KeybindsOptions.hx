@@ -3,6 +3,7 @@ package funkin.options.keybinds;
 import flixel.util.FlxColor;
 import haxe.xml.Access;
 using StringTools;
+import funkin.options.SettingsState;   // OptionsMenu 类现在在这个模块里
 
 
 class KeybindsOptions extends MusicBeatSubstate {
