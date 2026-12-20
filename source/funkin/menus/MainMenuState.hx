@@ -7,7 +7,7 @@ import funkin.backend.FunkinText;
 import funkin.backend.scripting.events.menu.MenuChangeEvent;
 import funkin.backend.scripting.events.NameEvent;
 import funkin.menus.credits.CreditsMain;
-import funkin.options.OptionsMenu;
+import funkin.options.SettingsState;
 import lime.app.Application;
 
 using StringTools;
@@ -220,9 +220,9 @@ class MainMenuState extends MusicBeatState
 				case 'options':
 				// [Y-E] 有模组 → 原版 OptionsMenu（模组同名文件叠在它上面）；没模组 → 新版 SettingsState
 				if (funkin.backend.assets.ModsFolder.currentModFolder != null)
-					FlxG.switchState(new funkin.options.OptionsMenu());
+					FlxG.switchState(new OptionsMenu());
 				else
-					FlxG.switchState(new funkin.options.SettingsState());
+					FlxG.switchState(new SettingsState());
 			}
 		});
 	}
