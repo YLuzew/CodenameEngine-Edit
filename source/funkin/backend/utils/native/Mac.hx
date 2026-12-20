@@ -5,18 +5,18 @@ import funkin.backend.utils.NativeAPI.CodeCursor;
 import openfl.ui.Mouse;
 
 @:headerInclude('mach/mach.h')
+@:headerInclude('sys/sysctl.h')
 @:dox(hide)
 final class Mac
 {
 	@:functionCode('
-	int mib [] = { CTL_HW, HW_MEMSIZE };
 	int64_t value = 0;
 	size_t length = sizeof(value);
 
-	if(-1 == sysctl(mib, 2, &value, &length, NULL, 0))
+	if (sysctlbyname("hw.memsize", &value, &length, NULL, 0) != 0)
 		return -1; // An error occurred
 
-	return value / 1024 / 1024;
+	return (double)(value / 1024 / 1024);
 	')
 	public static function getTotalRam():Float
 	{

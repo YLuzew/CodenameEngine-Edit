@@ -104,7 +104,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y libgl1-mesa-dev libglu1-mesa-dev libxi-dev libx11-dev \
             libxrandr-dev libxinerama-dev libxcursor-dev libfreetype6-dev libopenal-dev \
-            libssl-dev libasound2-dev libpulse-dev libudev-dev
+            libssl-dev libasound2-dev libpulse-dev libudev-dev \
+            libvlc-dev libvlccore-dev
 
       - name: 定版本号
         run: |
