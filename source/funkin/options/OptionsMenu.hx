@@ -87,8 +87,10 @@ class OptionsMenu extends TreeMenu {
 		// [Y-E] 模组检测：有模组 → 走原版样式（给模组的同名 OptionsMenu.hx 当底）
 		modded = false;
 		#if MOD_SUPPORT
-		final __ml = funkin.backend.assets.ModsFolder.getModsList();
-		modded = __ml != null && __ml.length > 0;
+		// 「启用了模组」= 当前真的挂着一个模组（ModsFolder.currentModFolder 非空），
+		// 不是「mods 文件夹里有东西」——getModsList() 把没启用的也算进去，
+		// 之前拿它判断，结果没开模组也退回原版紫背景了。
+		modded = funkin.backend.assets.ModsFolder.currentModFolder != null;
 		#end
 
 		if (!modded) {
