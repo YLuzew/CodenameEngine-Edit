@@ -65,6 +65,12 @@ class OptionsMenu extends TreeMenu {
 			name: 'optionsTree.miscellaneous-name',
 			desc: 'optionsTree.miscellaneous-desc',
 			state: MiscOptions
+		},
+		// [Y-E] 实验性设置（PE 判定开关）——OptionsMenu 这边也要能进
+		{
+			name: 'Experimental',
+			desc: 'Experimental options (PE judgement, special notes).',
+			state: funkin.options.categories.ExperimentalOptions
 		}
 	];
 
