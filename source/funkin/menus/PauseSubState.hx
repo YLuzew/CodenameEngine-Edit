@@ -179,7 +179,12 @@ class PauseSubState extends MusicBeatSubstate
 				removeButton();
 				openSubState(new KeybindsOptions());
 			case "Change Options":
-				FlxG.switchState(new OptionsMenu((_) -> FlxG.switchState(new PlayState())));
+				{
+					if (funkin.backend.assets.ModsFolder.currentModFolder != null)
+						FlxG.switchState(new OptionsMenu((_) -> FlxG.switchState(new PlayState())));
+					else
+						FlxG.switchState(new SettingsState());
+				}
 			case "Exit to charter":
 				FlxG.switchState(new Charter(PlayState.SONG.meta.name, PlayState.difficulty, PlayState.variation, false));
 			case "Exit to menu":

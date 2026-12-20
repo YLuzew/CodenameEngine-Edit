@@ -960,30 +960,20 @@ class OptionsMenu extends TreeMenu {
 
 		DiscordUtil.call("onMenuLoaded", ["Options Menu"]);
 
-		// [Y-E] 模组检测：有模组 → 走原版样式（给模组的同名 OptionsMenu.hx 当底）
-		modded = false;
-		#if MOD_SUPPORT
-		// 「启用了模组」= 当前真的挂着一个模组（ModsFolder.currentModFolder 非空），
-		// 不是「mods 文件夹里有东西」——getModsList() 把没启用的也算进去，
-		// 之前拿它判断，结果没开模组也退回原版紫背景了。
-		modded = funkin.backend.assets.ModsFolder.currentModFolder != null;
-		#end
+		// 这一版只在「有模组启用」时被实例化（见 MainMenuState / PauseSubState），
+		// 所以这里固定走原版外观：满屏 menuBGBlue，不压暗红底。
+		modded = true;
 
-		if (!modded) {
-			// [Y-E] 新版背景：暗红底（#180709）上压一层原版背景当纹理，透明度压到 0.18
-			add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF180709));
-		}
 		add(bg = new FlxSprite().loadAnimatedGraphic(Paths.image('menus/menuBGBlue')));
 		bg.antialiasing = true;
 		bg.scrollFactor.set();
-		bg.alpha = modded ? 1 : 0.18;
+		bg.alpha = 1;
 		updateBG();
 
 		for (i in mainOptions) if (i.name == "optionsTree.language-name" && Flags.DISABLE_LANGUAGES) mainOptions.remove(i);
 
-		// [Y-E] 原版没有 Adjust Combo；模组启用时构造列表里跳过它。
-		// 不能直接 mainOptions.remove()——那是 static 数组，删了就永久没了。
-		var __visible = [for (o in mainOptions) if (!modded || o.name != "optionsTree.adjustCombo-name") o];
+		// 原版没有 Adjust Combo —— 构造列表里跳过
+		var __visible = [for (o in mainOptions) if (o.name != "optionsTree.adjustCombo-name") o];
 
 		addMenu(new TreeMenuScreen('optionsMenu.header.title', 'optionsMenu.header.desc', [for (o in __visible) new TextOption(o.name, o.desc, o.suffix != null ? o.suffix : " >", () -> {
 			if (o.substate != null) {
@@ -1155,7 +1145,7 @@ class OptionsMenu extends TreeMenu {
 	// [Y-E] 新版布局：描述固定在底部一条，标题压在左上
 	override function update(elapsed:Float) {
 		super.update(elapsed);
-		if (modded) return;   // 原版布局：不覆盖 titleLabel / descLabel 位置
+		return;   // 原版布局：不覆盖 titleLabel / descLabel 位置
 
 		if (descLabel != null) {
 			descLabel.x = 24;
