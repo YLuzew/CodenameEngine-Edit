@@ -15,7 +15,7 @@ typedef OptionCategory = {
 }
 
 class OptionsMenu extends TreeMenu {
-	/** [Y-E] 这一版只在模组启用时被实例化，恒为 true（TextOption 用它决定字体） */
+	/** [Y-E] 模组启用时走的这一版恒为 true（TextOption 用它决定字体） */
 	public static var modded:Bool = true;
 
 	public static var mainOptions:Array<OptionCategory> = [
@@ -31,9 +31,22 @@ class OptionsMenu extends TreeMenu {
 			state: GameplayOptions
 		},
 		{
+			// [Y-E] 搬 PE 的 Adjust Delay and Combo（只要 combo 部分）。
+			// 放在设置根目录，不走 Gameplay 子页，避免菜单栈里套子界面。
+			name: 'optionsTree.adjustCombo-name',
+			desc: 'optionsTree.adjustCombo-desc',
+			suffix: '',
+			substate: funkin.options.AdjustComboSubState
+		},
+		{
 			name: 'optionsTree.appearance-name',
 			desc: 'optionsTree.appearance-desc',
 			state: AppearanceOptions
+		},
+		{
+			name: 'optionsTree.mobile-name',
+			desc: 'optionsTree.mobile-desc',
+			state: MobileOptions
 		},
 		#if TRANSLATIONS_SUPPORT
 		{
@@ -106,6 +119,11 @@ class OptionsMenu extends TreeMenu {
 				if (access != null) for (o in parseOptionsFromXML(first, access)) first.add(o);
 			}
 		}
+
+		addDPad("UP_DOWN");
+		addButton("A_B");
+		addDPadCamera();
+		addButtonCamera();
 	}
 
 	function checkDebugOption() {
@@ -146,6 +164,7 @@ class OptionsMenu extends TreeMenu {
 	override function exit() {
 		Options.save();
 		Options.applySettings();
+		FlxG.save.flush();
 		super.exit();
 	}
 
