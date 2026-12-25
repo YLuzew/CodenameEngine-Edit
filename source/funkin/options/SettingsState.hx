@@ -11,8 +11,8 @@ import flixel.util.FlxColor;
 import funkin.backend.MusicBeatState;
 import funkin.options.TreeMenu.ITreeOption;
 import funkin.options.TreeMenu.ITreeFloatOption;
-import funkin.options.categories.*;
-import funkin.options.categories.ExperimentalOptions;
+import funkin.options.settings.*;
+import funkin.options.settings.ExperimentalOptions;
 import funkin.options.type.OptionType;
 import funkin.ui.FunkinText;
 
@@ -268,12 +268,12 @@ class SettingsState extends MusicBeatState {
 			case 'Advanced':
 				// [Y-E] 同一个 "Advanced" 在三个分类里指向三个不同页面。
 				// 这些类都是文件里的非主类，编译期拿不到类型，只能运行时解析。
-				var clsName:String = 'funkin.options.categories.AdvancedGameplayOptions';
+				var clsName:String = 'funkin.options.settings.AdvancedGameplayOptions';
 				if (curScreen != null) {
 					if (Std.isOfType(curScreen, AppearanceOptions))
-						clsName = 'funkin.options.categories.AdvancedAppearanceOptions';
+						clsName = 'funkin.options.settings.AdvancedAppearanceOptions';
 					else if (Std.isOfType(curScreen, MobileOptions))
-						clsName = 'funkin.options.categories.AdvancedMobileOptions';
+						clsName = 'funkin.options.settings.AdvancedMobileOptions';
 				}
 				final cls = Type.resolveClass(clsName);
 				if (cls != null) scr = Type.createInstance(cls, []);
