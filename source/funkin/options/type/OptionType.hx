@@ -19,7 +19,8 @@ class OptionType extends FlxSpriteGroup implements ITreeOption {
 	public var desc:String;
 	public var rawDesc(default, set):String;
 
-	public var itemHeight:Float = 68;   // [Y-E] 新版设置页：一行 68，一屏约 8 行
+	// [Y-E] 行高：新版设置页一行 68；模组模式走原版树菜单，仍是原版的 120。
+public var itemHeight:Float = #if MOD_SUPPORT (funkin.options.OptionsMenu.modded ? 120 : 68) #else 68 #end;
 	/** [Y-E] 选中时铺满整行的底色，比压暗文字更好认 */
 	public var __bg:FlxSprite;
 
@@ -31,10 +32,12 @@ class OptionType extends FlxSpriteGroup implements ITreeOption {
 		rawDesc = desc;
 
 		// 底色先加，保证在任何文字/slider 之下
-		__bg = new FlxSprite(-24, 0).makeGraphic(FlxG.width - 300, Std.int(itemHeight) - 2, 0xFFFF9C00);
-		__bg.alpha = 0;
-		__bg.scrollFactor.set();
-		add(__bg);
+		if (!funkin.options.OptionsMenu.modded) {
+			__bg = new FlxSprite(-24, 0).makeGraphic(FlxG.width - 300, Std.int(itemHeight) - 2, 0xFFFF9C00);
+			__bg.alpha = 0;
+			__bg.scrollFactor.set();
+			add(__bg);
+		}
 	}
 
 	function set_locked(v:Bool) {

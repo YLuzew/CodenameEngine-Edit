@@ -16,7 +16,7 @@ typedef OptionCategory = {
 
 class OptionsMenu extends TreeMenu {
 	/** [Y-E] 模组启用时走的这一版恒为 true（TextOption 用它决定字体） */
-	public static var modded:Bool = true;
+	public static var modded:Bool = false;
 
 	public static var mainOptions:Array<OptionCategory> = [
 		{  // name and desc are actually the translations ids!  - Nex
@@ -67,6 +67,8 @@ class OptionsMenu extends TreeMenu {
 
 	override function create() {
 		super.create();
+
+		modded = true;   // 进入原版设置 → 标记为模组模式，TextOption/OptionType 走原版分支
 
 		CoolUtil.playMenuSong();
 
