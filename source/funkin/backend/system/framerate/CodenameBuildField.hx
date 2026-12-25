@@ -14,9 +14,9 @@ class CodenameBuildField extends TextField {
 
 	public function reload() {
 		#if COMPILE_EXPERIMENTAL
-		text = '${Flags.VERSION_MESSAGE} (Experimental Build)';
+		text = '${Flags.EDIT_VERSION_MESSAGE} (Experimental Build)';   // [Y-E] 帧数处显示 Codename Edit v0.2.0
 		#else
-		text = '${Flags.VERSION_MESSAGE}';
+		text = '${Flags.EDIT_VERSION_MESSAGE}';   // [Y-E] 帧数处显示 Codename Edit v0.2.0
 		#end
 
 		#if (debug || COMPILE_EXPERIMENTAL)
