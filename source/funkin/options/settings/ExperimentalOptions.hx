@@ -19,8 +19,8 @@ class ExperimentalOptions extends TreeMenuScreen {
 	public function new() {
 		super('Experimental', 'Options that change how the engine behaves. These may break charts.', 'Experimental.', ['UP_DOWN', 'A_B']);
 
-		add(new Checkbox('PE Judgement', 'Use Psych Engine hit windows: sick 45ms, good 90ms, bad 135ms, shit 166.67ms.', 'peJudgement'));
-		add(new Checkbox('PE Special Notes', 'Judging of special notes (sustains, alt animations) follows Psych Engine rules instead of legacy Codename timing.', 'peSpecialNoteJudgement'));
+		// PE 判定是一整套：窗口 + 特殊 note 规则一起切，不拆成两个开关
+		add(new Checkbox('PE Judgement', 'Use Psych Engine judgement: hit windows 45/90/135/166.67ms, special notes follow PE rules too.', 'peJudgement'));
 
 		add(new Separator());
 	}

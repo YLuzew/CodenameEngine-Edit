@@ -153,11 +153,10 @@ class SettingsState extends MusicBeatState {
 		add(new FlxSprite(0, TOP_H * S - 1).makeGraphic(Std.int(FlxG.width), 1, C_LINE));
 
 		// 左上：返回（圆角图标按钮）
-		backBtn = new FlxSprite(20 * S, 20 * S).loadGraphic(Paths.image('ui/settings/btn_bg'));
+		backBtn = new FlxSprite(0, 20 * S).loadGraphic(Paths.image('ui/settings/btn_bg'));
 		backBtn.setGraphicSize(Std.int(40 * S), Std.int(36 * S));
 		backBtn.updateHitbox();
 		add(backBtn);
-		backText = __text(backBtn.x + 14 * S, backBtn.y + 8 * S, '<', Std.int(15 * S), 0xFFD8D0D0);
 
 		// 右上：Reset to default
 		resetBtn = new FlxSprite(0, 20 * S).loadGraphic(Paths.image('ui/settings/btn_bg'));
@@ -165,6 +164,10 @@ class SettingsState extends MusicBeatState {
 		resetBtn.updateHitbox();
 		resetBtn.x = 1240.0 - resetBtn.width;
 		add(resetBtn);
+
+		// 返回按钮放在 Reset 的右边
+		backBtn.x = resetBtn.x + resetBtn.width + 8 * S;
+		backText = __text(backBtn.x + 14 * S, backBtn.y + 8 * S, '<', Std.int(15 * S), 0xFFD8D0D0);
 		resetText = __text(resetBtn.x + 16 * S, resetBtn.y + 8 * S, 'Reset to default', Std.int(14 * S), 0xFFD8D0D0);
 
 		// 搜索框（视觉占位，点开暂无输入）
@@ -332,10 +335,11 @@ class SettingsState extends MusicBeatState {
 		searchField.background = false;
 		searchField.needsSoftKeyboard = true;
 
-		openfl.Lib.current.stage.addChild(searchField);
-		openfl.Lib.current.stage.focus = searchField;
+		FlxG.stage.addChild(searchField);
+		FlxG.stage.focus = searchField;
 		searchField.setSelection(0, searchQuery.length);
-		#if (openfl >= "9.0.0") searchField.requestSoftKeyboard(); #end
+		// lime 8 的软键盘唤起；openfl 的 needsSoftKeyboard 在手机上不一定会弹
+		Reflect.callMethod(searchField, Reflect.field(searchField, 'requestSoftKeyboard'), []);
 
 		searchField.addEventListener(openfl.events.Event.CHANGE, __onSearchChange);
 
@@ -657,6 +661,10 @@ class RowView extends FlxSpriteGroup {
 			chev.color = 0xFF8A8080;
 			add(chev);
 
+			minusBtn = new FunkinText(0, 22, 0, '‹', 18, false);
+			minusBtn.font = Paths.font('HarmonyOS_Sans.ttf');
+			minusBtn.color = 0xFF8A8080;
+			add(minusBtn);
 			// 设计稿里 array 行只有右箭头，向左切改成点值本身
 		} else {
 			// 普通文本行（子页面入口 / 只读信息）：右侧值 + 箭头
@@ -716,6 +724,7 @@ class RowView extends FlxSpriteGroup {
 			valueText.x = chev.x - 260 * SettingsState.S;
 			valueText.fieldWidth = 240 * SettingsState.S;
 			valueText.alignment = 'right';
+			if (minusBtn != null) minusBtn.x = valueText.x - 28 * SettingsState.S;
 			__syncArray();
 		} else {
 			valueText.x = 1240.0 - 210 * SettingsState.S;

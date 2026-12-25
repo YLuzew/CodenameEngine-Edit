@@ -2241,9 +2241,8 @@
 			//   peJudgement          → 全部用 Psych 的窗口（ratingManager 已按 PSYCH 建表）
 			//   peSpecialNoteJudgement → 只让带 noteType 的特殊 note 走 PE 规则
 			//   否则                 → 沿用引擎原本的 legacy / 非 legacy 选择
-			var useManager:Bool = !Flags.USE_LEGACY_TIMING;
-			if (Options.peJudgement) useManager = true;
-			else if (Options.peSpecialNoteJudgement && note.noteType != null) useManager = true;
+			// PE 判定是一体的（窗口 + 特殊 note 规则），一个开关全包
+			var useManager:Bool = !Flags.USE_LEGACY_TIMING || Options.peJudgement;
 
 			if (useManager) rating = ratingManager.judgeNote(noteDiff);
 			else {
