@@ -8,6 +8,7 @@ import funkin.backend.scripting.events.menu.MenuChangeEvent;
 import funkin.backend.scripting.events.NameEvent;
 import funkin.menus.credits.CreditsMain;
 import funkin.options.SettingsState;
+import funkin.options.OptionsMenu;
 import lime.app.Application;
 
 using StringTools;

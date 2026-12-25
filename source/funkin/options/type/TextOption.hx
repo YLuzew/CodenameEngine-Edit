@@ -2,7 +2,7 @@ package funkin.options.type;
 
 import flixel.effects.FlxFlicker;
 import funkin.ui.FunkinText;
-import funkin.options.SettingsState;
+import funkin.options.OptionsMenu;
 
 /**
  * Option type that has text.
