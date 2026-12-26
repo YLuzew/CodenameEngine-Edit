@@ -25,7 +25,10 @@ class ArrayOption extends TextOption {
 	override function set_text(v:String) {
 		super.set_text(v);
 		// [Y-E] 模组模式下 TextOption 用 Alphabet（__alpha），__text 为 null
-		if (__text != null && __selectionText != null) __selectionText.x = __text.x + __text.width + 12;
+		if (__selectionText != null) {
+			if (__text != null) __selectionText.x = __text.x + __text.width + 12;
+			else if (__alpha != null) __selectionText.x = __alpha.x + __alpha.width + 12;
+		}
 		return v;
 	}
 

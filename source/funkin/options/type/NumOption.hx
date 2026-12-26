@@ -26,7 +26,10 @@ class NumOption extends TextOption {
 		super.set_text(v);
 		// [Y-E] TextOption 有两个分支：新版用 __text（FunkinText），
 		// 模组模式用 __alpha（Alphabet）。__text 可能为 null，不能直接取 x。
-		if (__text != null && __number != null) __number.x = __text.x + __text.width + 12;
+		if (__number != null) {
+			if (__text != null) __number.x = __text.x + __text.width + 12;
+			else if (__alpha != null) __number.x = __alpha.x + __alpha.width + 12;
+		}
 		return v;
 	}
 

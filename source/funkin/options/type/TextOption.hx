@@ -16,7 +16,7 @@ class TextOption extends OptionType {
 	// [Y-E] 新版设置页（没模组时）：TTF（HarmonyOS Sans），字号/字重可控。
 	var __text:FunkinText;
 	// [Y-E] 模组模式：回到 CNE 原版的 Alphabet 位图大字，让模组同名文件叠在原版上。
-	var __alpha:Alphabet;
+	public var __alpha:Alphabet;   // 子类（NumOption/ArrayOption/SliderOption）要读它的 x/width
 
 	/** 变量名小字（downscroll / ghostTapping 这种），只有设置项才填 */
 	public var varName(default, set):String;
