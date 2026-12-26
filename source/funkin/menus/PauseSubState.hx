@@ -16,6 +16,7 @@ import funkin.menus.StoryMenuState;
 import funkin.options.SettingsState;
 import funkin.options.OptionsMenu;
 import funkin.options.keybinds.KeybindsOptions;
+import funkin.menus.LoadingState;   // [Y-E] 进歌统一走 LoadingState
 
 class PauseSubState extends MusicBeatSubstate
 {
@@ -182,7 +183,7 @@ class PauseSubState extends MusicBeatSubstate
 			case "Change Options":
 				{
 					if (funkin.backend.assets.ModsFolder.currentModFolder != null)
-						FlxG.switchState(new OptionsMenu((_) -> FlxG.switchState(new PlayState())));
+						FlxG.switchState(new OptionsMenu((_) -> FlxG.switchState(new LoadingState())));
 					else
 						FlxG.switchState(new SettingsState());
 				}

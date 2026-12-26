@@ -1,4 +1,5 @@
 	package funkin.game;
+import funkin.menus.LoadingState;
 
 	import flixel.FlxState;
 	import flixel.FlxSubState;
@@ -2115,7 +2116,7 @@
 					registerSmoothTransition();
 
 					__loadSong(storyPlaylist[0], difficulty, storyVariations[0]);
-					FlxG.switchState(new PlayState());
+					FlxG.switchState(new LoadingState());
 				}
 			}
 			else if (chartingMode)

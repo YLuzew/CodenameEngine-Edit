@@ -5,14 +5,14 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import funkin.backend.MusicBeatState;
 import funkin.ui.FunkinText;
-import lime.utils.AssetType;
+import funkin.game.PlayState;
 
 /**
- * [Y-E] 启动加载界面，Psych Engine 那种：背景图 + 底部进度条 + 百分比。
+ * [Y-E] 歌曲加载界面，Psych Engine 那种：背景图 + 底部进度条 + 百分比。
  *
- * 进度条走的是**真实**进度：把 assetsTree 里所有库的图片、声音资源排成队列，
- * 每帧预读若干个（Assets.getBitmapData / getSound），done / total 就是进度。
- * 不走固定时长的假动画。
+ * 只在进歌时用：调用方先 PlayState.loadSong(...) 把 SONG 定下来，
+ * 再切到这个 state。这里按真实进度预读这首歌的资源（Inst / Voices / 谱面 / 脚本），
+ * 读完切 PlayState。
  */
 class LoadingState extends MusicBeatState {
 	var bg:FlxSprite;
@@ -20,7 +20,7 @@ class LoadingState extends MusicBeatState {
 	var barFill:FlxSprite;
 	var percentText:FunkinText;
 
-	/** 待预读的资源：'I|<id>' 或 'S|<id>' */
+	/** 待预读的资源：'S|<path>' 声音、'T|<path>' 文本 */
 	var queue:Array<String> = [];
 	var total:Int = 0;
 	var done:Int = 0;
@@ -52,35 +52,57 @@ class LoadingState extends MusicBeatState {
 		percentText.x = (FlxG.width - percentText.width) / 2;
 		add(percentText);
 
-		// 收集所有库里的资源（图片 + 声音）
-		if (Paths.assetsTree != null && Paths.assetsTree.libraries != null) {
+		__collectSongAssets();
+		total = queue.length;
+	}
+
+	/** 把当前这首歌要用的资源排进队列：Inst / Voices、谱面 json、歌曲脚本 */
+	function __collectSongAssets() {
+		final s = PlayState.SONG;
+		if (s == null || s.meta == null) return;
+		final name = s.meta.name;
+
+		try {
+			final inst = Paths.inst(name);
+			if (inst != null && openfl.utils.Assets.exists(inst)) queue.push('S|' + inst);
+		} catch (e:Dynamic) {}
+		try {
+			final voices = Paths.voices(name);
+			if (voices != null && openfl.utils.Assets.exists(voices)) queue.push('S|' + voices);
+		} catch (e:Dynamic) {}
+
+		// 谱面 json（不同难度分别一份）
+		if (PlayState.difficulty != null) {
+			try {
+				final chart = Paths.chart(name, PlayState.difficulty, PlayState.variation);
+				if (chart != null && openfl.utils.Assets.exists(chart)) queue.push('T|' + chart);
+			} catch (e:Dynamic) {}
+		}
+
+		// 歌曲目录下的脚本（songs/<name>/*.hx）
+		try {
 			for (lib in Paths.assetsTree.libraries) {
 				if (lib == null) continue;
-				try {
-					final imgs = lib.list(AssetType.IMAGE);
-					if (imgs != null) for (id in imgs) queue.push('I|' + id);
-				} catch (e:Dynamic) {}
-				try {
-					final sfx = lib.list(AssetType.SOUND);
-					if (sfx != null) for (id in sfx) queue.push('S|' + id);
-				} catch (e:Dynamic) {}
+				final texts = lib.list(lime.utils.AssetType.TEXT);
+				if (texts == null) continue;
+				for (id in texts)
+					if (id.indexOf('songs/$name/') >= 0 && id.endsWith('.hx')) queue.push('T|' + id);
 			}
-		}
-		total = queue.length;
+		} catch (e:Dynamic) {}
 	}
 
 	override function update(elapsed:Float) {
 		super.update(elapsed);
 
-		// 每帧预读 8 个，进度 = 已完成 / 总数
-		for (i in 0...8) {
+		// 每帧预读 4 个
+		for (i in 0...4) {
 			if (queue.length == 0) break;
 			final item = queue.pop();
 			final kind = item.substr(0, 1);
 			final id = item.substr(2);
 			try {
-				if (kind == 'I') openfl.utils.Assets.getBitmapData(id);
-				else openfl.utils.Assets.getSound(id);
+				if (kind == 'S') openfl.utils.Assets.getSound(id);
+				else openfl.utils.Assets.getText(id);
 			} catch (e:Dynamic) {}
 			done++;
 		}
@@ -94,7 +116,7 @@ class LoadingState extends MusicBeatState {
 			finished = true;
 			new FlxTimer().start(0.2, function(_) {
 				MusicBeatState.skipTransIn = MusicBeatState.skipTransOut = true;
-				FlxG.switchState(new TitleState());
+				FlxG.switchState(new PlayState());
 			});
 		}
 	}

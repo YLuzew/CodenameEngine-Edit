@@ -2,6 +2,7 @@ package funkin.backend.system;
 
 #if MOD_SUPPORT
 import sys.FileSystem;
+import funkin.menus.LoadingState;   // [Y-E] 进歌统一走 LoadingState
 #end
 import flixel.FlxState;
 import funkin.backend.assets.AssetsLibraryList;
@@ -163,7 +164,7 @@ class MainState extends FlxState {
 				if (Main.goToCharter) FlxG.switchState(new funkin.editors.charter.Charter(Main.goToSong, Main.goToDifficulty, Main.goToVariation));
 				else {
 					PlayState.loadSong(Main.goToSong, Main.goToDifficulty, Main.goToVariation);
-					FlxG.switchState(new PlayState());
+					FlxG.switchState(new LoadingState());
 				}
 			}
 		}
@@ -175,8 +176,7 @@ class MainState extends FlxState {
 		#end
 
 		if (@:privateAccess FlxG.game._state == @:privateAccess FlxG.game._requestedState) {
-			// [Y-E] 先过一遍 LoadingState（PE 那种进度条），再进 Warning / Title
-            var startState:Class<FlxState> = funkin.menus.LoadingState;
+			var startState:Class<FlxState> = Flags.DISABLE_WARNING_SCREEN ? TitleState : funkin.menus.WarningState;
 			var outdatedAPI:Bool = (Flags.MOD_API_VERSION ?? Flags.CURRENT_API_VERSION) < Flags.CURRENT_API_VERSION;
 			// In this case if the mod we just loaded a compressed modpack, we can't edit or modify files without decompressing it.
 			if (Options.devMode && Options.allowConfigWarning && !isZipMod) {

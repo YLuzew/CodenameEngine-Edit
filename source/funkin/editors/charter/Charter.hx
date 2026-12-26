@@ -24,6 +24,7 @@ import haxe.Json;
 import sys.FileSystem;
 #end
 import flixel.util.FlxColor;
+import funkin.menus.LoadingState;   // [Y-E] 进歌统一走 LoadingState
 
 class Charter extends UIState {
 	public static var __song:String;
@@ -2500,7 +2501,7 @@ class Charter extends UIState {
 		startTime = Conductor.songPosition;
 		PlayState.opponentMode = opponentMode;
 		PlayState.chartingMode = true;
-		FlxG.switchState(new PlayState());
+		FlxG.switchState(new LoadingState());
 	}
 
 	public inline function buildNote(note:CharterNote):ChartNote {

@@ -10,6 +10,7 @@ import funkin.backend.system.Conductor;
 import funkin.editors.charter.Charter;
 import funkin.menus.FreeplayState;
 import funkin.menus.StoryMenuState;
+import funkin.menus.LoadingState;   // [Y-E] 进歌统一走 LoadingState
 
 class GameOverSubstate extends MusicBeatSubstate
 {
@@ -171,7 +172,7 @@ class GameOverSubstate extends MusicBeatSubstate
 			FlxG.camera.fade(FlxColor.BLACK, fadeOutTime, false, function()
 			{
 				MusicBeatState.skipTransOut = true;
-				FlxG.switchState(new PlayState());
+				FlxG.switchState(new LoadingState());
 			});
 		});
 	}

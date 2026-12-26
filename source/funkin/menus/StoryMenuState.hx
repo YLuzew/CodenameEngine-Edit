@@ -14,6 +14,7 @@ import funkin.backend.week.*;
 import funkin.savedata.FunkinSave;
 import haxe.io.Path;
 import haxe.xml.Access;
+import funkin.menus.LoadingState;   // [Y-E] 进歌统一走 LoadingState
 
 class StoryMenuState extends MusicBeatState {
 	public var characters:Map<String, WeekData.WeekCharacter> = [];
@@ -311,7 +312,7 @@ class StoryMenuState extends MusicBeatState {
 
 		new FlxTimer().start(1, function(tmr:FlxTimer)
 		{
-			FlxG.switchState(new PlayState());
+			FlxG.switchState(new LoadingState());
 		});
 		weekSprites.members[event.weekID].startFlashing();
 	}

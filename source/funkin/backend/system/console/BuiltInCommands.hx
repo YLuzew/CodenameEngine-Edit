@@ -4,6 +4,7 @@ package funkin.backend.system.console;
 // Android 不定义 lime-imgui，这里不包会编译不过。
 #if IMGUI_ENABLED
 import funkin.backend.scripting.ModState;
+import funkin.menus.LoadingState;   // [Y-E] 进歌统一走 LoadingState
 import funkin.menus.credits.CreditsMain;
 import funkin.editors.stage.StageEditor;
 import funkin.game.Stage;
@@ -77,7 +78,7 @@ class BuiltInCommands {
 		var chartPath:String = Paths.chart(name, diff, variation);
 		if (Assets.exists(chartPath)) {
 			PlayState.loadSong(name, diff, variation, args[3] != null ? args[3] == "true" : false, args[4] != null ? args[4] == "true" : false);
-			FlxG.switchState(new PlayState());
+			FlxG.switchState(new LoadingState());
 		} else {
 			Logs.error('Chart for song $name at "$chartPath" was not found.');
 		}
@@ -95,7 +96,7 @@ class BuiltInCommands {
 				var diff = args[1] != null ? args[1] : w.difficulties[w.difficulties.length-1];
 				if (w.difficulties.contains(diff)) {
 					PlayState.loadWeek(w, diff);
-					FlxG.switchState(new PlayState());
+					FlxG.switchState(new LoadingState());
 					return;
 				}
 				Logs.error('Difficulty $diff for week ${w.id} was not found.');
@@ -108,7 +109,7 @@ class BuiltInCommands {
 	static var reloadMod = new FuncCommand("reloadMod", "", "(Reload current mod)", function(args) { funkin.backend.assets.ModsFolder.reloadMods(); });
 
 	static var reloadState = new FuncCommand("reloadState", "", "(Reload current state)", function(args) { FlxG.resetState(); });
-	static var goToPlayState = new FuncCommand("goToPlayState", "", "(switches state to PlayState, only works if a song is already loaded)", function(args) { if (PlayState.SONG != null) FlxG.switchState(new PlayState()); });
+	static var goToPlayState = new FuncCommand("goToPlayState", "", "(switches state to PlayState, only works if a song is already loaded)", function(args) { if (PlayState.SONG != null) FlxG.switchState(new LoadingState()); });
 	static var goToMainMenu = new FuncCommand("goToMainMenu", "", "(switches state to MainMenuState)", function(args) { FlxG.switchState(new MainMenuState()); });
 	static var goToStoryMode = new FuncCommand("goToStoryMode", "", "(switches state to StoryMenuState)", function(args) { FlxG.switchState(new StoryMenuState()); });
 	static var goToFreeplay = new FuncCommand("goToFreeplay", "", "(switches state to FreeplayState)", function(args) { FlxG.switchState(new FreeplayState()); });

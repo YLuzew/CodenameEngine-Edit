@@ -1,6 +1,7 @@
 package funkin.menus;
 
 import funkin.editors.charter.Charter;
+import funkin.menus.LoadingState;   // [Y-E] 进歌统一走 LoadingState
 
 class GitarooPause extends MusicBeatState
 {
@@ -65,7 +66,7 @@ class GitarooPause extends MusicBeatState
 			else {
 				if (replaySelect)
 				{
-					FlxG.switchState(new PlayState());
+					FlxG.switchState(new LoadingState());
 				}
 				else
 				{
