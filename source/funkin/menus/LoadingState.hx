@@ -5,31 +5,26 @@ import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
 import funkin.backend.MusicBeatState;
 import funkin.ui.FunkinText;
+import lime.utils.AssetType;
 
 /**
  * [Y-E] 启动加载界面，Psych Engine 那种：背景图 + 底部进度条 + 百分比。
  *
- * CNE 的启动流程是 MainState（加载模组库）→ WarningState / TitleState。
- * 这里插在 MainState 之后、WarningState / TitleState 之前：
- * 资源已经在 MainState 里加载完了，所以进度条按真实时间来推进
- * （PE 也是这么做的，只不过 PE 的量是异步资源）。
+ * 进度条走的是**真实**进度：把 assetsTree 里所有库的图片、声音资源排成队列，
+ * 每帧预读若干个（Assets.getBitmapData / getSound），done / total 就是进度。
+ * 不走固定时长的假动画。
  */
 class LoadingState extends MusicBeatState {
-	/** 进度条走完大概要多久（秒）。太短看不清，太长烦人。 */
-	static inline var DURATION:Float = 1.8;
-
 	var bg:FlxSprite;
 	var barBg:FlxSprite;
 	var barFill:FlxSprite;
 	var percentText:FunkinText;
-	var progress:Float = 0;
-	var done:Bool = false;
-	var nextState:Class<flixel.FlxState>;
 
-	public function new(?next:Class<flixel.FlxState>) {
-		super();
-		nextState = next ?? TitleState;
-	}
+	/** 待预读的资源：'I|<id>' 或 'S|<id>' */
+	var queue:Array<String> = [];
+	var total:Int = 0;
+	var done:Int = 0;
+	var finished:Bool = false;
 
 	override function create() {
 		super.create();
@@ -39,7 +34,6 @@ class LoadingState extends MusicBeatState {
 		bg.updateHitbox();
 		add(bg);
 
-		// 进度条：底部居中，900 宽
 		final barW:Float = 900;
 		final barX:Float = (FlxG.width - barW) / 2;
 		final barY:Float = FlxG.height - 70;
@@ -58,23 +52,50 @@ class LoadingState extends MusicBeatState {
 		percentText.x = (FlxG.width - percentText.width) / 2;
 		add(percentText);
 
-		// 进度推进
-		new FlxTimer().start(0.016, function(t:FlxTimer) {
-			if (done) return;
-			progress = Math.min(1, progress + 0.016 / DURATION);
-			barFill.scale.x = progress;
-			percentText.text = Std.int(progress * 100) + '%';
-			percentText.x = (FlxG.width - percentText.width) / 2;
-
-			if (progress >= 1) {
-				done = true;
-				t.cancel();
-				// 等一帧再切，确保进度条画出来
-				new FlxTimer().start(0.25, function(_) {
-					MusicBeatState.skipTransIn = MusicBeatState.skipTransOut = true;
-					FlxG.switchState(Type.createInstance(nextState, []));
-				});
+		// 收集所有库里的资源（图片 + 声音）
+		if (Paths.assetsTree != null && Paths.assetsTree.libraries != null) {
+			for (lib in Paths.assetsTree.libraries) {
+				if (lib == null) continue;
+				try {
+					final imgs = lib.list(AssetType.IMAGE);
+					if (imgs != null) for (id in imgs) queue.push('I|' + id);
+				} catch (e:Dynamic) {}
+				try {
+					final sfx = lib.list(AssetType.SOUND);
+					if (sfx != null) for (id in sfx) queue.push('S|' + id);
+				} catch (e:Dynamic) {}
 			}
-		}, 0);
+		}
+		total = queue.length;
+	}
+
+	override function update(elapsed:Float) {
+		super.update(elapsed);
+
+		// 每帧预读 8 个，进度 = 已完成 / 总数
+		for (i in 0...8) {
+			if (queue.length == 0) break;
+			final item = queue.pop();
+			final kind = item.substr(0, 1);
+			final id = item.substr(2);
+			try {
+				if (kind == 'I') openfl.utils.Assets.getBitmapData(id);
+				else openfl.utils.Assets.getSound(id);
+			} catch (e:Dynamic) {}
+			done++;
+		}
+
+		final p:Float = total == 0 ? 1.0 : done / total;
+		barFill.scale.x = p;
+		percentText.text = Std.int(p * 100) + '%';
+		percentText.x = (FlxG.width - percentText.width) / 2;
+
+		if (queue.length == 0 && !finished) {
+			finished = true;
+			new FlxTimer().start(0.2, function(_) {
+				MusicBeatState.skipTransIn = MusicBeatState.skipTransOut = true;
+				FlxG.switchState(new TitleState());
+			});
+		}
 	}
 }
