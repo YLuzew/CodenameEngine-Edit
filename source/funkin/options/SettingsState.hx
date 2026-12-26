@@ -720,11 +720,12 @@ class RowView extends FlxSpriteGroup {
 			valueText.alignment = 'right';
 			__syncBar();
 		} else if (kind == 'array') {
+			// [‹] [值居中] [›]：左箭头离值远一点，之前值右对齐时挤到了一起
 			chev.x = 1240.0 - 4 * SettingsState.S;
-			valueText.x = chev.x - 260 * SettingsState.S;
-			valueText.fieldWidth = 240 * SettingsState.S;
-			valueText.alignment = 'right';
-			if (minusBtn != null) minusBtn.x = valueText.x - 28 * SettingsState.S;
+			if (minusBtn != null) minusBtn.x = chev.x - 280 * SettingsState.S;
+			valueText.x = (minusBtn != null ? minusBtn.x : chev.x - 260 * SettingsState.S) + 30 * SettingsState.S;
+			valueText.fieldWidth = 220 * SettingsState.S;
+			valueText.alignment = 'center';
 			__syncArray();
 		} else {
 			valueText.x = 1240.0 - 210 * SettingsState.S;

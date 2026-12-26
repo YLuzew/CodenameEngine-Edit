@@ -25,7 +25,7 @@ class SliderOption extends TextOption implements ITreeFloatOption {
 	override function set_text(v:String) {
 		super.set_text(v);
 		slider.x = FlxG.width - 380;
-		if (dynamicWidth) {
+		if (dynamicWidth && __text != null) {
 			slider.barWidth = 1100 - __text.width;
 			slider.updateHitbox();
 		}
@@ -52,7 +52,8 @@ class SliderOption extends TextOption implements ITreeFloatOption {
 
 		super(text, desc);
 		add(slider);
-		slider.y = Math.floor(__text.y + (__text.height - slider.height) * 0.5 + 2);
+		if (__text != null) slider.y = Math.floor(__text.y + (__text.height - slider.height) * 0.5 + 2);
+		else slider.y = 22;
 	}
 
 	override function update(elapsed:Float) {
