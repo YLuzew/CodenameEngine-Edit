@@ -21,8 +21,14 @@ class Checkbox extends TextOption {
 
 	override function set_text(v:String) {
 		super.set_text(v);
-		// [Y-E] 新版设置页：勾选框固定贴右
-		checkbox.x = FlxG.width - 168;
+		final __modded:Bool = #if MOD_SUPPORT funkin.options.OptionsMenu.modded #else false #end;
+		if (__modded) {
+			// 原版：勾选框紧跟文字后面
+			if (__alpha != null) checkbox.x = __alpha.x + __alpha.width + 26;
+		} else {
+			// [Y-E] 新版设置页：勾选框固定贴右
+			checkbox.x = FlxG.width - 168;
+		}
 		return v;
 	}
 
@@ -31,14 +37,15 @@ class Checkbox extends TextOption {
 		this.varName = optionName;
 		this.parent = parent = parent != null ? parent : Options;
 
-		checkbox = new FlxSprite(FlxG.width - 168, 14);
+		final __modded:Bool = #if MOD_SUPPORT funkin.options.OptionsMenu.modded #else false #end;
+		checkbox = new FlxSprite(__modded ? 0 : FlxG.width - 168, __modded ? 0 : 14);
 		checkbox.frames = Paths.getFrames('menus/options/checkboxThingie');
 		checkbox.animation.addByPrefix("unchecked", "Check Box unselected0", 24);
 		checkbox.animation.addByPrefix("checked", "Check Box Selected Static0", 24);
 		checkbox.animation.addByPrefix("unchecking", "Check Box deselect animation0", 24, false);
 		checkbox.animation.addByPrefix("checking", "Check Box selecting animation0", 24, false);
 		checkbox.antialiasing = true;
-		checkbox.scale.set(0.42, 0.42);   // [Y-E] 68px 行高下要缩到 42%
+		checkbox.scale.set(__modded ? 1 : 0.42, __modded ? 1 : 0.42);   // 原版 100%，新版 42%
 		checkbox.updateHitbox();
 
 		//__text.x = 100;

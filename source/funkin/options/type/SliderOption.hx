@@ -24,10 +24,20 @@ class SliderOption extends TextOption implements ITreeFloatOption {
 
 	override function set_text(v:String) {
 		super.set_text(v);
-		slider.x = FlxG.width - 380;
-		if (dynamicWidth && __text != null) {
-			slider.barWidth = 1100 - __text.width;
-			slider.updateHitbox();
+		final __modded:Bool = #if MOD_SUPPORT funkin.options.OptionsMenu.modded #else false #end;
+
+		if (__modded) {
+			// 原版：滑条紧跟文字后面
+			if (__alpha != null) slider.x = __alpha.x + __alpha.width + 30;
+		} else {
+			slider.x = FlxG.width - 380;
+		}
+		if (dynamicWidth) {
+			final __w:Float = __text != null ? __text.width : (__alpha != null ? __alpha.width : 0);
+			if (__w > 0) {
+				slider.barWidth = (__modded ? 1100 : 1100) - __w;
+				slider.updateHitbox();
+			}
 		}
 		return v;
 	}
@@ -45,14 +55,22 @@ class SliderOption extends TextOption implements ITreeFloatOption {
 
 		if (Reflect.field(parent, optionName) != null) currentValue = Reflect.field(parent, optionName);
 
-		// [Y-E] 新版行内滑条：默认 160 宽，贴右
-		slider = new Slider(FlxG.width - 380, 22, getValue(), (dynamicWidth = barWidth < 0) ? 160 : barWidth, segments);
-		slider.scale.set(0.55, 0.55);
+		final __modded:Bool = #if MOD_SUPPORT funkin.options.OptionsMenu.modded #else false #end;
+		if (__modded) {
+			// 原版滑条：宽 600、缩放 0.75
+			slider = new Slider(12, 0, getValue(), (dynamicWidth = barWidth < 0) ? 600 : barWidth, segments);
+			slider.scale.set(0.75, 0.75);
+		} else {
+			// [Y-E] 新版行内滑条：默认 160 宽，贴右
+			slider = new Slider(FlxG.width - 380, 22, getValue(), (dynamicWidth = barWidth < 0) ? 160 : barWidth, segments);
+			slider.scale.set(0.55, 0.55);
+		}
 		slider.updateHitbox();
 
 		super(text, desc);
 		add(slider);
 		if (__text != null) slider.y = Math.floor(__text.y + (__text.height - slider.height) * 0.5 + 2);
+		else if (__alpha != null) slider.y = Math.floor(__alpha.y + (__alpha.height - slider.height) * 0.5 + 2);
 		else slider.y = 22;
 	}
 
