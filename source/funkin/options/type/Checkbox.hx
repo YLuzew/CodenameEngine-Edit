@@ -38,14 +38,14 @@ class Checkbox extends TextOption {
 		this.parent = parent = parent != null ? parent : Options;
 
 		final __modded:Bool = #if MOD_SUPPORT funkin.options.OptionsMenu.modded #else false #end;
-		checkbox = new FlxSprite(__modded ? 0 : FlxG.width - 168, __modded ? 0 : 14);
+		checkbox = new FlxSprite(__modded ? 10 : FlxG.width - 168, __modded ? -30 : 14);
 		checkbox.frames = Paths.getFrames('menus/options/checkboxThingie');
 		checkbox.animation.addByPrefix("unchecked", "Check Box unselected0", 24);
 		checkbox.animation.addByPrefix("checked", "Check Box Selected Static0", 24);
 		checkbox.animation.addByPrefix("unchecking", "Check Box deselect animation0", 24, false);
 		checkbox.animation.addByPrefix("checking", "Check Box selecting animation0", 24, false);
 		checkbox.antialiasing = true;
-		checkbox.scale.set(__modded ? 1 : 0.42, __modded ? 1 : 0.42);   // 原版 100%，新版 42%
+		checkbox.scale.set(__modded ? 0.75 : 0.42, __modded ? 0.75 : 0.42);   // 原版 75%，新版 42%
 		checkbox.updateHitbox();
 
 		//__text.x = 100;
