@@ -62,7 +62,7 @@ jobs:
           haxelib setup ~/haxelib
           # 关键：iOS 构建在 macOS 上跑，Setup.hx 里 #if desktop 为真，
           # 默认会装 building/libs.xml（桌面那套）。这里显式指定移动端的依赖表。
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --lib=building/libs.xml
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --lib=building/libs.xml
 
       - name: lime 配置 + git 版依赖
         run: |
