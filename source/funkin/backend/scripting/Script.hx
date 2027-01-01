@@ -34,13 +34,7 @@ class Script extends FlxBasic implements IFlxDestroyable {
 	 */
 	private static var _defaultVariablesTemplate:Map<String, Dynamic> = null;
 
-<<<<<<< HEAD
 	private static function buildDefaultVariables():Map<String, Dynamic> {
-=======
-	@:haxe.warning("-WDeprecated")
-	private static function buildDefaultVariables():Map<String, Dynamic>
-	{
->>>>>>> v1.1.0
 		return [
 			// Haxe related stuff
 			"Std"				=> Std,
@@ -155,7 +149,6 @@ class Script extends FlxBasic implements IFlxDestroyable {
 			"Alphabet"			=> funkin.menus.ui.Alphabet,
 			"Flags"				=> funkin.backend.system.Flags,
 
-<<<<<<< HEAD
 			"CoolUtil"			=> funkin.backend.utils.CoolUtil,
 			"IniUtil"			=> funkin.backend.utils.IniUtil,
 			"XMLUtil"			=> funkin.backend.utils.XMLUtil,
@@ -165,18 +158,6 @@ class Script extends FlxBasic implements IFlxDestroyable {
 			"ThreadUtil"		=> funkin.backend.utils.ThreadUtil,
 			"MemoryUtil"		=> funkin.backend.utils.MemoryUtil,
 			"BitmapUtil"		=> funkin.backend.utils.BitmapUtil,
-=======
-			"CoolUtil" => funkin.backend.utils.CoolUtil,
-			"IniUtil" => funkin.backend.utils.IniUtil,
-			"XMLUtil" => funkin.backend.utils.XMLUtil,
-			#if sys "ZipUtil" => funkin.backend.utils.ZipUtil, #end
-			"MarkdownUtil" => funkin.backend.utils.MarkdownUtil,
-			"EngineUtil" => funkin.backend.utils.EngineUtil,
-			"ThreadUtil" => funkin.backend.utils.ThreadUtil,
-			"MemoryUtil" => funkin.backend.utils.MemoryUtil,
-			"BitmapUtil" => funkin.backend.utils.BitmapUtil,
-			"WindowUtils" => funkin.backend.utils.WindowUtils,
->>>>>>> v1.1.0
 
 			#if TRANSLATIONS_SUPPORT
 			"TranslationUtil"	=> funkin.backend.utils.TranslationUtil,

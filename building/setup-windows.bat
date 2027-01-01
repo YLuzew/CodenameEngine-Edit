@@ -9,9 +9,5 @@ if errorlevel 1 (
 )
 
 cd /d "%~dp0.."
-<<<<<<< HEAD
-@haxe -cp commandline -D analyzer-optimize --run Main setup %*
-=======
 haxe -cp commandline -D analyzer-optimize --run Main setup %*
 pause
->>>>>>> v1.1.0

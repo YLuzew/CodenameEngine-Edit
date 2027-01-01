@@ -8,9 +8,5 @@ if ! command -v haxe >/dev/null 2>&1; then
 fi
 
 cd "$(dirname "$0")/.."
-<<<<<<< HEAD
-haxe -cp commandline -D analyzer-optimize --run Main setup $@
-=======
 haxe -cp commandline -D analyzer-optimize --run Main setup "$@"
 # generally shell scripts dont pause at the end unlike batch scripts, sooooo
->>>>>>> v1.1.0

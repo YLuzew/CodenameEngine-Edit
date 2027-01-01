@@ -1,7 +1,6 @@
 	package funkin.game;
 import funkin.menus.LoadingState;
 
-<<<<<<< HEAD
 	import flixel.FlxState;
 	import flixel.FlxSubState;
 	import flixel.graphics.FlxGraphic;
@@ -37,46 +36,6 @@ import funkin.menus.LoadingState;
 	import funkin.backend.week.WeekData;
 	import funkin.savedata.FunkinSave;
 	import haxe.io.Path;
-=======
-import flixel.FlxState;
-import flixel.FlxSubState;
-import flixel.graphics.FlxGraphic;
-import flixel.math.FlxPoint;
-import flixel.sound.FlxSoundData;
-import flixel.sound.FlxSound;
-import flixel.text.FlxText;
-import flixel.tweens.FlxTween;
-import flixel.tweens.misc.VarTween;
-import flixel.ui.FlxBar;
-import flixel.util.FlxColor;
-import flixel.util.FlxSort;
-import flixel.util.FlxTimer;
-import funkin.backend.FunkinText;
-import funkin.backend.chart.Chart;
-import funkin.backend.chart.ChartData;
-import funkin.backend.chart.EventsData;
-import funkin.backend.scripting.DummyScript;
-import funkin.backend.scripting.Script;
-import funkin.backend.scripting.ScriptPack;
-import funkin.backend.scripting.events.*;
-import hscript.utils.UnsafeReflect;
-import funkin.backend.scripting.events.gameplay.*;
-import funkin.backend.scripting.events.note.*;
-import funkin.backend.scripting.events.character.CharacterChangeEvent;
-import funkin.backend.system.Conductor;
-import funkin.backend.system.RotatingSpriteGroup;
-import funkin.editors.SaveWarning;
-import funkin.editors.charter.Charter;
-import funkin.editors.charter.CharterSelection;
-import funkin.game.SplashHandler;
-import funkin.game.cutscenes.*;
-import funkin.game.scoring.*;
-import funkin.game.scoring.RatingManager.Rating;
-import funkin.menus.*;
-import funkin.backend.week.WeekData;
-import funkin.savedata.FunkinSave;
-import haxe.io.Path;
->>>>>>> v1.1.0
 
 	using StringTools;
 
@@ -747,16 +706,9 @@ import haxe.io.Path;
 			instance = this;
 			if (FlxG.sound.music != null) FlxG.sound.music.stop();
 
-<<<<<<< HEAD
 			PauseSubState.script = Flags.DEFAULT_PAUSE_SCRIPT;
 			GameOverSubstate.script = Flags.DEFAULT_GAMEOVER_SCRIPT;
 			(scripts = new ScriptPack("PlayState")).setParent(this);
-=======
-	@:dox(hide) override public function create()
-	{
-		if (Note.__customNoteTypeExists != null) Note.__customNoteTypeExists.clear();
-		else Note.__customNoteTypeExists = [];
->>>>>>> v1.1.0
 
 			camGame = camera;
 			FlxG.cameras.add(camHUD = new HudCamera(), false);
@@ -849,40 +801,6 @@ import haxe.io.Path;
 								addScript(file);
 							}
 						}
-<<<<<<< HEAD
-=======
-					}
-			}
-		}
-
-		add(comboGroup);
-		#end
-
-		// PRECACHING
-		#if REGION
-		for(content in Paths.getFolderContent('images/game/score/', true, BOTH))
-			graphicCache.cache(Paths.getPath(content));
-
-		for (i in Flags.DEFAULT_MISS_SOUNDS) {
-			FlxSoundData.fromAssetKey(Paths.sound(i), false);
-		}
-		#end
-
-		// STRUMS & NOTES INITIALIZATION
-		#if REGION
-		strumLine = new FlxObject(0, 50, FlxG.width, 10);
-		strumLine.scrollFactor.set();
-
-		generateSong(SONG);
-
-		for(noteType in SONG.noteTypes) {
-			var scriptPath = Paths.script('data/notes/${noteType}');
-			if (Assets.exists(scriptPath) && !scripts.contains(scriptPath)) {
-				var script = Script.create(scriptPath);
-				if (!(script is DummyScript)) {
-					scripts.add(script);
-					script.load();
->>>>>>> v1.1.0
 				}
 			}
 
@@ -1000,57 +918,17 @@ import haxe.io.Path;
 				if (officialLayout) alignOfficialStrumline(strLine, strSpacing);
 				#end
 
-<<<<<<< HEAD
 				#if TOUCH_CONTROLS
 				// 官方 enterMiniMode()：对手键位只保留四个静态箭头，其余（音符）一律不可见
 				if (mobile.funkin.backend.utils.MobileData.mode == 4 && strumLine.type != 1)
 					strLine.notes.hidden = true;
 				#end
 			}
-=======
-		for (event in SONG.events) {
-			if (event.name == "Character Change") {
-				final char = event.params[2];
-
-				if (Flags.CHARACTER_CHANGE_FULL_CACHE && event.params[3]) {
-					if (!characterChangePool.exists(char)) {
-						characterChangePool.set(char, []);
-					}
-					var strumLine:StrumLine = strumLines.members[event.params[0]];
-					var charPosName:String = strumLine.data.position == null ? (switch(strumLine.data.type) {
-						case 0: "dad";
-						case 1: "boyfriend";
-						case 2: "girlfriend";
-					}) : strumLine.data.position;
-					if ((strumLine.characters[event.params[1]].curCharacter != event.params[2])
-						&& (characterChangePool.get(char).length < 1)) {
-						var charObj = new Character(0, 0, char, stage.isCharFlipped(stage.characterPoses[char] != null ? char : charPosName, strumLine.data.type == 1));
-						charObj.kill();
-						characterChangePool.get(char).push(charObj);
-					}
-				}
-
-				if (!event.params[3] || Character.cachedFrames.exists(char)) continue;
-
-				Character.cacheCharacter(char);
-			}
-		}
-
-		smoothTransitionData = null;
->>>>>>> v1.1.0
 
 			add(strumLines);
 
-<<<<<<< HEAD
 			splashHandler = new SplashHandler();
 			add(splashHandler);
-=======
-		healthBarBG = new FlxSprite(0, Std.int(FlxG.height * 0.9)).loadAnimatedGraphic(Paths.image('game/healthBar'));
-		healthBarBG.screenCenter(X);
-		healthBarBG.x = Std.int(healthBarBG.x);
-		healthBarBG.scrollFactor.set();
-		add(healthBarBG);
->>>>>>> v1.1.0
 
 			scripts.set("SONG", SONG);
 			scripts.load();
@@ -1182,7 +1060,6 @@ import haxe.io.Path;
 
 			gameAndCharsCall("postCreate", null, "gamePostCreate");
 
-<<<<<<< HEAD
 			#if !TOUCH_CONTROLS
 			if (mobileManager != null) {
 					addHitboxCamera();
@@ -1215,144 +1092,6 @@ import haxe.io.Path;
 			}
 			officialBaseScale.clear();
 			officialScaled.clear();
-=======
-	/**
-	 * Function used to update Discord Presence.
-	 *
-	 * This function is dynamic, which means you can do `updateDiscordPresence = function() {}` in scripts.
-	 */
-	public dynamic function updateDiscordPresence()
-		DiscordUtil.call("onPlayStateUpdate", []);
-
-	/**
-	 * Starts a cutscene.
-	 * @param prefix Custom prefix. Using `midsong-` will require you to for example rename your video cutscene to `songs/song/midsong-cutscene.mp4` instead of `songs/song/cutscene.mp4`
-	 * @param cutsceneScriptPath Optional: Custom script path.
-	 * @param callback Callback called after the cutscene ended. If equals to `null`, `startCountdown` will be called.
-	 * @param checkSeen Bool that by default is false, if true and `seenCutscene` is also true, it won't play the cutscene but directly call `callback` (PS: `seenCutscene` becomes true if the cutscene gets played and `checkSeen` was true)
-	 * @param canSkipTransIn Bool that by default is true makes the in transition skip on certain types of cutscenes like dialogues.
-	 */
-	public function startCutscene(prefix:String = "", ?cutsceneScriptPath:String, ?callback:Void->Void, checkSeen:Bool = false, canSkipTransIn:Bool = true) {
-		if (callback == null) callback = startCountdown;
-		if ((checkSeen && seenCutscene) || !playCutscenes) {
-			callback();
-			return;
-		}
-
-		var songName = SONG.meta.name;
-
-		if (cutsceneScriptPath == null)
-			cutsceneScriptPath = Paths.script('songs/$songName/${prefix}cutscene');
-
-		inCutscene = true;
-		var videoCutscene = Paths.video('$songName-${prefix}cutscene');
-		var videoCutsceneAlt = Paths.file('songs/$songName/${prefix}cutscene.${Flags.VIDEO_EXT}');
-		var dialogue = Paths.file('songs/$songName/${prefix}dialogue.xml');
-		persistentUpdate = true;
-		var toCall:Void->Void = function() {
-			if(checkSeen) seenCutscene = true;
-			callback();
-		}
-
-		if (cutsceneScriptPath != null && Assets.exists(cutsceneScriptPath)) {
-			openSubState(new ScriptedCutscene(cutsceneScriptPath, toCall));
-		} else if (Assets.exists(dialogue)) {
-			if (canSkipTransIn) MusicBeatState.skipTransIn = true;
-			openSubState(new DialogueCutscene(dialogue, toCall));
-		} else if (Assets.exists(videoCutsceneAlt)) {
-			if (canSkipTransIn) MusicBeatState.skipTransIn = true;
-			persistentUpdate = false;
-			openSubState(new VideoCutscene(videoCutsceneAlt, toCall));
-			persistentDraw = false;
-		} else if (Assets.exists(videoCutscene)) {
-			if (canSkipTransIn) MusicBeatState.skipTransIn = true;
-			persistentUpdate = false;
-			openSubState(new VideoCutscene(videoCutscene, toCall));
-			persistentDraw = false;
-		} else
-			callback();
-	}
-
-	@:dox(hide) public function startCountdown():Void
-	{
-		if (!_startCountdownCalled) {
-			_startCountdownCalled = true;
-			inCutscene = false;
-
-			if (gameAndCharsEvent("onStartCountdown", new CancellableEvent()).cancelled) return;
-		}
-
-		startedCountdown = true;
-		Conductor.songPosition = 0;
-		Conductor.songPosition -= Conductor.crochet * introLength - Conductor.songOffset;
-
-		// prepare the soudns!!
-		final time = (chartingMode && Charter.startHere) ? Charter.startTime : 0.0;
-		inst.prepare(time);
-		vocals.prepare(time);
-		for (strumLine in strumLines.members) strumLine.vocals.prepare(time);
-
-		if(introLength > 0) {
-			var swagCounter:Int = 0;
-			startTimer = new FlxTimer().start(Conductor.crochet / 1000, (tmr:FlxTimer) -> {
-				countdown(swagCounter++);
-			}, introLength);
-		}
-		gameAndCharsCall("onPostStartCountdown");
-	}
-
-	/**
-	 * Creates a fake countdown.
-	 */
-	public function countdown(swagCounter:Int) {
-		var event:CountdownEvent = gameAndCharsEvent("onCountdown", EventManager.get(CountdownEvent).recycle(
-			swagCounter,
-			1,
-			introSounds[swagCounter],
-			introSprites[swagCounter],
-			0.6, true, null, null, null));
-
-		var countdown:Countdown = new Countdown({
-			event: event,
-			enabled: true,
-			playSound: true,
-			animationPreset: DEFAULT,
-			duration: (Conductor.crochet / 1000),
-			speed: 1.0
-		});
-		countdown.scrollFactor.set();
-
-		add(countdown);
-
-		gameAndCharsEvent("onPostCountdown", event);
-	}
-
-	@:dox(hide) function startSong():Void
-	{
-		gameAndCharsCall("onSongStart");
-		startingSong = false;
-
-		inst.onComplete = endSong;
-
-		Conductor.songPosition = (chartingMode && Charter.startHere) ? Charter.startTime : 0.0;
-		resyncVocals();
-
-		updateDiscordPresence();
-
-		gameAndCharsCall("onStartSong");
-	}
-
-	public override function destroy() {
-		var notNull = stage != null;
-		if (notNull) PlayState.instance.gameAndCharsCall("onStageDestroy", [stage]);
-		scripts.call("destroy");
-
-		for (g in __cachedGraphics) g.decrementUseCount();
-
-		if (notNull) {
-			stage.destroySilently();
-			remove(stage, true);
->>>>>>> v1.1.0
 		}
 
 		public function alignOfficialStrumline(sl:StrumLine, spacing:Float):Void {
@@ -1360,7 +1099,6 @@ import haxe.io.Path;
 			final n:Int = sl.members.length;
 			final isPlayerSide:Bool = !sl.opponentSide;
 
-<<<<<<< HEAD
 			// 全部用屏幕比例算，不依赖 strum.width / 传入的 spacing，避免被别处改动带偏。
 			// 玩家箭头宽 = 屏宽 10.3%（1280 下 132），间距 = 箭头宽 * 1.575（对齐 146+80 的比例）
 			final arrowW:Float = FlxG.width * 0.103;
@@ -1377,47 +1115,6 @@ import haxe.io.Path;
 					st.setGraphicSize(Std.int(arrowW), Std.int(arrowW));
 					st.updateHitbox();
 					officialScaled.set(st, true);
-=======
-		Character.clearCache();
-
-		scripts = FlxDestroyUtil.destroy(scripts);
-
-		super.destroy();
-
-		if (Flags.CHANGE_WINDOW_TITLE_PLAYSTATE) WindowUtils.resetAffixes();
-		SaveWarning.reset();
-
-		instance = null;
-
-		if (Note.__customNoteTypeExists != null) Note.__customNoteTypeExists.clear();
-		else Note.__customNoteTypeExists = [];
-	}
-
-	@:dox(hide) @:deprecated("scrollSpeedTween is deprecated, use eventsTween['scrollSpeed'] instead")
-	public var scrollSpeedTween(get, set):FlxTween;
-	private inline function get_scrollSpeedTween() return eventsTween.get("scrollSpeed");
-	private inline function set_scrollSpeedTween(val:FlxTween) {eventsTween.set("scrollSpeed", val); return val;}
-	// End of backwards compat
-
-	@:dox(hide) private function generateSong(?songData:ChartData):Void
-	{
-		if (songData == null) songData = SONG;
-
-		var foundCam = false;
-		var foundSigs = Flags.FORCE_CAM_ZOOM_EVERY_MEASURE || songData.meta.beatsPerMeasure.getDefault(4) != 4 || songData.meta.stepsPerBeat.getDefault(4) != 4;
-
-		if (events == null) events = [];
-		else events = [
-			for (e in songData.events) {
-				switch (e.name) {
-					case "Camera Movement": if (!foundCam && e.time < 10) {
-						foundCam = true;
-						executeEvent(e);
-					}
-					case "Time Signature Change": if (!foundSigs && (e.params[0] != 4 || e.params[1] != 4)) {
-						foundSigs = true;
-					}
->>>>>>> v1.1.0
 				}
 			}
 
@@ -1536,27 +1233,7 @@ import haxe.io.Path;
 				callback();
 		}
 
-<<<<<<< HEAD
 		@:dox(hide) public function startCountdown():Void
-=======
-		events.sort(function(p1, p2) {
-			return FlxSort.byValues(FlxSort.DESCENDING, p1.time, p2.time);
-		});
-
-		curSong = songData.meta.name.toLowerCase();
-		curSongID = curSong.replace(" ", "-");
-
-		FlxG.sound.setMusic(inst = FlxG.sound.load(Paths.inst(SONG.meta.name, difficulty, SONG.meta.instSuffix)));
-		if (inst.data != null) inst.data.volume = SONG.meta.volume;
-
-		var vocalsPath = Paths.voices(SONG.meta.name, difficulty, SONG.meta.vocalsSuffix);
-		if (SONG.meta.needsVoices && Assets.exists(vocalsPath))
-		{
-			vocals = FlxG.sound.load(Options.streamedVocals ? vocalsPath : FlxSoundData.fromAssetKey(vocalsPath, false));
-			if (vocals.data != null) vocals.data.volume = SONG.meta.volume;
-		}
-		else
->>>>>>> v1.1.0
 		{
 			if (!_startCountdownCalled) {
 				_startCountdownCalled = true;
@@ -1986,19 +1663,8 @@ import haxe.io.Path;
 				return;
 			}
 
-<<<<<<< HEAD
 			if (updateRatingStuff != null)
 				updateRatingStuff();
-=======
-		if (Flags.RECENTER_SCORE_TEXTS) {
-			final half = (missesTxt.fieldWidth - missesTxt.textField.textWidth) * 0.5 - 12;
-			accuracyTxt.x = healthBarBG.x + 50 - Math.max(0, accuracyTxt.textField.textWidth - half);
-			scoreTxt.x = healthBarBG.x + 50 + Math.max(0, scoreTxt.textField.textWidth - half);
-		}
-
-		ratingStuffValid = true;
-	}
->>>>>>> v1.1.0
 
 			if (canAccessDebugMenus && chartingMode && controls.DEV_ACCESS)
 				FlxG.switchState(new funkin.editors.charter.Charter(SONG.meta.name, difficulty, variation, false));
@@ -2036,7 +1702,6 @@ import haxe.io.Path;
 						if ((isOffsync = strumLine.vocals.loaded && Math.abs(instTime - strumLine.vocals.getActualTime()) > 12))
 							break;
 
-<<<<<<< HEAD
 				if (isOffsync) resyncVocals();
 			}
 
@@ -2081,16 +1746,6 @@ import haxe.io.Path;
 
 			scripts.call("postUpdate", _ONE_ARG);
 		}
-=======
-		if (controls.PAUSE && startedCountdown && canPause)
-			pauseGame();
-
-		if (generatedMusic)
-			moveCamera();
-
-		if (camZooming)
-			updateCamZoom();
->>>>>>> v1.1.0
 
 		override function draw() {
 			var e = scripts.event("draw", EventManager.get(DrawEvent).recycle());
@@ -2099,53 +1754,7 @@ import haxe.io.Path;
 			scripts.event("postDraw", e);
 		}
 
-<<<<<<< HEAD
 		public function doBopZoom()
-=======
-		if (health <= 0 && canDie)
-			gameOver(boyfriend);
-		else if (health >= maxHealth && canDadDie)
-			gameOver(dad);
-
-		if (!inCutscene)
-			keyShit();
-
-		#if debug
-		if (generatedMusic && FlxG.keys.justPressed.ONE)
-			endSong();
-		#end
-
-		super.update(elapsed);
-
-		scripts.callOne("postUpdate", elapsed);
-	}
-
-	override function draw() {
-		var e = scripts.event("draw", EventManager.get(DrawEvent).recycle());
-		if (!e.cancelled)
-			super.draw();
-		scripts.event("postDraw", e);
-	}
-
-	@:dox(hide)
-	private inline function updateCamZoom() {
-		if (useCamZoomMult) {
-			camZoomingMult = lerp(camZoomingMult, defaultZoom, camZoomLerp) - defaultZoom;
-			FlxG.camera.zoomMultiplier = camZoomingMult * camGameZoomMult + defaultZoom;
-			camHUD.zoomMultiplier = camZoomingMult * camHUDZoomMult + defaultZoom;
-			camZoomingMult += defaultZoom;
-		}
-		FlxG.camera.zoom = lerp(FlxG.camera.zoom, defaultCamZoom, camGameZoomLerp);
-		camHUD.zoom = lerp(camHUD.zoom, defaultHudZoom, camHUDZoomLerp);
-	}
-
-	public function doBopZoom()
-	{
-		var event:BopZoomEvent = EventManager.get(BopZoomEvent).recycle(useCamZoomMult, maxCamZoomMult, camZoomingStrength);
-		gameAndCharsEvent("onBopZoom", event);
-
-		if (event.cancelled)
->>>>>>> v1.1.0
 		{
 			var event:BopZoomEvent = EventManager.get(BopZoomEvent).recycle(useCamZoomMult, maxCamZoomMult, camZoomingStrength);
 			gameAndCharsEvent("onBopZoom", event);
@@ -2180,7 +1789,6 @@ import haxe.io.Path;
 			data.put();
 		}
 
-<<<<<<< HEAD
 		/**
 		* Returns the camera position of the specified strumline.
 		* @param strumLine The strumline to get the camera position of.
@@ -2189,67 +1797,6 @@ import haxe.io.Path;
 		**/
 		public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true):CamPosData {
 			return getCharactersCamPos(strumLines.members[strumLine].characters, pos, ignoreInvisible);
-=======
-		gameAndCharsEvent("onPostBopZoom", event);
-	}
-
-	@:noCompletion @:dox(hide) private var __camPos:FlxPoint = FlxPoint.get();
-	@:noCompletion @:dox(hide) private var __camPosData:CamPosData = null;
-	public function moveCamera() if (strumLines.members[curCameraTarget] != null) {
-		if (__camPosData == null) __camPosData = new CamPosData(__camPos, 0);
-
-		__camPos.set(0, 0);
-		var data:CamPosData = getStrumlineCamPos(curCameraTarget, __camPos, true, false, __camPosData);
-		data.pos.add(cameraFocusOffset.x, cameraFocusOffset.y);
-
-		if (data.amount > 0) {
-			var event = gameAndCharsEvent("onCameraMove", EventManager.get(CamMoveEvent).recycle(data.pos, strumLines.members[curCameraTarget], data.amount));
-			if (!event.cancelled)
-				camFollow.setPosition(event.position.x, event.position.y);
-		}
-	}
-
-	/**
-	 * Returns the camera position of the specified strumline.
-	 * @param strumLine The strumline to get the camera position of.
-	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
-	 * @param ignoreInvisible Whenever invisible characters should be ignored.
-	 * @param ignoreInactive Whether inactive characters should be ignored.
-	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
-	**/
-	public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive = false, ?out:CamPosData = null):CamPosData {
-		return getCharactersCamPos(strumLines.members[strumLine].characters, pos, ignoreInvisible, ignoreInactive, out);
-	}
-
-	/**
-	 * Returns the camera position of the specified characters.
-	 * @param chars The characters to get the camera position of.
-	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
-	 * @param ignoreInvisible Whenever invisible characters should be ignored.
-	 * @param ignoreInactive Whether inactive characters should be ignored.
-	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
-	**/
-	public dynamic function getCharactersCamPos(chars:Array<Character>, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive = false, ?out:CamPosData = null):CamPosData {
-		if (pos == null) pos = FlxPoint.get();
-		var amount:Int = 0;
-		final cpos = FlxPoint.get();
-		for(c in chars) {
-			if (c == null) continue;
-
-			if (Flags.USE_LEGACY_CHARACTERS_CAM_POS) {
-				if (c == null || (ignoreInactive && !c.visible)) continue;
-			}
-			else if (c == null || (ignoreInvisible && (c.alpha <= 0 || !c.visible)) || (ignoreInactive && !c.active)) continue;
-			c.__getCameraPositionInto(cpos);
-			pos.x += cpos.x;
-			pos.y += cpos.y;
-			amount++;
-		}
-		cpos.put();
-		if (amount > 0) {
-			pos.x /= amount;
-			pos.y /= amount;
->>>>>>> v1.1.0
 		}
 
 		/**
@@ -2277,12 +1824,7 @@ import haxe.io.Path;
 		}
 
 
-<<<<<<< HEAD
 		public var eventsTween:Map<String, FlxTween> = [];
-=======
-	public var eventsTween:Map<String, FlxTween> = [];
-	public var characterChangePool:Map<String, Dynamic> = [];
->>>>>>> v1.1.0
 
 		public function executeEvent(event:ChartEvent) @:privateAccess {
 			if (event == null || event.params == null) return;
@@ -2312,7 +1854,7 @@ import haxe.io.Path;
 					if (Script.staticVariables.exists(event.params[0])) {
 						var func = Script.staticVariables.get(event.params[0]);
 						if (func != null && Reflect.isFunction(func))
-							UnsafeReflect.callMethodSafe(null, func, args);
+							Reflect.callMethod(null, func, args);
 					}
 				case "Camera Movement":
 					var tween = eventsTween.get("cameraMovement");
@@ -2321,22 +1863,7 @@ import haxe.io.Path;
 						tween.cancel();
 					}
 
-<<<<<<< HEAD
 					curCameraTarget = event.params[0];
-=======
-				//static functions
-				if (Script.staticVariables.exists(event.params[0])) {
-					var func = Script.staticVariables.get(event.params[0]);
-					if (func != null && Reflect.isFunction(func))
-						UnsafeReflect.callMethodSafe(null, func, args);
-				}
-			case "Camera Movement":
-				var tween = eventsTween.get("cameraMovement");
-				if (tween != null) {
-					if (tween.onComplete != null) tween.onComplete(tween);
-					tween.cancel();
-				}
->>>>>>> v1.1.0
 
 					cameraFocusOffset.set(event.params[5], event.params[6]);
 
@@ -2425,7 +1952,6 @@ import haxe.io.Path;
 				case "Camera Flash":
 					var camera:FlxCamera = event.params[3] == "camHUD" ? camHUD : camGame;
 
-<<<<<<< HEAD
 					if (event.params[0]) // reversed
 						camera.fade(event.params[1], (Conductor.stepCrochet / 1000) * event.params[2], false, () -> {camera._fxFadeAlpha = 0;}, true);
 					else // Not Reversed
@@ -2434,96 +1960,10 @@ import haxe.io.Path;
 				case "Scroll Speed Change":
 					var tween = eventsTween.get("scrollSpeedTween");
 					if (tween != null) tween.cancel();
-=======
-				if (event.params[0]) // reversed
-					camera.fade(event.params[1], (Conductor.stepCrochet / 1000) * event.params[2], false, () -> {camera._fxFadeAlpha = 0;}, true);
-				else // Not Reversed
-					camera.flash(event.params[1], (Conductor.stepCrochet / 1000) * event.params[2], null, true);
-			case "BPM Change": // automatically handled by conductor
-			case "Character Change":
-				if (strumLines.members[event.params[0]].characters[event.params[1]].curCharacter != event.params[2]) {
-					final strumLine = strumLines.members[event.params[0]];
-					final __cacheData:Dynamic = characterChangePool.get(event.params[2]);
-					var __chosenChar:Character = null;
-					if (__cacheData != null) {
-						var i:Int = 0;
-						while (i < __cacheData.length) {
-							final c = __cacheData[i];
-							if ((c != null) && (!c.alive || !c.exists)) {
-								__chosenChar = c;
-								break;
-							} else i++;
-						}
-					}
-
-					var oldChar:Character = strumLine.characters[event.params[1]];
-					var newChar:Character = __chosenChar ?? new Character(oldChar.x, oldChar.y, event.params[2], oldChar.isPlayer);
-					var stagePos = stage.getCharPos(newChar, !event.params[7] ? strumLine.data.position : null, !event.params[7]);
-					if (__chosenChar != null) {
-						__chosenChar.revive();
-						if (stagePos != null) {
-							stagePos.resetCharacter(__chosenChar);
-						}
-					}
-					stage.applyCharStuff(newChar, !event.params[7] ? strumLine.data.position : null, event.params[1], !event.params[7]);
-					if(event.params[6]) newChar.shader = oldChar.shader;
-
-					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
-						if (newChar.__swappedLeftRightAnims)
-							newChar.swapLeftRightAnimations();
-						if (newChar.isPlayer)
-							newChar.flipX = !newChar.__baseFlipped;
-
-						newChar.isPlayer = oldChar.isPlayer;
-						newChar.fixChar(true, false);
-						newChar.dance();
-
-						if (__cacheData != null) __cacheData.remove(__chosenChar);
-					}
-
-					newChar.x += event.params[4];
-					newChar.y += event.params[5];
-
-					// useful for scripts
-					var scriptEvent = gameAndCharsEvent("onCharacterChange", EventManager.get(CharacterChangeEvent).recycle(
-						oldChar, newChar, event, strumLine
-					));
-
-					remove(oldChar);
-					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
-						final char = oldChar.curCharacter;
-						if (!characterChangePool.exists(char)) {
-							characterChangePool.set(char, []);
-						}
-						characterChangePool.get(char).push(oldChar);
-						oldChar.kill();
-					}
-					strumLine.characters[event.params[1]] = newChar;
-					newChar.scripts.event("onCharacterChange", scriptEvent);
-
-					//refresh icons
-					switch(event.params[0]){
-						case 0:
-							iconP2.setIcon(dad.getIcon());
-							iconP2.y = healthBar.y - (iconP2.height / 2);
-						case 1:
-							iconP1.setIcon(bf.getIcon());
-							iconP1.y = healthBar.y - (iconP1.height / 2);
-					}
-					var leftColor:Int = dad != null && dad.iconColor != null && Options.colorHealthBar ? dad.iconColor : (opponentMode ? 0xFF66FF33 : 0xFFFF0000);
-					var rightColor:Int = boyfriend != null && boyfriend.iconColor != null && Options.colorHealthBar ? boyfriend.iconColor : (opponentMode ? 0xFFFF0000 : 0xFF66FF33); // switch the colors
-					healthBar.createFilledBar(leftColor, rightColor);
-					healthBar.updateBar();
-				}
-			case "Scroll Speed Change":
-				var tween = eventsTween.get("scrollSpeed");
-				if (tween != null) tween.cancel();
->>>>>>> v1.1.0
 
 					var finalScroll:Float = event.params[1];
 					if (event.params[5] == true) finalScroll *= scrollSpeed;
 
-<<<<<<< HEAD
 					if (event.params[0] == false)
 						scrollSpeed = finalScroll;
 					else
@@ -2532,14 +1972,6 @@ import haxe.io.Path;
 					var strLine = strumLines.members[event.params[2]];
 					if (strLine != null) {
 						strLine.altAnim = cast event.params[0];
-=======
-				if (event.params[0] == false) scrollSpeed = finalScroll;
-				else eventsTween.set("scrollSpeed", FlxTween.tween(this, {scrollSpeed: finalScroll}, (Conductor.stepCrochet / 1000) * event.params[2], {ease: CoolUtil.flxeaseFromString(event.params[3], event.params[4])}));
-			case "Alt Animation Toggle":
-				var strLine = strumLines.members[event.params[2]];
-				if (strLine != null) {
-					strLine.altAnim = cast event.params[0];
->>>>>>> v1.1.0
 
 						if (strLine.characters != null) // Alt anim Idle
 							for (character in strLine.characters) {
@@ -2847,11 +2279,7 @@ import haxe.io.Path;
 		if (strumLine != null && !strumLine.cpu)
 			event = EventManager.get(NoteHitEvent).recycle(rating.breaksCombo, !note.isSustainNote, !note.isSustainNote, null, null, null, note, strumLine.characters, true, note.noteType, note.animSuffix.getDefault(note.strumID < strumLine.members.length ? strumLine.members[note.strumID].animSuffix : strumLine.animSuffix), null, null, note.strumID, rating.score, note.isSustainNote ? null : rating.accuracy, rating.health, rating.name, Options.splashesEnabled && !note.isSustainNote && rating.splash, null, null, null, null, null, iconP1);
 		else
-<<<<<<< HEAD
 			event = EventManager.get(NoteHitEvent).recycle(rating.breaksCombo, false, false, null, null, null, note, strumLine.characters, false, note.noteType, note.animSuffix.getDefault(note.strumID < strumLine.members.length ? strumLine.members[note.strumID].animSuffix : strumLine.animSuffix), null, null, note.strumID, 0, null, 0, rating.name, false, null, null, null, null, true, iconP2);
-=======
-			event = EventManager.get(NoteHitEvent).recycle(false, false, false, null, null, null, note, strumLine.characters, false, note.noteType, note.animSuffix.getDefault(note.strumID < strumLine.members.length ? strumLine.members[note.strumID].animSuffix : strumLine.animSuffix), "game/score/", "", note.strumID, 0, null, 0, rating.name, false, null, null, null, null, true, iconP2, false);
->>>>>>> v1.1.0
 		event.deleteNote = !note.isSustainNote; // work around, to allow sustain notes to be deleted
 		event = scripts.event(strumLine != null && !strumLine.cpu ? "onPlayerHit" : "onDadHit", event);
 		strumLine.onHit.dispatch(event);
@@ -2873,17 +2301,6 @@ import haxe.io.Path;
 				} else if (event.countAsCombo)
 					combo++;
 
-<<<<<<< HEAD
-=======
-				if (event.charsComboAnim && event.player && combo > 0) {
-					var comboAnim:String = 'combo$combo';
-
-					for (sl in strumLines.members) for (c in sl.characters) {
-						if (c.hasAnim(comboAnim)) c.playAnim(comboAnim, true);
-					}
-				}
-
->>>>>>> v1.1.0
 				if (event.showRating || (event.showRating == null && event.player))
 				{
 					displayCombo(event);
@@ -3023,7 +2440,7 @@ import haxe.io.Path;
 				if (event.cancelled || !event.displayNumbers) { // TODO: Find a better way for this?
 					event.numberSprite.kill();
 					continue;
-				}
+				}				
 
 				var hasEvent:Bool = evt != null;
 
@@ -3066,7 +2483,6 @@ import haxe.io.Path;
 			if (note.strumLine != null)
 				note.strumLine.deleteNote(note);
 
-<<<<<<< HEAD
 		@:dox(hide)
 		override function stepHit(curStep:Int)
 		{
@@ -3228,150 +2644,6 @@ import haxe.io.Path;
 
 			SONG = Chart.parse(_name, _difficulty, _variation);
 			fromMods = SONG.fromMods;
-=======
-	@:dox(hide)
-	override function stepHit(curStep:Int)
-	{
-		super.stepHit(curStep);
-		scripts.callOne("stepHit", curStep);
-	}
-
-	@:dox(hide)
-	override function measureHit(curMeasure:Int)
-	{
-		super.measureHit(curMeasure);
-		scripts.callOne("measureHit", curMeasure);
-	}
-
-	@:dox(hide)
-	override function beatHit(curBeat:Int)
-	{
-		super.beatHit(curBeat);
-
-		if (doIconBop)
-			for (icon in iconArray)
-				if (icon.bump != null)
-					icon.bump();
-
-		scripts.callOne("beatHit", curBeat);
-	}
-
-	public function addScript(file:String) {
-		var ext = Path.extension(file).toLowerCase();
-		if (Script.scriptExtensions.contains(ext)) {
-			var script = Script.create(file);
-			if (!Flags.DISPATCH_DUMMY_SCRIPT && script is DummyScript) return;
-			scripts.add(script);
-		}
-	}
-
-	// GETTERS & SETTERS
-	#if REGION
-	private inline function get_player():StrumLine
-		return playerStrums;
-	private inline function set_player(s:StrumLine):StrumLine
-		return playerStrums = s;
-
-	private inline function get_cpu():StrumLine
-		return cpuStrums;
-	private inline function set_cpu(s:StrumLine):StrumLine
-		return cpuStrums = s;
-
-	private function get_boyfriend():Character {
-		if (strumLines != null && strumLines.members[1] != null)
-			return strumLines.members[1].characters[0];
-		return null;
-	}
-	private function set_boyfriend(bf:Character):Character {
-		if (strumLines != null && strumLines.members[1] != null)
-			strumLines.members[1].characters = [bf];
-		return bf;
-	}
-	private function set_bf(bf:Character):Character {
-		if (strumLines != null && strumLines.members[1] != null)
-			strumLines.members[1].characters = [bf];
-		return bf;
-	}
-	private function get_bf():Character {
-		if (strumLines != null && strumLines.members[1] != null)
-			return strumLines.members[1].characters[0];
-		return null;
-	}
-	private function get_dad():Character {
-		if (strumLines != null && strumLines.members[0] != null)
-			return strumLines.members[0].characters[0];
-		return null;
-	}
-	private function set_dad(dad:Character):Character {
-		if (strumLines != null && strumLines.members[0] != null)
-			strumLines.members[0].characters = [dad];
-		return dad;
-	}
-	private function get_gf():Character {
-		if (strumLines != null && strumLines.members[2] != null)
-			return strumLines.members[2].characters[0];
-		return null;
-	}
-	private function set_gf(gf:Character):Character {
-		if (strumLines != null && strumLines.members[2] != null)
-			strumLines.members[2].characters = [gf];
-		return gf;
-	}
-	private inline function get_cpuStrums():StrumLine
-		return strumLines.members[0];
-	private inline function set_cpuStrums(v:StrumLine):StrumLine
-		return strumLines.members[0] = v;
-	private inline function get_playerStrums():StrumLine
-		return strumLines.members[1];
-	private inline function set_playerStrums(v:StrumLine):StrumLine
-		return strumLines.members[1] = v;
-	private inline function get_gfSpeed():Int
-		return (strumLines.members[2] != null && strumLines.members[2].characters[0] != null) ? strumLines.members[2].characters[0].beatInterval : 1;
-	private inline function set_gfSpeed(v:Int):Int {
-		if (strumLines.members[2] != null && strumLines.members[2].characters[0] != null)
-			strumLines.members[2].characters[0].beatInterval = v;
-		return v;
-	}
-
-	private inline static function get_campaignAccuracy()
-		return campaignAccuracyCount == 0 ? 0 : campaignAccuracyTotal / campaignAccuracyCount;
-	#end
-
-	/**
-	 * Load a week into PlayState.
-	 * @param weekData Week Data
-	 * @param difficulty Week Difficulty
-	 */
-	public static function loadWeek(weekData:WeekData, ?difficulty:String) {
-		if (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;
-		storyWeek = weekData;
-		storyPlaylist = [for (e in weekData.songs) e.name];
-		storyVariations = [for (e in weekData.songs) e.variation];
-		isStoryMode = true;
-		campaignScore = 0;
-		campaignMisses = 0;
-		campaignAccuracyTotal = 0;
-		campaignAccuracyCount = 0;
-		campaignHits = [];
-		chartingMode = coopMode = opponentMode = false;
-		__loadSong(storyPlaylist[0], difficulty, storyVariations[0]);
-	}
-
-	/**
-	 * Loads a song into PlayState
-	 * @param name Song name
-	 * @param difficulty Chart difficulty (if invalid, will load an empty chart)
-	 * @param variation Song Variation
-	 * @param opponentMode Whenever opponent mode is on
-	 * @param coopMode Whenever co-op mode is on.
-	 */
-	public static function loadSong(_name:String, ?_difficulty:String, ?_variation:Dynamic, _opponentMode:Bool = false, _coopMode:Bool = false) {
-		_difficulty ??= Flags.DEFAULT_DIFFICULTY;
-		if (_variation is Bool) { // vackward cumpatibshit
-			_coopMode = _opponentMode;
-			_opponentMode = cast _variation;
-			_variation = null;
->>>>>>> v1.1.0
 		}
 	}
 

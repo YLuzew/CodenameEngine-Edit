@@ -1,11 +1,6 @@
-<<<<<<< HEAD
-=======
 // i think i wanna rewrite waveforms so bad
 
->>>>>>> v1.1.0
 #pragma header
-
-// Used in charter by waveforms
 
 const vec3 gradient1 = vec3(114.0/255.0, 81.0/255.0, 135.0/255.0);
 const vec3 gradient2 = vec3(144.0/255.0, 80.0/255.0, 186.0/255.0);
@@ -23,10 +18,6 @@ uniform vec2 waveformSize;
 
 uniform bool lowDetail;
 
-<<<<<<< HEAD
-float getAmplitude(vec2 pixel) {
-	float pixelID = floor((pixel.y+pixelOffset)/3.0);
-=======
 uniform float volume;
 
 float getAmplitude(float x) {
@@ -40,7 +31,6 @@ float getAmplitude(float x) {
 	else return pixel.b * volume;
 	#else
 	if (x < 0.0) return 0.0;
->>>>>>> v1.1.0
 
 	uint width = uint(waveformSize.x);
 
