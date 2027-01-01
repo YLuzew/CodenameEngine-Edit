@@ -112,6 +112,8 @@ jobs:
           rm -rf "$LIME_PATH"
           mkdir -p "$LIME_PATH"
           unzip -qo /tmp/lime.zip -d "$LIME_PATH"
+          # lime 的 NativeCFFI 在 Linux 上也会去找 ndll/Linux，补一份
+          cp -r "$LIME_PATH/ndll/Linux64" "$LIME_PATH/ndll/Linux"
           ls "$LIME_PATH/ndll/Linux64/" | head -3
           ls .haxelib/lime/git/ndll/Linux64/ | head
 
