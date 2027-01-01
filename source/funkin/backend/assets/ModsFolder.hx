@@ -55,12 +55,17 @@ class ModsFolder {
 	 * Initializes `mods` folder.
 	 */
 	public static function init() {
+<<<<<<< HEAD
 		if (!FileSystem.exists(modsPath)) FileSystem.createDirectory(modsPath);
 		if (!FileSystem.exists(addonsPath)) FileSystem.createDirectory(addonsPath);
 
 		if(!getModsList().contains(Options.lastLoadedMod)) {
 			if(Options.lastLoadedMod != null)
 				Logs.warn("Mod \"" + Options.lastLoadedMod + "\" not found in mods list, switching to base game!");
+=======
+		if (!getModsList().contains(Options.lastLoadedMod)) {
+			if (Options.lastLoadedMod != null) Logs.warn("Mod \"" + Options.lastLoadedMod + "\" not found in mods list, switching to base game!");
+>>>>>>> v1.1.0
 			Options.lastLoadedMod = null;
 		}
 	}

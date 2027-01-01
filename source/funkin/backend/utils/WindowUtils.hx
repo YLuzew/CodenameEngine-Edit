@@ -43,7 +43,48 @@ final class WindowUtils {
 	**/
 	public static inline function resetTitle() {
 		resetAffixes(false);
+<<<<<<< HEAD
 		title = Flags.TITLE;
+=======
+		title = Flags.WINDOW_TITLE_USE_MOD_NAME ? Flags.MOD_NAME : Flags.TITLE;
+	}
+
+	/**
+	 * Resets the window icon to the application or mod default icons.
+	**/
+	public static function resetIcon() {
+		if (Flags.modIconImages.length == 0) Lib.application.window.setIcon(null);
+		else Lib.application.window.setIcons(Flags.modIconImages);
+	}
+
+	/**
+	 * Changes the window resolution.
+	 * @param width The window's resolution width (Defaults to Flags.GAME_WIDTH or 1280).
+	 * @param height The window's resolution height (Defaults to Flags.GAME_HEIGHT or 720).
+	 * @param updateWindow Should it also update the window size and re-centers the position.
+	**/
+	public static function setResolution(?width:Int, ?height:Int, updateWindow = true) @:privateAccess {
+		if (width == null) width = Flags.GAME_WIDTH;
+		if (height == null) height = Flags.GAME_HEIGHT;
+
+		if (FlxG.width == width && FlxG.height == height) return;
+
+		FlxG.width = FlxG.initialWidth = width;
+		FlxG.height = FlxG.initialHeight = height;
+
+		if (updateWindow) {
+			final window = Lib.application.window;
+			final scale = MathUtil.minSmart(window.display.bounds.width / width, window.display.bounds.height / height, 1.0);
+
+			window.resize(Std.int(width * scale), Std.int(height * scale));
+			window.move(
+				Std.int(window.display.safeArea.x + (window.display.safeArea.width - window.width) * 0.5),
+				Std.int(window.display.safeArea.y + (window.display.safeArea.height - window.height) * 0.5)
+			);
+		}
+
+		if (FlxG.scaleMode != null) FlxG.scaleMode.onMeasure(width, height);
+>>>>>>> v1.1.0
 	}
 
 	/**

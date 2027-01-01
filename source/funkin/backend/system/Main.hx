@@ -91,8 +91,26 @@ class Main extends Sprite
 
 		addChild(game = new FunkinGame(gameWidth, gameHeight, MainState, Options.framerate, Options.framerate, skipSplash, startFullscreen));
 
+<<<<<<< HEAD
 		#if !web
 		addChild(framerateSprite);
+=======
+		#if HXCPP_GC_YIELDPOINT
+		// Basically asks Garbage Collector to run during idle pause instead of every allocations.
+		var yieldpoint = true;
+		Lib.application.onFrameEnd.add(function() {
+			if (yieldpoint) untyped __cpp__("__hxcpp_gc_yieldpoint()");
+		});
+
+		Lib.application.onExit.add(function(_) {
+			yieldpoint = false;
+			cpp.vm.Gc.enable(false);
+		}, false, 100000);
+		#end
+
+		#if (!mobile && !web)
+		addChild(framerateSprite = new Framerate());
+>>>>>>> v1.1.0
 		SystemInfo.init();
 		#end
 		#if android FlxG.android.preventDefaultKeys = [BACK]; #end
@@ -127,6 +145,7 @@ class Main extends Sprite
 		FunkinCache.init();
 		Paths.assetsTree = new AssetsLibraryList();
 
+<<<<<<< HEAD
 		#if UPDATE_CHECKING
 		funkin.backend.system.updating.UpdateUtil.init();
 		#end
@@ -134,6 +153,8 @@ class Main extends Sprite
 		Logs.init();
 		// [Y-E] 手机屏幕控制台：跟随 Options.mobileConsole，面板在首次 push 时建
 		MobileConsole.install();
+=======
+>>>>>>> v1.1.0
 		Paths.init();
 
 		hscript.Interp.importRedirects = funkin.backend.scripting.Script.getDefaultImportRedirects();
@@ -175,6 +196,7 @@ class Main extends Sprite
 		ModsFolder.switchMod(modToLoad.getDefault(Options.lastLoadedMod));
 		#end
 
+		funkin.backend.system.updating.UpdateUtil.init();
 		initTransition();
 	}
 

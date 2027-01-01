@@ -104,7 +104,7 @@ final class Logs {
 		};
 	}
 
-	public static function __showInConsole(text:Array<LogText>) {
+	public static function __showInConsole(text:Array<LogText>) @:privateAccess {
 		#if (sys && !mobile)
 		while(__showing) {
 			Sys.sleep(0.05);
@@ -122,13 +122,18 @@ final class Logs {
 			Sys.sleep(0.05);
 		}
 		__showing = true;
-		@:privateAccess
 		Sys.print([for(t in text) t.text].join(""));
 		__showing = false;
 		#else
-		@:privateAccess
 		nativeTrace([for(t in text) t.text].join(""));
 		#end
+<<<<<<< HEAD
+=======
+
+		#if IMGUI_ENABLED
+		if (ConsoleUI.instance != null) ConsoleUI.instance.addToConsole(text);
+		#end
+>>>>>>> v1.1.0
 	}
 
 	public static function traceColored(text:Array<LogText>, level:Level = INFO) {
@@ -162,6 +167,12 @@ final class Logs {
 
 	public inline static function error(text:String, color:ConsoleColor = RED, ?prefix:String)
 		Logs.trace(text, ERROR, color, prefix);
+
+	public inline static function success(text:String, color:ConsoleColor = GREEN, ?prefix:String)
+		Logs.trace(text, SUCCESS, color, prefix);
+
+	public inline static function failure(text:String, color:ConsoleColor = DARKRED, ?prefix:String)
+		Logs.trace(text, FAILURE, color, prefix);
 }
 
 enum abstract Level(Int) {

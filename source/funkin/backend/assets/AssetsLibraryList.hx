@@ -248,7 +248,11 @@ class AssetsLibraryList extends AssetLibrary {
 		Logs.infos("Used cne test / cne build. Switching into source assets.");
 		switchToSourceAssets();
 		#elseif USE_ADAPTED_ASSETS
+<<<<<<< HEAD
 		if (sys.FileSystem.exists('${Main.pathBack}assets/') && !sys.FileSystem.exists('assets/')) {
+=======
+		if (sys.FileSystem.exists('./${Main.pathBack}assets/data') && !sys.FileSystem.exists('./assets/data')) {
+>>>>>>> v1.1.0
 			Logs.infos("Source assets detected. Switching into source assets.");
 			switchToSourceAssets();
 		}

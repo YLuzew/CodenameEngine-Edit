@@ -129,6 +129,11 @@ class KeybindsOptions extends MusicBeatSubstate {
 					name: "engine.fpsCounter",
 					control: 'FPS_COUNTER'
 				},
+				#if desktop {
+					name: "engine.fullscreen",
+					control: "FULLSCREEN"
+				}
+				#end
 			]
 		},
 		{
@@ -318,6 +323,7 @@ class KeybindsOptions extends MusicBeatSubstate {
 	public function loadCustomCategories() {
 		var customCategories:Array<ControlsCategory> = [];
 
+<<<<<<< HEAD
 		var xmlPath = Paths.xml("config/controls");
 		for(source in [funkin.backend.assets.AssetSource.SOURCE, funkin.backend.assets.AssetSource.MODS]) {
 			if (Paths.assetsTree.existsSpecific(xmlPath, "TEXT", source)) {
@@ -331,6 +337,23 @@ class KeybindsOptions extends MusicBeatSubstate {
 				if (access != null) {
 					for (category in access.elements) {
 						if (!category.has.name) continue;
+=======
+		var filePaths:Array<String> = [];
+		for (modName in ModsFolder.getLoadedMods()) {
+			var folder = Paths.xml('config/controls/LIB_$modName');
+
+			if (Assets.exists(folder)) filePaths.push(folder);
+		}
+
+		//Logs.trace("Found " + filePaths.length + " custom controls");
+		//for(i in filePaths) Logs.trace(i);
+
+		for (source in filePaths) {
+			var access:Access = null;
+
+			try access = new Access(Xml.parse(Assets.getText(source)).firstElement())
+			catch(e) Logs.error('Error while parsing controls.xml: ${Std.string(e)}');
+>>>>>>> v1.1.0
 
 						var cat:ControlsCategory = {
 							name: category.getAtt("name"),

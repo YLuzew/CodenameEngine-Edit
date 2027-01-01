@@ -109,7 +109,63 @@ final class XMLUtil {
 		return OK;
 	}
 
+
+
 	/**
+<<<<<<< HEAD
+=======
+	 * Loads multiple sheets into 1 sprite,
+	 * @param spr The sprite
+	 * @param node The XML node
+	 * @param parentFolder The parent folder
+	 */
+	public static function appendSpriteSheetsFromXML(spr:FunkinSprite, node:Access, ?parentFolder:String = ''):FlxFramesCollection {
+		if (spr == null) return null;
+		return spr.frames = getSpriteSheetsFromXML(node, spr.name, parentFolder, spr.animateSettings);
+	}
+
+	/**
+	 * Gets frames of multiple sheets from a XML,
+	 * for every `<spritesheet>characters/bf</spritesheet>` there is.
+	 * (Can also be spelled as `<sheet/>`, or `<spritesheet path="characters/bf" />`)
+	 * @param node The XML node
+	 * @param defaultSprite The sprite that is used if there's no "sprite" attribute
+	 * @param parentFolder The parent folder
+	 * @param animateSettings The FlxAnimate settings
+	 */
+	public static function getSpriteSheetsFromXML(node:Access, ?defaultSprite:String, ?parentFolder:String = '', ?animateSettings:FlxAnimateSettings):FlxFramesCollection {
+		var seenSheets:Array<String> = [];
+
+		if (defaultSprite != null || node.x.exists("sprite")){
+			var defaultPath = '$parentFolder${node.getAtt("sprite").getDefault(defaultSprite)}';
+			if (!node.hasNode.spritesheet && !node.hasNode.sheet)
+				return Paths.getFrames(Paths.image(defaultPath, null, true), true, null, null, animateSettings);
+
+			seenSheets.push(defaultPath);
+		}
+
+		for (n in node.elements) {
+			if (n.name != 'spritesheet' && n.name != 'sheet') continue;
+			var path = n.x.get('path') ?? n.x.firstChild()?.nodeValue?.trim();
+			if (path == null) {
+				Logs.warn('Spritesheet node is missing text content or the path attribute. Skipping...');
+				continue;
+			}
+			if (seenSheets.contains(path)) {
+				Logs.warn('Spritesheet "${Paths.image(path)}" was already added. Skipping...');
+				continue;
+			}
+			if (!Paths.framesExists(path, true)) {
+				Logs.warn('Could not find a BitmapData asset with ID "${Paths.image(path)}". Skipping...');
+				continue;
+			}
+			seenSheets.push(path);
+		}
+		return Paths.getMultiFrames(seenSheets, false, false, null, false, null, animateSettings);
+	}
+
+	/**
+>>>>>>> v1.1.0
 	 * Sets the properties of a sprite based on a XML node.
 	 * @param spr The sprite
 	 * @param node The XML node
@@ -453,7 +509,7 @@ class XMLImportedScriptInfo {
 		var path = Paths.script(folder + node.getAtt("script"));
 		var daScript = Script.create(path);
 		if (daScript is DummyScript) {
-			Logs.trace('Script Extension at ${path} does not exist.', ERROR);
+			Logs.error('Script Extension at ${path} does not exist.');
 			return null;
 		}
 

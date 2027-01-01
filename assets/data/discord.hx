@@ -10,7 +10,11 @@ function onDiscordPresenceUpdate(e) {
 	if(data.button1Label == null)
 		data.button1Label = "Codename Engine Discord";
 	if(data.button1Url == null)
+<<<<<<< HEAD
 		data.button1Url = "https://discord.gg/2NTCdsQvx4";
+=======
+		data.button1Url = "https://discord.gg/Y7hCgb27zm";
+>>>>>>> v1.1.0
 }
 
 function onPlayStateUpdate() {

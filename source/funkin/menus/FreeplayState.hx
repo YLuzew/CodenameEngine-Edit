@@ -9,7 +9,17 @@ import funkin.backend.scripting.events.menu.freeplay.*;
 import funkin.backend.system.Conductor;
 import funkin.game.HealthIcon;
 import funkin.savedata.FunkinSave;
+<<<<<<< HEAD
 import funkin.menus.LoadingState;   // [Y-E] 进歌统一走 LoadingState
+=======
+import funkin.backend.system.Controls.Control;
+import funkin.backend.TurboControls;
+
+import funkin.backend.assets.ModsFolder;
+import funkin.backend.assets.ModsFolderLibrary;
+import funkin.backend.assets.IModsAssetLibrary;
+import funkin.backend.assets.AssetSource;
+>>>>>>> v1.1.0
 
 using StringTools;
 
@@ -111,6 +121,9 @@ class FreeplayState extends MusicBeatState
 	 */
 	public var interpColor:FlxInterpolateColor;
 
+	public var upTurboControl:TurboControls;
+	public var downTurboControl:TurboControls;
+	public var turboBasics:Array<TurboBasic>;
 
 	override function create()
 	{
@@ -133,6 +146,15 @@ class FreeplayState extends MusicBeatState
 		updateCurSong();
 
 		DiscordUtil.call("onMenuLoaded", ["Freeplay"]);
+
+		upTurboControl = new TurboControls([Control.UP]);
+		downTurboControl = new TurboControls([Control.DOWN]);
+		turboBasics = [upTurboControl, downTurboControl];
+
+		for (basic in turboBasics) {
+			basic.delay = 0.6;
+			basic.interval = 0.08;
+		}
 
 		super.create();
 
@@ -243,7 +265,12 @@ class FreeplayState extends MusicBeatState
 			lerpScore = intendedScore;
 
 		if (canSelect) {
-			changeSelection((controls.UP_P ? -1 : 0) + (controls.DOWN_P ? 1 : 0) - FlxG.mouse.wheel);
+			for (basic in turboBasics) basic.update(elapsed);
+
+			changeSelection((upTurboControl.activated ? -1 : 0) + (downTurboControl.activated ? 1 : 0) - FlxG.mouse.wheel);
+			if (FlxG.keys.justPressed.HOME) changeSelection(-curSelected);
+			if (FlxG.keys.justPressed.END) changeSelection(songs.length - 1 - curSelected);
+
 			changeDiff((controls.LEFT_P ? -1 : 0) + (controls.RIGHT_P ? 1 : 0));
 			changeCoopMode(((controls.CHANGE_MODE || mobileCJustPressed("X")) ? 1 : 0)); // TODO: make this configurable
 			// putting it before so that its actually smooth
@@ -278,10 +305,15 @@ class FreeplayState extends MusicBeatState
 		autoplayElapsed += elapsed;
 		if (!disableAutoPlay && !songInstPlaying && (autoplayElapsed > timeUntilAutoplay)) {
 			if (curPlayingInst != (curPlayingInst = Paths.inst(curSong.name, curDifficulties[curDifficulty], curSong.instSuffix))) {
+<<<<<<< HEAD
 				var streamed = false;
 				/*if (Options.streamedMusic) {
 					var sound = Assets.getMusic(curPlayingInst, true, false);
 					streamed = sound != null;
+=======
+				var data = FlxSoundData.fromAssetKey(curPlayingInst, true);
+				if (data != null) data.volume = curSong.volume;
+>>>>>>> v1.1.0
 
 					if (streamed && autoplayShouldPlay) {
 						FlxG.sound.playMusic(sound, 0);
@@ -332,6 +364,11 @@ class FreeplayState extends MusicBeatState
 		{
 			select();
 		}
+	}
+
+	override function destroy() {
+		for (basic in turboBasics) basic.destroy();
+		super.destroy();
 	}
 
 	var __opponentMode:Bool = false;
@@ -408,8 +445,13 @@ class FreeplayState extends MusicBeatState
 		}
 		#end
 
-		var text = validDifficulties ? curDifficulties[curDifficulty].toUpperCase() + (curSong != songs[curSelected] ? ' (${curSong.variant.toUpperCase()})' : '') : '-';
-		diffText.text = curDifficulties.length > 1 ? '< $text >' : text;
+		var text = '-';
+		if (validDifficulties) {
+			text = curDifficulties[curDifficulty];
+			if(TU.exists('diff.$text')) text = TU.translate('diff.$text');
+			if (curSong != songs[curSelected]) text += ' (${curSong.variant})';
+		}
+		diffText.text = (curDifficulties.length > 1 ? '< $text >' : text).toUpperCase();
 	}
 
 	function updateScore() {
@@ -530,7 +572,7 @@ class FreeplayState extends MusicBeatState
 		curDiffMetaKeys.resize(0);
 		curDifficulties = songs[curSelected].difficulties.copy();
 		for (i in 0...curDifficulties.length) curDiffMetaKeys.push(null);
-		
+
 		if (songs[curSelected].variants != null) {
 			var meta:ChartMetaData;
 			for (variant in songs[curSelected].variants) if ((meta = songs[curSelected].metas.get(variant)) != null) {
@@ -553,6 +595,7 @@ class FreeplaySonglist {
 
 	public function new() {}
 
+<<<<<<< HEAD
 	public function getSongsFromSource(source:funkin.backend.assets.AssetSource, useTxt:Bool = true) {
 		var songsFound:Array<String> = null;
 		if (useTxt) {
@@ -567,6 +610,79 @@ class FreeplaySonglist {
 		if (songsFound == null) songsFound = Paths.getFolderDirectories("songs", false, source);
 		if (songsFound.length > 0) {
 			for (s in songsFound) songs.push(Chart.loadChartMeta(s, source == MODS));
+=======
+	public static function isSubSongDirectory(subs:Array<String>):Bool {
+		for (i in EXCLUDE_SUBFOLDERS) {
+			// that one guy that capitalizes their song and charts folder
+			if (subs.contains(i.toLowerCase())) return false;
+		}
+		return true;
+	}
+
+	// todo: make this better
+	public function getSongsFromSource(source:AssetSource = BOTH, useTxt:Bool = true, ?startDir:String = 'songs/', ?flatten:Bool = true) {
+		var totalSongsFound:Array<String> = [];
+		var mods:Array<IModsAssetLibrary> = ModsFolder.getLoadedModsLibs(true);
+		// addon songs appear lower than the mod's main music now
+		while (mods[0].modName != (ModsFolder.currentModFolder ?? 'assets')) {
+			final thisMod = mods.pop();
+			mods.insert(0, thisMod);
+		}
+		if (source != BOTH) {
+			var i:Int = 0;
+			while (i < mods.length) {
+				final thisMod = mods[i];
+				if (
+					((source == MODS) && (thisMod.modName == 'assets'))
+					|| ((source == SOURCE) && (thisMod.modName != 'assets'))
+				)
+					mods.remove(thisMod);
+				else i++;
+			}
+		}
+		var i:Int = 0;
+		while (i < mods.length) {
+			final modLib:ModsFolderLibrary = cast mods[i++];
+			if (modLib == null) { i++; continue; }
+
+			final modName = modLib.modName;
+			var songsFound:Array<String> = [];
+
+			if (useTxt) {
+				var oldPath = Paths.txt('freeplaySonglist/LIB_$modName');
+				var newPath = Paths.txt('config/freeplaySonglist/LIB_$modName');
+
+				if (modLib.exists(newPath, "TEXT")) {
+					for (i in CoolUtil.coolTextFile(newPath)) songsFound.push(i);
+				} else if (modLib.exists(oldPath, "TEXT")) {
+					Logs.warn("data/freeplaySonglist.txt is deprecated and will be removed in the future. Please move the file to data/config/", DARKYELLOW, "FreeplaySonglist");
+					for (i in CoolUtil.coolTextFile(oldPath)) songsFound.push(i);
+				}
+				for (s in songsFound) totalSongsFound.push(s);
+			}
+			if (songsFound.length < 1 || !useTxt) {
+				// only scan the songs folder in this library (assets/ is automatically replaced)
+				var songDirs = modLib.getFolders('assets/' + startDir);
+				function scanForSongs(a:Array<Dynamic>, startDir:String, ?multiScan:Bool = false) {
+					for (i in a) {
+						var subs = modLib.getFolders('$startDir$i/');
+						if (isSubSongDirectory(subs)) {
+							if (multiScan) scanForSongs(subs, '$startDir$i/');
+							else songsFound.push(StringTools.trim(i + '/'));
+						}
+						else songsFound.push(StringTools.trim(i));
+					}
+				}
+				scanForSongs(songDirs, 'assets/' + startDir, flatten);
+				for (s in songsFound) if (totalSongsFound.indexOf(s) == -1) totalSongsFound.push(s); // dont allow any duplicates
+			}
+		}
+		// put folders at the top (in chart editor)
+		totalSongsFound = totalSongsFound.filter(a -> a.endsWith('/'))
+			.concat(totalSongsFound.filter(a -> !a.endsWith('/')));
+		if (totalSongsFound.length > 0) {
+			for (s in totalSongsFound) songs.push(Chart.loadChartMeta(startDir.substr('songs/'.length) + s, source == MODS));
+>>>>>>> v1.1.0
 			return false;
 		}
 		return true;
@@ -583,8 +699,18 @@ class FreeplaySonglist {
 				songList.getSongsFromSource(SOURCE, useTxt);
 				songList.getSongsFromSource(MODS, useTxt);
 			default /*case 'override'*/:
+<<<<<<< HEAD
 				if (songList.getSongsFromSource(MODS, useTxt))
 					songList.getSongsFromSource(SOURCE, useTxt);
+=======
+				// appends addon songs after base game songs,
+				// because old behavior would clear base game songs either way
+				if (ModsFolder.currentModFolder == null) {
+					songList.getSongsFromSource(SOURCE, useTxt, startDir, flatten);
+					songList.getSongsFromSource(MODS, useTxt, startDir, flatten);
+				} else if (songList.getSongsFromSource(MODS, useTxt, startDir, flatten))
+					songList.getSongsFromSource(SOURCE, useTxt, startDir, flatten);
+>>>>>>> v1.1.0
 		}
 
 		return songList;

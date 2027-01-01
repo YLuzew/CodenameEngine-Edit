@@ -123,10 +123,20 @@ class CharacterPropertiesWindow extends UISliceSprite {
 			if (newPosX != null && newPosX == character.globalOffset.x) return;
 			if (newPosY != null && newPosY == character.globalOffset.y) return;
 		}
+<<<<<<< HEAD
+=======
+
+>>>>>>> v1.1.0
 		var oldPosition:FlxPoint = character.globalOffset.clone();
 
-		if (newPosX != null) character.globalOffset.x = newPosX;
-		if (newPosY != null) character.globalOffset.y = newPosY;
+		if (newPosX != null) {
+			newPosX = FlxMath.roundDecimal(newPosX, 2);
+			character.globalOffset.x = newPosX;
+		}
+		if (newPosY != null){
+			newPosY = FlxMath.roundDecimal(newPosY, 2);
+			character.globalOffset.y = newPosY;
+		}
 
 		CharacterEditor.instance.playAnimation(character.getAnimName());
 
@@ -159,14 +169,14 @@ class CharacterPropertiesWindow extends UISliceSprite {
 			icon: character.icon,
 			iconColor: character.iconColor,
 			holdTime: character.holdTime,
-			defaultAimFPS: character.defaultAimFPS,
+			defaultAnimFPS: character.defaultAnimFPS,
 			customProperties: character.extra.copy()
 		};
 
 		character.icon = info.icon;
 		character.iconColor = info.iconColor;
 		character.holdTime = info.holdTime;
-		character.defaultAimFPS = info.defaultAimFPS;
+		character.defaultAnimFPS = info.defaultAnimFPS;
 		character.extra = info.customProperties.copy();
 
 		if (addToUndo) CharacterEditor.undos.addToUndo(CCharEditInfo(oldInfo, info));

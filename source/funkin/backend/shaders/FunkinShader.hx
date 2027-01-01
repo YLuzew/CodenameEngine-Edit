@@ -5,7 +5,12 @@ import flixel.system.FlxAssets.FlxShader;
 import flixel.util.FlxSignal.FlxTypedSignal;
 import haxe.Exception;
 import hscript.IHScriptCustomBehaviour;
+<<<<<<< HEAD
 import lime.utils.Float32Array;
+=======
+import hscript.utils.UnsafeReflect;
+
+>>>>>>> v1.1.0
 import openfl.display.BitmapData;
 import openfl.display.ShaderInput;
 import openfl.display.ShaderParameter;
@@ -75,12 +80,24 @@ class FunkinShader extends FlxShader implements IHScriptCustomBehaviour {
 		return value;
 	}
 
+<<<<<<< HEAD
 	static var ERROR_POS_REGEX = ~/(\d+):(\d+): (.*)/g;
 	static var ERROR_REGEX = ~/ERROR: (\d+):(\d+): (.*)/g;
 	static var ERROR_REGEX_2 = ~/(\d+)\((\d+)\) : error ([^:]+): (.*)/g;
 	@:noCompletion private override function __createGLShader(source:String, type:Int):GLShader
 	{
 		var gl = __context.gl;
+=======
+	public function hset(name:String, val:Dynamic):Dynamic {
+		final setFuncName = 'set_$name';
+		if (__instanceHasField(setFuncName)) {
+			return UnsafeReflect.callMethodSafe(this, Reflect.field(this, setFuncName), [val]);
+		}
+		else if (__thisHasField(name)) {
+			Reflect.setProperty(this, name, val);
+			return val;
+		}
+>>>>>>> v1.1.0
 
 		var shader = gl.createShader(type);
 		gl.shaderSource(shader, source);

@@ -44,12 +44,23 @@ class CharacterCreationScreen extends UISubstateWindow {
 			translate("charName"),
 			[new FlxTextFormatMarkerPair(new FlxTextFormat(0xFFAD1212), "$")]);
 
+<<<<<<< HEAD
 		imageExplorer = new UIImageExplorer(characterNameTextBox.x, characterNameTextBox.y + 30 + 16 + 20, null, 320, 58, (_, _) -> {onLoadImage();}, "images/characters");
 		add(imageExplorer);
 		addLabelOn(imageExplorer, "").applyMarkup(
 			translate("charImgName"),
 			[new FlxTextFormatMarkerPair(new FlxTextFormat(0xFFAD1212), "$")]);
 		imageExplorer.maxSize.y -= 100;
+=======
+		imageList = new UIImageList(10, 190, null, () -> {checkRequired();});
+		var listTxt = addLabelOn(imageList, "");
+		listTxt.applyMarkup(
+			translate('charImgName'),
+			[new FlxTextFormatMarkerPair(new FlxTextFormat(0xFFAD1212), "$")]
+		);
+		listTxt.x += 30;
+		add(imageList);
+>>>>>>> v1.1.0
 
 		saveButton = new UIButton(windowSpr.x + windowSpr.bWidth - 20 - 125, windowSpr.y + windowSpr.bHeight - 16 - 32, TU.translate("editor.saveClose"), function() {
 			close();

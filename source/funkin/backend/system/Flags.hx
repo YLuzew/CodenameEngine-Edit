@@ -19,7 +19,7 @@ class Flags {
 
 	// -- Codename's Addon Config --
 	@:bypass public static var addonFlags:Map<String, Dynamic> = [];
-	public static var CURRENT_API_VERSION:Int = 3;
+	public static var CURRENT_API_VERSION:Int = 4;
 
 	// -- Codename's ZipFolderLibrary Config --
 	public static var ALLOWED_ZIP_EXTENSIONS:Array<String> = ["zip"];
@@ -57,15 +57,28 @@ class Flags {
 
 	// [Y-E] 主菜单左下角显示两行：本改版版本 + 上游引擎版本。
 	// VERSION 来自 project.xml，是这份 Edit 的版本；ENGINE_VERSION 是上游基线。
-	public static var ENGINE_VERSION:String = "1.1.0-rc4";
+	public static var ENGINE_VERSION:String = "1.1.0";
 	@:lazy public static var EDIT_VERSION_MESSAGE:String = 'Codename Edit v$VERSION';
 	@:lazy public static var VERSION_MESSAGE:String = 'Codename Engine v$ENGINE_VERSION';
 
-	public static var REPO_NAME:String = "CodenameEngine";
+	// -- Codename Engine's GitHub Information --
 	public static var REPO_OWNER:String = "CodenameCrew";
-	public static var REPO_URL:String = 'https://github.com/$REPO_OWNER/$REPO_NAME';
+	public static var REPO_NAME:String = "CodenameEngine";
+	public static var REPO_URL(get, never):String;
+	public static function get_REPO_URL():String { return 'https://github.com/$REPO_OWNER/$REPO_NAME'; }
+
+	public static var UPDATER_REPO_OWNER:String = REPO_OWNER;
+	public static var UPDATER_REPO_NAME:String = REPO_NAME;
+	public static var UPDATER_REPO_URL(get, never):String;
+	public static function get_UPDATER_REPO_URL():String { return 'https://github.com/$UPDATER_REPO_OWNER/$UPDATER_REPO_NAME'; }
+
+	// -- Codename Engine's Updater Information --
+	@:lazy public static var UPDATER_VERSION_TAG:String = 'v${Application.current.meta.get('version')}';
+	public static var UPDATER_FILE_NAME:String = "update";
+	public static var UPDATE_TIMEOUT:Int = 5; // in seconds.
 
 	@:lazy public static var PATHS_CACHE_LIFETIME:Null<Int> = null;
+<<<<<<< HEAD
 	// [Y-E] 原来是 true：每次切 state 都清空 Paths/AssetsLibraryList 的路径缓存。
 	// 结果就是**每次进歌都是冷缓存**——一首歌进 PlayState 要查上千次路径，
 	// 全都要重新走 Assets.exists() 的真文件系统调用 + PATHS_UNIX_FIX 的全库遍历。
@@ -81,6 +94,26 @@ class Flags {
 	public static var SOUND_EXT:String = #if web "mp3" #else "ogg" #end; // we also support wav
 	public static var VIDEO_EXT:String = "mp4";
 	public static var IMAGE_EXT:String = "png"; // we also support jpg
+=======
+	public static var PATHS_CACHE_RESET_ON_SWITCH_STATE:Bool = true;
+
+	public static var GAME_WIDTH:Int = 1280;
+	public static var GAME_HEIGHT:Int = 720;
+	public static var GAME_TRANSPARENT:Bool = false;
+
+	/**
+	 * Preferred file extensions for the game's audio files.
+	 * NOTE: Having a fuckton of extensions can slow down the game, so i recommend override these with the types you actually use.
+	 */
+	public static var SOUND_EXTS:Array<String> = [#if web "mp3", "ogg", #else "ogg", "mp3", #end "flac", "opus", "wav"];
+	public static var VIDEO_EXTS:Array<String> = ["mp4", "webm", "mkv", "mov"]; // is there any more? // yes frakits
+	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg", "bmp", "svg", "gif", "webp"];
+
+	// DEPRECATED (Remove these later probably 5 API VERSION)
+	@:lazy public static var SOUND_EXT:Null<String> = null;
+	@:lazy public static var VIDEO_EXT:Null<String> = null;
+	@:lazy public static var IMAGE_EXT:Null<String> = null;
+>>>>>>> v1.1.0
 
 	public static var DEFAULT_DISCORD_LOGO_KEY:String = "icon";
 	public static var DEFAULT_DISCORD_CLIENT_ID:String = "1383853614589673472";
@@ -154,15 +187,28 @@ class Flags {
 	public static var DEFAULT_MODCHART_HOLD_SUBDIVISIONS:Int = 4;
 	#end
 
+	public static var LEGACY_SUSTAIN_LENGTH:Null<Bool> = null;
 	public static var SUSTAINS_AS_ONE_NOTE:Null<Bool> = null;
 
+	public static var USE_LEGACY_CHARACTERS_CAM_POS:Null<Bool> = null;
 	public static var USE_LEGACY_CENTER_CAM:Null<Bool> = null;
 	public static var USE_LEGACY_FLXANIMATE_STAGE_MATRIX:Null<Bool> = null;
+	public static var USE_LEGACY_CAMERA_CANVAS_MATRIX:Null<Bool> = null;
+
+	public static var USE_LEGACY_NOTE_ANIM_CREATION:Null<Bool> = null; // Slight increase in memory usage
 
 	public static var CHANGE_WINDOW_TITLE_PLAYSTATE:Bool = true;
 
 	@:also(funkin.game.Character.FALLBACK_DEAD_CHARACTER)
 	public static var DEFAULT_GAMEOVER_CHARACTER:String = "bf-dead";
+
+	/**
+	* If disabled, all characters in the "Character Change" event
+	* are made as soon as the event is called. Otherwise, a cache
+	* system lods them as soon as you enter gameplay, solving issues
+	* with character scripts. (EXPERIMENTAL)
+	*/
+	public static var CHARACTER_CHANGE_FULL_CACHE:Bool = false;
 
 	public static var DEFAULT_CAM_ZOOM_INTERVAL:Int = 1;
 	public static var DEFAULT_CAM_ZOOM_OFFSET:Float = 0;
@@ -183,7 +229,7 @@ class Flags {
 	// Font configuration
 	public static var DEFAULT_FONT:String = "vcr.ttf";
 	public static var DEFAULT_FONT_SIZE:Int = 16;
-	
+
 	public static var DEFAULT_ALT_ANIM_SUFFIX:String = "-alt";
 
 	// to translate these you need to convert them into ids
@@ -198,7 +244,7 @@ class Flags {
 	// Restart Cutscene -> pause.restartCutscene
 	public static var DEFAULT_PAUSE_ITEMS:Array<String> = ['Resume', 'Restart Song', 'Change Controls', 'Change Options', 'Exit to menu', "Exit to charter"];
 	public static var DEFAULT_CUTSCENE_PAUSE_ITEMS:Array<String> = ['Resume Cutscene', 'Skip Cutscene', 'Restart Cutscene', 'Exit to menu'];
-	public static var DEFAULT_GITAROO:Bool = true;
+	public static var DEFAULT_GITAROO:Bool = false;
 	public static var GITAROO_CHANCE:Float = 0.1;
 	public static var DEFAULT_MUTE_VOCALS_ON_MISS:Bool = true;
 
@@ -219,6 +265,8 @@ class Flags {
 	@:also(funkin.game.PlayState.daPixelZoom)
 	public static var PIXEL_ART_SCALE:Float = 6.0;
 
+	public static var RECENTER_SCORE_TEXTS:Null<Bool> = null;  // for translations overlapping texts  - Nex
+
 	public static var DEFAULT_COMBO_GROUP_MAX_SIZE:Int = 25;
 
 	public static var DEFAULT_STRUM_AMOUNT:Int = 4;
@@ -238,6 +286,8 @@ class Flags {
 	public static var DISABLE_TRANSITIONS:Bool = false;
 	public static var DISABLE_LANGUAGES:Bool = false;
 	public static var DISABLE_AUTOUPDATER:Bool = false;
+
+	public static var DISPATCH_DUMMY_SCRIPT:Bool = false;
 
 	@:also(funkin.backend.MusicBeatTransition.script)
 	public static var DEFAULT_TRANSITION_SCRIPT:String = "";
@@ -329,12 +379,81 @@ class Flags {
 	}
 
 	private static function loadPost() {
+<<<<<<< HEAD
 		if (MOD_API_VERSION == null) MOD_API_VERSION = CURRENT_API_VERSION;
 		if (WINDOW_TITLE_USE_MOD_NAME == null) WINDOW_TITLE_USE_MOD_NAME = !overridenFlags.exists('TITLE') && overridenFlags.exists('MOD_NAME');
 		if (USE_LEGACY_TIMING == null) USE_LEGACY_TIMING = MOD_API_VERSION < 2;
 		if (SUSTAINS_AS_ONE_NOTE == null) SUSTAINS_AS_ONE_NOTE = MOD_API_VERSION >= 2;
 		if (USE_LEGACY_CENTER_CAM == null) USE_LEGACY_CENTER_CAM = MOD_API_VERSION < 3;
 		if (USE_LEGACY_FLXANIMATE_STAGE_MATRIX == null) USE_LEGACY_FLXANIMATE_STAGE_MATRIX = MOD_API_VERSION < 3;
+=======
+		MOD_API_VERSION ??= CURRENT_API_VERSION;
+		WINDOW_TITLE_USE_MOD_NAME ??= !overridenFlags.exists('TITLE') && overridenFlags.exists('MOD_NAME');
+		DEFAULT_GLSL_VERSION ??= openfl.utils.GLSLSourceAssembler.getDefaultVersion();
+		if (PATHS_CASE_SENSITIVE_FIX == null) {
+			#if windows
+			for (l in Paths.assetsTree.libraries) {
+				final lib = AssetsLibraryList.getCleanLibrary(l);
+				if (!(lib is IModsAssetLibrary) || (lib is TranslatedAssetLibrary)) continue;
+
+				if (PATHS_CASE_SENSITIVE_FIX = !(lib is ModsFolderLibrary)) break;
+			}
+
+			PATHS_CASE_SENSITIVE_FIX ??= false;
+			#else
+			PATHS_CASE_SENSITIVE_FIX = true;
+			#end
+		}
+
+		LEGACY_SUSTAIN_LENGTH ??= MOD_API_VERSION < 2;
+		USE_LEGACY_TIMING ??= MOD_API_VERSION < 2;
+		SUSTAINS_AS_ONE_NOTE ??= MOD_API_VERSION >= 2;
+		DEFAULT_SOUND_TIME_SCALED_PITCH ??= MOD_API_VERSION >= 2;
+		USE_SOUND_VOLUME_CURVE ??= MOD_API_VERSION >= 2;
+		USE_FLXTRAIL_FRAMES ??= MOD_API_VERSION < 2;
+		USE_LEGACY_CENTER_CAM ??= MOD_API_VERSION < 3;
+		USE_LEGACY_FLXANIMATE_STAGE_MATRIX ??= MOD_API_VERSION < 3;
+		USE_LEGACY_CAMERA_CANVAS_MATRIX ??= MOD_API_VERSION < 4;
+		USE_LEGACY_CHARACTERS_CAM_POS ??= MOD_API_VERSION < 4;
+		USE_LEGACY_NOTE_ANIM_CREATION ??= MOD_API_VERSION < 4;
+		RECENTER_SCORE_TEXTS ??= MOD_API_VERSION >= 4;
+
+		if (StringTools.trim(MOD_DISCORD_CLIENT_ID) == "") {
+			MOD_DISCORD_CLIENT_ID = DEFAULT_DISCORD_CLIENT_ID;
+			MOD_DISCORD_LOGO_KEY = DEFAULT_DISCORD_LOGO_KEY;
+			MOD_DISCORD_LOGO_TEXT = DEFAULT_DISCORD_LOGO_TEXT;
+		}
+
+		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
+		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;
+		flixel.FlxCamera.defaultLegacyCanvasMatrix = cast USE_LEGACY_CAMERA_CANVAS_MATRIX;
+
+		FlxG.stage.color = GAME_TRANSPARENT ? null : 0;
+
+		if (SOUND_EXT == null) SOUND_EXT = SOUND_EXTS[0]; else SOUND_EXTS = [SOUND_EXT];
+		if (VIDEO_EXT == null) VIDEO_EXT = VIDEO_EXTS[0]; else VIDEO_EXTS = [VIDEO_EXT];
+		if (IMAGE_EXT == null) IMAGE_EXT = IMAGE_EXTS[0]; else IMAGE_EXTS = [IMAGE_EXT];
+
+		final compIcons = [];
+		if (MOD_ICON != null) compIcons.push(MOD_ICON);
+		if (MOD_ICON16 != null) compIcons.push(MOD_ICON16);
+		if (MOD_ICON24 != null) compIcons.push(MOD_ICON24);
+		if (MOD_ICON32 != null) compIcons.push(MOD_ICON32);
+		if (MOD_ICON64 != null) compIcons.push(MOD_ICON64);
+
+		if (compIcons.length > 0) MOD_ICONS = compIcons;
+
+		modIconImages = [];
+		var path:String;
+		for (icon in MOD_ICONS) {
+			if (Assets.exists(icon)) path = icon;
+			else if (!Assets.exists(path = Paths.image(icon))) continue;
+
+			modIconImages.push(Image.fromBytes(Assets.getBytes(path)));
+		}
+
+		modIconImages.sort((a:Image, b:Image) -> Math.max(a.width, a.height) < Math.max(b.width, b.height) ? 1 : -1);
+>>>>>>> v1.1.0
 	}
 
 	public static function loadFromDatas(datas:Array<String>):Map<String, String> {

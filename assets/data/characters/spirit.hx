@@ -1,5 +1,6 @@
 import flixel.addons.effects.FlxTrail;
 
+<<<<<<< HEAD
 var self = this;
 var trail:FlxTrail;
 function postCreate() {
@@ -13,4 +14,9 @@ function update(elapsed) {
 		PlayState.instance.insert(PlayState.instance.members.indexOf(self), trail);
 		disableScript();
 	}
+=======
+function gamePostCreate() {
+	PlayState.instance.insert(PlayState.instance.members.indexOf(this), new FlxTrail(this, null, 4, 0.4, 0.3, 0.069));
+	disableScript();
+>>>>>>> v1.1.0
 }

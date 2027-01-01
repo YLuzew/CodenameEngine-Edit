@@ -251,9 +251,34 @@ final class AudioAnalyzer {
 	 */
 	public var byteSize(default, null):Int;
 
+<<<<<<< HEAD
 	var __toBits:Float;
 	var __wordSize:Int;
 	var __sampleSize:Int;
+=======
+	/**
+	 * Whether or not should it ignore FlxSoundData.volume
+	 */
+	public var ignoreDataVolume:Bool = false;
+
+	var _sampleSize:Int;
+	var _mins:Array<Int> = [];
+	var _maxs:Array<Int> = [];
+	//var _decoder:FunkinAudioDecoder;
+	//var _buffer:ArrayBuffer;
+	//var _bufferLen:Int;
+	//var _bufferLastSize:Int;
+	//var _bufferLastSample:Int;
+	var _sampleIndex:Int;
+	var _sampleChannel:Int;
+	var _sampleValue:Int;
+	var _sampleValueGain:Float;
+	var _sampleOutputMerge:Bool;
+	var _sampleOutputLength:Int;
+	var _sampleOutput:Array<Float>;
+	var _samples:Array<Float>;
+	var _frequencies:Array<Float>;
+>>>>>>> v1.1.0
 
 	#if (lime_cffi && lime_vorbis)
 	var __vorbis:VorbisFile;
@@ -414,6 +439,7 @@ final class AudioAnalyzer {
 			__sampleOutput[__sampleIndex] += b * __sampleToValue;
 	}
 
+<<<<<<< HEAD
 	function __getSamplesCallbackChannel(b:Int, c:Int):Void if (__sampleIndex < __sampleOutputLength) {
 		if (c == __sampleChannel) {
 			if (__sampleOutputMerge) __sampleOutput[__sampleIndex] += b * __sampleToValue;
@@ -426,6 +452,45 @@ final class AudioAnalyzer {
 		if (__sampleOutputMerge) __sampleOutput[__sampleIndex] += b * __sampleToValue;
 		else __sampleOutput[__sampleIndex] = b * __sampleToValue;
 		__sampleIndex++;
+=======
+		if (c == _sampleChannel) {
+			if (ignoreDataVolume) {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += _sampleValue / byteSize;
+				else _sampleOutput[_sampleIndex] = _sampleValue / byteSize;
+			}
+			else {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += _sampleValue / byteSize * data.volume;
+				else _sampleOutput[_sampleIndex] = _sampleValue / byteSize * data.volume;
+			}
+			_sampleIndex++;
+		}
+	}
+
+	function _getSamplesCallbackChannel(b:Int, c:Int):Void if (_sampleIndex < _sampleOutputLength) {
+		if (c == _sampleChannel) {
+			if (ignoreDataVolume) {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
+				else _sampleOutput[_sampleIndex] = b / byteSize;
+			}
+			else {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize * data.volume;
+				else _sampleOutput[_sampleIndex] = b / byteSize * data.volume;
+			}
+			_sampleIndex++;
+		}
+	}
+
+	function _getSamplesCallback(b:Int, c:Int):Void if (_sampleIndex < _sampleOutputLength) {
+		if (ignoreDataVolume) {
+			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
+			else _sampleOutput[_sampleIndex] = b / byteSize;
+		}
+		else {
+			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize * data.volume;
+			else _sampleOutput[_sampleIndex] = b / byteSize * data.volume;
+		}
+		_sampleIndex++;
+>>>>>>> v1.1.0
 	}
 
 	/**
@@ -449,6 +514,7 @@ final class AudioAnalyzer {
 		#end
 	}
 
+<<<<<<< HEAD
 	inline function __readData(startPos:Float, endPos:Float, callback:AudioAnalyzerCallback) {
 		var pos = Math.floor(startPos * __toBits), end = Math.min(Math.floor(endPos * __toBits), buffer.data.buffer.length), c = 0;
 		pos -= pos % __sampleSize;
@@ -458,6 +524,17 @@ final class AudioAnalyzer {
 			callback(getByte(buffer.data.buffer, pos, __wordSize), c);
 			if (++c > buffer.channels) c = 0;
 			pos += __wordSize;
+=======
+	inline function _readData(startIndex:Int, endIndex:Int, callback:ReadCallback) {
+		if (endIndex > data.buffer.data.byteLength) endIndex = data.buffer.data.byteLength;
+		if (startIndex < 0) startIndex = 0;
+
+		var buffer = data.buffer.data.buffer, byteRate = data.bitsPerSample >> 3, c = 0;
+		while (startIndex < endIndex) {
+			callback(getByte(buffer, startIndex, byteRate), c);
+			startIndex += byteRate;
+			if (++c == data.channels) c = 0;
+>>>>>>> v1.1.0
 		}
 	}
 
@@ -468,6 +545,7 @@ final class AudioAnalyzer {
 	inline function __readStream(startPos:Float, endPos:Float, callback:AudioAnalyzerCallback):Float @:privateAccess {
 		final backend = sound._source.__backend;
 
+<<<<<<< HEAD
 		// TODO: Wrap it with try until i figured it out an effective way to do this...
 		// So... sometimes it just uses the decoder even if it looks good?? please help
 		var n = Math.floor((endPos - startPos) * __toBits);
@@ -479,6 +557,32 @@ final class AudioAnalyzer {
 				pos -= size;
 				buf = backend.bufferDatas[i].buffer;
 				size = backend.bufferLengths[i];
+=======
+		final max = backend.bufferViews.length;
+		var byteRate = data.bitsPerSample >> 3, i = max - backend.queuedBuffers, buffer:ArrayBuffer, bufferLen:Int, bufferSample:Int, pos:Int, c:Int;
+
+		while (i < max && startSample < endSample) {
+			bufferSample = backend.bufferCurs[i];
+			if (startSample < bufferSample) {
+				if (bufferSample >= endSample) break;
+				startSample = bufferSample;
+			}
+
+			if ((pos = (startSample - bufferSample) * _sampleSize) < (bufferLen = backend.bufferLens[i])) {
+				buffer = backend.bufferViews[i].buffer;
+				c = 0;
+				while (startSample < endSample) {
+					callback(getByte(buffer, pos, byteRate), c);
+					if ((pos += byteRate) >= bufferLen) {
+						startSample++;
+						break;
+					}
+					else if (++c == data.channels) {
+						c = 0;
+						startSample++;
+					}
+				}
+>>>>>>> v1.1.0
 			}
 			if (i >= backend.bufferLengths.length) break;
 			if ((pos -= pos % __sampleSize) < 0) pos = 0;
