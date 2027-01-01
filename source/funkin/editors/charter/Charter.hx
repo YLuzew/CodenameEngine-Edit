@@ -5,6 +5,7 @@ package funkin.editors.charter;
 import flixel.input.keyboard.FlxKey;
 import flixel.math.FlxPoint;
 import flixel.sound.FlxSound;
+import flixel.sound.FlxSoundData;
 import flixel.util.FlxSort;
 import funkin.backend.chart.*;
 import funkin.backend.chart.ChartData;
@@ -369,6 +370,11 @@ class Charter extends UIState {
 						keybind: [SPACE],
 						onSelect: _playback_play
 					},
+					{
+						label: translate("playback.snap"),
+						onSelect: _playback_snap,
+						icon: Options.charterPauseQuant ? 1 : 0
+					},
 					null,
 					{
 						label: translate("playback.speedRaise", ["25"]),
@@ -578,11 +584,6 @@ class Charter extends UIState {
 		// add the ui group
 		add(uiGroup);
 
-		addDPad("CHART_EDITOR");
-		addButton("CHART_EDITOR");
-		addDPadCamera();
-		addButtonCamera();
-
 		loadSong();
 
 		if (Framerate.isLoaded) {
@@ -632,11 +633,6 @@ class Charter extends UIState {
 		Conductor.setupSong(PlayState.SONG);
 		noteTypes = PlayState.SONG.noteTypes;
 
-<<<<<<< HEAD
-		FlxG.sound.setMusic(FlxG.sound.load(Paths.inst(__song, __diff, PlayState.SONG.meta.instSuffix)));
-		if (Assets.exists(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix)))
-			vocals = FlxG.sound.load(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix));
-=======
 		// TODO: MAYBE MAKE WAVEFORMS WORK TOO FOR STREAMED SOUNDS??
 
 		var data = FlxSoundData.fromAssetKey(Paths.inst(__song, __diff, PlayState.SONG.meta.instSuffix), false);
@@ -652,9 +648,11 @@ class Charter extends UIState {
 
 			vocals = FlxG.sound.load(data);
 		}
->>>>>>> v1.1.0
 		else
-			vocals = new FlxSound();
+		{
+			vocals = FlxG.sound.list.recycle(FlxSound);
+			vocals.alive = vocals.exists = true;
+		}
 
 		vocals.muted = !PlayState.SONG.meta.needsVoices;
 		vocals.group = FlxG.sound.defaultMusicGroup;
@@ -665,6 +663,28 @@ class Charter extends UIState {
 		for (strL in PlayState.SONG.strumLines) {
 			createStrumline(strumLines.members.length, strL, false, false);
 			noteCount += strL.notes.length;
+		}
+
+		// checks for newly created songs
+		if (PlayState.SONG.strumLines.length == 0) {
+			createStrumline(0, {
+				characters: ["dad"],
+				type: 0, // Opponent
+				notes: [],
+				position: "dad",
+				visible: true,
+				keyCount: 4
+			}, false, false);
+
+			createStrumline(1, {
+				characters: ["bf"],
+				type: 1, // Player
+				notes: [],
+				position: "boyfriend",
+				visible: true,
+				strumLinePos: 0.75,
+				keyCount: 4
+			}, false, false);
 		}
 
 		// create notes
@@ -879,8 +899,6 @@ class Charter extends UIState {
 			else selection = [s];
 		}
 
-		var pointerJustReleased:Bool = controls.mobileC ? ScreenUtil.touch.justReleased : FlxG.mouse.justReleased;
-
 		for (group in [notesGroup, leftEventsGroup, rightEventsGroup]) {
 			var group:FlxTypedGroup<Dynamic> = cast group;
 			group.forEach(function(s) {
@@ -888,8 +906,8 @@ class Charter extends UIState {
 				if (gridActionType == NONE) {
 					if (s is CharterNote) {
 						var n:CharterNote = cast s;
-						if ((n.hovered || n.sustainDraggable) && pointerJustReleased) select(cast s);
-					} else if (pointerJustReleased && s.hovered) select(cast s);
+						if ((n.hovered || n.sustainDraggable) && FlxG.mouse.justReleased) select(cast s);
+					} else if (FlxG.mouse.justReleased && s.hovered) select(cast s);
 				}
 			});
 		}
@@ -925,54 +943,15 @@ class Charter extends UIState {
 		}
 	}
 
-	/* The Function That Checks MobilePad Click */
-	public function isTouchingMobilePad():Bool {
-		if (!controls.mobileC || mobileManager == null) return false;
-
-		if (mobileManager.checkState("any", "pressed") || mobileManager.checkState("any", "justPressed") || mobileManager.checkState("any", "justReleased")) {
-			return true;
-		}
-
-		return false;
-	}
-
 	var deletedNotes:Selection = new Selection();
 	public function updateNoteLogic(elapsed:Float) {
-		// ignore the codes when touching the mobilePad
-		if (isTouchingMobilePad()) return;
-
 		updateSelectionLogic();
-
-		var pointerPressed:Bool = false;
-		var pointerJustPressed:Bool = false;
-		var pointerJustReleased:Bool = false;
-		var pointerJustPressedRight:Bool = false;
-		var pointerJustReleasedRight:Bool = false;
-
-		/**
-		 * DYNAMIC POINTER RESOLUTION
-		 */
-		if (controls.mobileC) {
-			ScreenUtil.touch?.instance?.getWorldPosition(charterCamera, mousePos);
-			pointerPressed = ScreenUtil.touch.pressed;
-			pointerJustPressed = ScreenUtil.touch.justPressed;
-			pointerJustReleased = ScreenUtil.touch.justReleased;
-
-			pointerJustPressedRight = mobileCJustPressed("R");
-			pointerJustReleasedRight = mobileCJustReleased("R");
-		} else {
-			FlxG.mouse.getWorldPosition(charterCamera, mousePos);
-			pointerPressed = FlxG.mouse.pressed;
-			pointerJustPressed = FlxG.mouse.justPressed;
-			pointerJustReleased = FlxG.mouse.justReleased;
-			pointerJustPressedRight = FlxG.mouse.justPressedRight;
-			pointerJustReleasedRight = FlxG.mouse.justReleasedRight;
-		}
 
 		/**
 		 * NOTE DRAG HANDLING
 		 */
-		if (!gridBackdropDummy.hoveredByChild && !pointerPressed)
+		FlxG.mouse.getWorldPosition(charterCamera, mousePos);
+		if (!gridBackdropDummy.hoveredByChild && !FlxG.mouse.pressed)
 			gridActionType = NONE;
 		selectionBox.visible = false;
 		switch(gridActionType) {
@@ -984,7 +963,7 @@ class Charter extends UIState {
 						selectionBox.y = Math.min(mousePos.y, dragStartPos.y);
 						selectionBox.bWidth = Std.int(Math.abs(mousePos.x - dragStartPos.x));
 						selectionBox.bHeight = Std.int(Math.abs(mousePos.y - dragStartPos.y));
-						if (pointerJustReleased) isSelecting = false;
+						if (FlxG.mouse.justReleased) isSelecting = false;
 					} else {
 						if (FlxG.keys.pressed.SHIFT) {
 							for (group in [notesGroup, leftEventsGroup, rightEventsGroup]) {
@@ -1016,10 +995,10 @@ class Charter extends UIState {
 				}
 			case INVALID_DRAG:
 				// do nothing, locked
-				if (!pointerPressed)
+				if (!FlxG.mouse.pressed)
 					gridActionType = NONE;
 			case NOTE_DRAG:
-				selectionDragging = pointerPressed;
+				selectionDragging = FlxG.mouse.pressed;
 				if (selectionDragging) {
 					gridBackdrops.draggingObj = null;
 					selection.loop(function (n:CharterNote) {
@@ -1052,6 +1031,7 @@ class Charter extends UIState {
 
 							var boundedChange:FlxPoint = changePoint.clone();
 
+							// Some maths, so cool bro -lunar (i don't know why i quote my self here)
 							if (s.step + changePoint.x < 0) boundedChange.x += Math.abs(s.step + changePoint.x);
 							if (s.step + changePoint.x > __endStep-1) boundedChange.x -= (s.step + changePoint.x) - (__endStep-1);
 
@@ -1093,15 +1073,16 @@ class Charter extends UIState {
 					currentCursor = ARROW;
 				}
 			case NONE:
-				if (pointerJustPressed)
-					controls.mobileC ? ScreenUtil.touch?.instance?.getWorldPosition(charterCamera, dragStartPos) : FlxG.mouse.getWorldPosition(charterCamera, dragStartPos);
-				else if (pointerJustPressedRight) {
+				if (FlxG.mouse.justPressed)
+					FlxG.mouse.getWorldPosition(charterCamera, dragStartPos);
+				else if (FlxG.mouse.justPressedRight) {
 					closeCurrentContextMenu();
 					gridActionType = DELETE_SELECTION;
 				}
 
 				if (gridBackdropDummy.hovered) {
-					if (pointerJustPressed) isSelecting = true;
+					// AUTO DETECT
+					if (FlxG.mouse.justPressed) isSelecting = true;
 					if (isSelecting && (Math.abs(mousePos.x - dragStartPos.x) > 20 || Math.abs(mousePos.y - dragStartPos.y) > 20)) {
 						gridActionType = BOX_SELECTION;
 					}
@@ -1109,7 +1090,7 @@ class Charter extends UIState {
 					var id = Math.floor(mousePos.x / 40);
 					var mouseOnGrid = id >= 0 && id < strumLines.totalKeyCount && mousePos.y >= 0;
 
-					if (pointerJustReleased) {
+					if (FlxG.mouse.justReleased) {
 						for (n in selection) n.selected = false;
 						selection = [];
 
@@ -1129,7 +1110,7 @@ class Charter extends UIState {
 						isSelecting = false;
 					}
 				} else if (gridBackdropDummy.hoveredByChild) {
-					if (pointerPressed) {
+					if (FlxG.mouse.pressed) {
 						var noteHovered:Bool = false;
 						for(n in selection) if (n.hovered) {noteHovered = true; break;}
 
@@ -1173,7 +1154,7 @@ class Charter extends UIState {
 					}
 				}
 			case SUSTAIN_DRAG:
-				selectionDragging = pointerPressed;
+				selectionDragging = FlxG.mouse.pressed;
 				if (selectionDragging) {
 					currentCursor = CLICK;
 					selection.loop(function (n:CharterNote) {
@@ -1215,18 +1196,14 @@ class Charter extends UIState {
 					}
 				});
 
-				if (pointerJustReleasedRight) {
+				if (FlxG.mouse.justReleasedRight) {
 					if (deletedNotes.length > 0) {
 						undos.addToUndo(CDeleteSelection(deletedNotes.copy()));
 					}
 					else if (noteDeleteAnims.garbageIcon.alpha <= .5) {
-<<<<<<< HEAD
-						var contextMousePos = controls.mobileC ? ScreenUtil.touch?.instance?.getScreenPosition(uiCamera) : FlxG.mouse.getScreenPosition(uiCamera);
-=======
 						var mousePos = FlxG.mouse.getViewPosition(uiCamera);
->>>>>>> v1.1.0
 						closeCurrentContextMenu();
-						openContextMenu(topMenu[1].childs, null, contextMousePos.x, contextMousePos.y);
+						openContextMenu(topMenu[1].childs, null, mousePos.x, mousePos.y);
 					}
 					gridActionType = NONE; deletedNotes = [];
 				}
@@ -1288,6 +1265,7 @@ class Charter extends UIState {
 			var note:CharterNote = cast selected;
 			note.strumLineID = strumLines.members.indexOf(note.strumLine);
 			note.strumLine = null; // For static undos :D
+			CharterNote.callScriptOnNote('onCharterNoteDelete', note);
 			notesGroup.remove(note);
 			note.kill();
 		} else if (selected is CharterEvent) {
@@ -1307,9 +1285,11 @@ class Charter extends UIState {
 
 		notesGroup.autoSort = false;
 		selection.loop(function (n:CharterNote) {
+			final lastAlive = n.alive;
 			n.strumLine = strumLines.members[n.strumLineID];
 			n.revive();
 			notesGroup.add(n);
+			if (!lastAlive) CharterNote.callScriptOnNote('onCharterNoteRevive', n);
 		}, function (e:CharterEvent) {
 			e.revive();
 			(e.global ? rightEventsGroup : leftEventsGroup).add(e);
@@ -1476,32 +1456,6 @@ class Charter extends UIState {
 	}
 	#end
 
-	public function handleMobileInputs() {
-		// DPadMode
-		if (mobileCPressed("LEFT")) sideScroll -= 20;
-		if (mobileCPressed("RIGHT")) sideScroll += 20;
-		if (mobileCPressed("UP")) Conductor.songPosition -= Conductor.stepCrochet;
-		if (mobileCPressed("DOWN")) Conductor.songPosition += Conductor.stepCrochet;
-		if (mobileCJustPressed("UP2")) _note_subtractsustain(null);
-		if (mobileCJustPressed("DOWN2")) _note_addsustain(null);
-
-		// ActionMode
-		if (mobileCJustPressed("A")) _chart_playtest(null);
-		if (mobileCJustPressed("B")) _playback_play(null);
-		if (mobileCJustPressed("C")) _edit_copy(null);
-		if (mobileCJustPressed("X")) _edit_cut(null);
-		if (mobileCJustPressed("Y")) _edit_redo(null);
-		if (mobileCJustPressed("Z")) _edit_undo(null);
-		if (mobileCJustPressed("V")) _edit_paste(null);
-		if (mobileCJustPressed("O")) _opponent_camera_add(null);
-		if (mobileCJustPressed("P")) _player_camera_add(null);
-		if (mobileCJustPressed("D")) _edit_delete(null);
-
-		// Unused Buttons
-		if (mobileCJustPressed("PLUS")) _view_zoomin(null);
-		if (mobileCJustPressed("MINUS")) _view_zoomout(null);
-	}
-
 	var __crochet:Float;
 	var __firstFrame:Bool = true;
 	var __timer:Float = 0;
@@ -1518,8 +1472,6 @@ class Charter extends UIState {
 	}
 
 	public override function update(elapsed:Float) {
-		if (controls.mobileC) handleMobileInputs();
-
 		if (Options.charterRainbowWaveforms) {
 			__timer += elapsed/8;
 			for (shader in waveformHandler.waveShaders) {
@@ -1882,7 +1834,6 @@ class Charter extends UIState {
 		if (selection == null || selection.length == 0) return;
 		selection.loop((n:CharterNote) -> {
 			noteDeleteAnims.deleteNotes.push({note: n, time: noteDeleteAnims.deleteTime});
-			CharterNote.callScriptOnNote('onCharterNoteDelete', n);
 		});
 		selection = deleteSelection(selection, true);
 	}
@@ -1897,7 +1848,6 @@ class Charter extends UIState {
 			if (oldNote != null && oldNote.step == note.step && oldNote.strumLineID == note.strumLineID && oldNote.id == note.id) {
 				noteDeleteAnims.deleteNotes.push({note: oldNote, time: noteDeleteAnims.deleteTime});
 				toDelete.push(oldNote);
-				CharterNote.callScriptOnNote('onCharterNoteDelete', oldNote);
 			}
 			oldNote = note;
 		}
@@ -2053,16 +2003,21 @@ class Charter extends UIState {
 		if (Conductor.songPosition >= FlxG.sound.music.getDefault(vocals).length - Conductor.songOffset) return;
 
 		if (FlxG.sound.music.playing) {
-			FlxG.sound.music.pause();
-			vocals.pause();
-			for (strumLine in strumLines.members) strumLine.vocals.pause();
-		} else {
-			FlxG.sound.music.play(true, Conductor.songPosition + Conductor.songOffset);
-			vocals.play(true, FlxG.sound.music.getActualTime());
-			for (strumLine in strumLines.members) {
-				strumLine.vocals.play(true, FlxG.sound.music.getActualTime());
-			}
+			final arr = [FlxG.sound.music, vocals];
+			for (strumLine in strumLines.members) arr.push(strumLine.vocals);
+			FlxSound.pauseSounds(arr);
+
+			if (Options.charterPauseQuant) Conductor.songPosition = Conductor.getTimeForStep(quantStep(Conductor.curStepFloat));
 		}
+		else {
+			final time = Conductor.songPosition + Conductor.songOffset;
+			final arr = [FlxG.sound.music.prepare(time), vocals.prepare(time)];
+			for (strumLine in strumLines.members) arr.push(strumLine.vocals.prepare(time));
+			FlxSound.playSounds(arr);
+		}
+	}
+	function _playback_snap(t) {
+		t.icon = (Options.charterPauseQuant = !Options.charterPauseQuant) ? 1 : 0;
 	}
 
 	function _playback_speed_raise(_) playBackSlider.value += .25;
@@ -2464,7 +2419,6 @@ class Charter extends UIState {
 		var hoveredStrum = strumLines.members.indexOf(strumLines.getStrumlineFromID(strumId));
 		if (hoveredStrum != -1) selection = [for (note in notesGroup.members) if (note.strumLineID == hoveredStrum) note];
 	}
-
 	#end
 
 	function changeNoteSustain(change:Float) {

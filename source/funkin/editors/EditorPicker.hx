@@ -83,16 +83,7 @@ class EditorPicker extends MusicBeatSubstate {
 		}
 		sprites[0].selected = true;
 
-<<<<<<< HEAD
-		FlxG.mouse.getScreenPosition(subCam, oldMousePos);
-
-		addDPad("UP_DOWN");
-		addButton("A_B");
-		addDPadCamera();
-		addButtonCamera();
-=======
 		FlxG.mouse.getViewPosition(subCam, oldMousePos);
->>>>>>> v1.1.0
 	}
 
 	public override function update(elapsed:Float) {
@@ -107,19 +98,14 @@ class EditorPicker extends MusicBeatSubstate {
 		}
 		changeSelection(-FlxG.mouse.wheel + (controls.UP_P ? -1 : 0) + (controls.DOWN_P ? 1 : 0));
 
-<<<<<<< HEAD
-		if (!controls.mobileC) FlxG.mouse.getScreenPosition(subCam, curMousePos);
-		if (!controls.mobileC && curMousePos.x != oldMousePos.x || curMousePos.y != oldMousePos.y) {
-=======
 		FlxG.mouse.getViewPosition(subCam, curMousePos);
 		if (curMousePos.x != oldMousePos.x || curMousePos.y != oldMousePos.y) {
->>>>>>> v1.1.0
 			oldMousePos.set(curMousePos.x, curMousePos.y);
 			curSelected = -1;
 			changeSelection(Std.int(curMousePos.y / optionHeight)+1);
 		}
 
-		if (controls.ACCEPT || (FlxG.mouse.justReleased && !controls.mobileC)) {
+		if (controls.ACCEPT || FlxG.mouse.justReleased) {
 			if(options[curSelected].onClick != null)
 				options[curSelected].onClick();
 			else if (options[curSelected].state != null) {

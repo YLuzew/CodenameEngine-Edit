@@ -126,26 +126,6 @@ class UpdateScreen extends MusicBeatState {
 		FlxG.sound.music.stop();
 		overSound.play();
 
-<<<<<<< HEAD
-			FlxG.camera.fade(0xFF000000, overSound.length / 1000, false, function() {
-				if (updater.executableReplaced) {
-					#if windows
-					// the executable has been replaced, restart the game entirely
-					Sys.command('start /B ${AsyncUpdater.executableName}');
-					#elseif !mobile
-					// We have to make the new executable allowed to execute
-					// before we can execute it!
-					Sys.command('chmod +x ${AsyncUpdater.executableName} && ${AsyncUpdater.executableName}');
-					#end
-					openfl.system.System.exit(0);
-				} else {
-					// assets update, switch back to TitleState.
-					FlxG.switchState(new TitleState());
-				}
-			});
-			bf.clipRect = null;
-		}
-=======
 		generalProgress.visible = partProgress.visible = false;
 
 		bf.animation.curAnim.frameRate = 24;
@@ -167,6 +147,5 @@ class UpdateScreen extends MusicBeatState {
 			}
 		});
 		bf.clipRect = null;
->>>>>>> v1.1.0
 	}
 }

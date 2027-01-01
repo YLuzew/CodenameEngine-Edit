@@ -283,10 +283,7 @@
 				<str id="topBar.playback">Reprodução</str>
 				<group name="PlaybackMenu" prefix="playback.">
 					<str id="play">Tocar/Pausar</str>
-<<<<<<< HEAD
-=======
 					<str id="snap">Alinhar tempo à grelha</str>
->>>>>>> v1.1.0
 					<str id="speedRaise">↑ Velocidade {0}%</str>
 					<str id="speedReset">Repor Velocidade</str>
 					<str id="speedLower">↓ Velocidade {0}%</str>
@@ -638,7 +635,7 @@
 
 			<str id="elementName">Nome do Elemento</str>
 			<str id="nameID">Nome Identificador</str>
-			<str id="imageFile">Imagem\n(em "{0}")</str> 
+			<str id="imageFile">Imagem\n(em "{0}")</str>
 			<str id="scroll">Scroll {0}</str> <!-- it's "scroll" here because "deslocamento" is too big -->
 			<str id="scale">Tamanho {0}</str>
 			<str id="width">Largura</str>
@@ -725,21 +722,12 @@
 			<str id="warnings.not-implemented">Criar caixas ainda não foi implementado!</str>
 		</group>
 
-<<<<<<< HEAD
-		<group name="StageAnimEdit" prefix="stageSpriteAnimEditScreen."> 
-			<str id="win-title">A Editar a Animação "{0}"</str> 
-			<str id="anim-title">Dados da Animação</str> 
-			<str id="label">Usar Rótulos\nde Quadro?</str> 
-			<str id="offsets">Posições (X, Y)</str> 
-			<str id="forcePlay">Reprodução Forçada?</str> 
-=======
 		<group name="StageAnimEdit" prefix="stageSpriteAnimEditScreen.">
 			<str id="win-title">A Editar a Animação "{0}"</str>
 			<str id="anim-title">Dados da Animação</str>
 			<str id="label">Usar Rótulos\nde Quadro?</str>
 			<str id="offsets">Desvio (X, Y)</str>
 			<str id="forcePlay">Reprodução Forçada?</str>
->>>>>>> v1.1.0
 		</group>
 	</group>
 

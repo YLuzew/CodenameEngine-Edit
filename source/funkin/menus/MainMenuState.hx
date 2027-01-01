@@ -76,13 +76,12 @@ class MainMenuState extends MusicBeatState
 		}
 
 		FlxG.camera.follow(camFollow, null, 0.06);
-		var modsKey:String = controls.mobileC ? "M" : controls.getKeyName(SWITCHMOD);
 
 		versionText = new FunkinText(5, FlxG.height - 2, 0, [
 			Flags.EDIT_VERSION_MESSAGE,
 			Flags.VERSION_MESSAGE,
 			TU.translate("mainMenu.commit", [Flags.COMMIT_NUMBER, Flags.COMMIT_HASH]),
-			TU.translate("mainMenu.openMods", [modsKey]),
+			TU.translate("mainMenu.openMods", [controls.getKeyName(SWITCHMOD)]),
 			''
 		].join('\n'));
 		versionText.y -= versionText.height;
@@ -91,16 +90,7 @@ class MainMenuState extends MusicBeatState
 
 		changeItem();
 
-<<<<<<< HEAD
-		addDPad("UP_DOWN");
-		addButton("A_B_M_E");
-		addDPadCamera();
-		addButtonCamera();
-
-		devModeWarning = new FunkinText(0, FlxG.height - 50, 1280, "You have to enable DEVELOPER MODE in the miscellaneous settings!", 24);
-=======
 		devModeWarning = new FunkinText(0, FlxG.height - 50, 1280, TU.translate("mainMenu.devWarning"), 24);
->>>>>>> v1.1.0
 		devModeWarning.alignment = CENTER;
 		add(devModeWarning);
 		devModeWarning.scrollFactor.set();
@@ -132,7 +122,7 @@ class MainMenuState extends MusicBeatState
 				}
 				*/
 			}
-			if (!Options.devMode && (FlxG.keys.justPressed.SEVEN || mobileCJustPressed("DEV_ACCESS"))) {
+			if (!Options.devMode && FlxG.keys.justPressed.SEVEN) {
 				FlxG.sound.play(Paths.sound(Flags.DEFAULT_EDITOR_DELETE_SOUND));
 				if (devModeCount++ == 2) {
 					FlxTween.tween(devModeWarning, {alpha: 1}, 0.4);
@@ -164,7 +154,7 @@ class MainMenuState extends MusicBeatState
 
 			if (controls.ACCEPT)
 				selectItem();
-	
+
 			if (FlxG.mouse.justPressed && menuItems != null) {
 				for (index => sprite in menuItems.members) {
 					if (FlxG.mouse.overlaps(sprite)) {
@@ -193,16 +183,6 @@ class MainMenuState extends MusicBeatState
 			});
 		}
 		return super.switchTo(nextState);
-	}
-
-	override function closeSubState() {
-		super.closeSubState();
-		removeDPad();
-		removeButton();
-		addDPad("UP_DOWN");
-		addButton("A_B_M_E");
-		addDPadCamera();
-		addButtonCamera();
 	}
 
 	function selectItem() {

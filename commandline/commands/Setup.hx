@@ -3,14 +3,9 @@ package commands;
 import haxe.crypto.Sha256;
 import haxe.xml.Access;
 import haxe.Json;
-import sys.io.Process;
-#if sys
-import sys.FileSystem;
 import sys.io.File;
-#elseif js
-import js.html.FileSystem;
-import js.html.File;
-#end
+import sys.io.Process;
+import sys.FileSystem;
 
 class Setup {
 	private static function recursiveDelete(path:String) {
@@ -63,7 +58,7 @@ class Setup {
 		if (!FileSystem.exists('.haxelib') && Sys.command('haxelib newrepo') != 0)  // in case the command doesnt go well as a fallback, idk  - Nex
 			FileSystem.createDirectory('.haxelib');
 
-		var libFile = #if desktop "./building/libs.xml" #else './building/libs-mobile.xml' #end;
+		var libFile = "./building/libs.xml";
 		if(args.existsOption("lib")) {
 			libFile = args.getOption("lib");
 			if(libFile == null) {
@@ -337,16 +332,9 @@ class Setup {
 		final vswhere = '$files/Microsoft Visual Studio/Installer/vswhere.exe';
 		if (!FileSystem.exists(vswhere)) return false;
 
-<<<<<<< HEAD
-			// thanks to @crowplexus for these two lines!  - Nex
-			command("curl -# -O https://download.visualstudio.microsoft.com/download/pr/3105fcfe-e771-41d6-9a1c-fc971e7d03a7/8eb13958dc429a6e6f7e0d6704d43a55f18d02a253608351b6bf6723ffdaf24e/vs_Community.exe");
-			command("vs_Community.exe --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows10SDK.19041 -p");
-			FileSystem.deleteFile("vs_Community.exe");
-=======
 		for (arg in args) {
 			final process = new Process(vswhere, arg.split(" "));
 			final out = StringTools.trim(process.stdout.readAll().toString());
->>>>>>> v1.1.0
 
 			if (process.exitCode(true) != 0 || out == "") return false;  // vswhere returns an error code only when theres an actual process error, not if it cant find the component; if it cant find it returns an empty string  - Nex
 		}

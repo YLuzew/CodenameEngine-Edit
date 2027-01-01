@@ -4,6 +4,7 @@ import funkin.editors.ui.UIContextMenu.UIContextMenuOption;
 import flixel.util.FlxColor;
 import flixel.group.FlxSpriteGroup;
 import flixel.sound.FlxSound;
+import flixel.sound.FlxSoundData;
 import funkin.backend.chart.ChartData.ChartStrumLine;
 import funkin.backend.shaders.FunkinShader;
 import funkin.editors.ui.UITopMenu.UITopMenuButton;
@@ -155,16 +156,13 @@ class CharterStrumline extends UISprite {
 	public function updateInfo() {
 		keyCount = strumLine.keyCount != null ? strumLine.keyCount : 4;
 
-<<<<<<< HEAD
-		regenerateIcons(icons);
-
-		var asset = strumLine.vocalsSuffix.length > 0 ? Assets.getSound(Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, strumLine.vocalsSuffix)) : null;
-=======
 		var asset = strumLine.vocalsSuffix.length > 0 ? FlxSoundData.fromAssetKey(Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, strumLine.vocalsSuffix), false) : null;
 		if (asset != null && asset.isStreamable) asset.buffer.load();
->>>>>>> v1.1.0
 
-		if (vocals == null) FlxG.sound.list.add(vocals = new FlxSound());
+		if (vocals == null) {
+			vocals = FlxG.sound.list.recycle(FlxSound);
+			vocals.alive = vocals.exists = true;
+		}
 		if (asset != null) {
 			asset.volume = PlayState.SONG.meta.volume;
 			vocals.reset();

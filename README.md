@@ -1,6 +1,9 @@
 # CodenameEngine-Edit
 
+<<<<<<< ours
 <<<<<<< HEAD
+=======
+>>>>>>> theirs
 > **个人修改版。** 这是 [@恁家牢辕](https://b23.tv/QMLskcX) 做的 Codename Engine 移动端修改版，基于橙子的移动端分支改出来 —— 不是官方版本。目前以自己使用为主，后续会整理成正式发行版。
 >
 > 想要原版请去上游；这里的改动、问题反馈和更新节奏都以这份分支为准。
@@ -250,6 +253,7 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 > [!NOTE]
 > Please keep in mind that, despite these differences, we do not consider our engine to be any better or worse than the others (engine wars are straight up immature and stupid!!).
 
+<<<<<<< ours
 ---
 
 > [!CAUTION]
@@ -275,6 +279,10 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 `.github/workflows/build-android.yml`。手动触发：Actions → Build Android APK → Run workflow；推 `main` 也会触发（`art/**` 和 `**/*.md` 除外）。
 
 <<<<<<< HEAD
+=======
+`.github/workflows/build-android.yml`。手动触发：Actions → Build Android APK → Run workflow；推 `main` 也会触发（`art/**` 和 `**/*.md` 除外）。
+
+>>>>>>> theirs
 `concurrency` 开了 `cancel-in-progress: true`，同一个 ref 上重复触发会把前一个 run 取消 —— 看到 `cancelled` 通常就是这个，不是失败。
 
 ### 踩过的坑
@@ -400,7 +408,10 @@ addons/ mods/ adb/ key.keystore/ project.xml/ shell.nix/ ...
 
 ## 4. 关于这份分支
 
+<<<<<<< ours
 <<<<<<< HEAD
+=======
+>>>>>>> theirs
 | 项 | 说明 |
 | --- | --- |
 | 性质 | 个人修改版（Personal build），非官方；后续整理成正式发行版 |
@@ -409,6 +420,7 @@ addons/ mods/ adb/ key.keystore/ project.xml/ shell.nix/ ...
 | 用途 | 移动端体验（触摸板/键位布局）+ 进歌性能与模组兼容性修补 |
 | 名称 | 现在叫 CodenameEngine-Edit；以后可能改名，例如 **The Yuan Engine** 或 **Star Fall Engine** |
 | 反馈 | 提 issue 或 B 站留言都行；纯上游的问题请回 `azmlpoh/CodenameEngine-Mobile` 或 `CodenameCrew/CodenameEngine` |
+<<<<<<< ours
 =======
   Check out our [wiki](https://codename-engine.com/wiki/).
 </details>
@@ -417,6 +429,11 @@ addons/ mods/ adb/ key.keystore/ project.xml/ shell.nix/ ...
 ## 5. 改动记录
 
 <<<<<<< HEAD
+=======
+
+## 5. 改动记录
+
+>>>>>>> theirs
 | 日期 | 内容 |
 |---|---|
 | 2026-11-07 | 初版：路径缓存、谱面缓存、缓存失效、foxlite 剔除、CI 出包 |
@@ -427,6 +444,7 @@ addons/ mods/ adb/ key.keystore/ project.xml/ shell.nix/ ...
 | 2026-11-29 | `FreeplayState` 三处裸 `FlxG.mouse` 加 `#if desktop`（一次触摸触发两个动作）；Pad-Custom 相机尺寸修正；搬入 `console/` 与 `ImGuiUtil`（条件编译，Android 不参与） |
 | 2026-12-04 | `[IC-EDIT]` 标记统一改成 `[Y-E]`；屏幕控制台上线；`AssetsLibraryList` 补 `getBytes`/`getText` 转发（模组脚本静默失效的根因） |
 | 2026-12-05 | `source/*.hx` 物理直读、`data/states` 单文件无条件兜底、`data/global.hx` 兜底（修模组流程/开场动画）；`@:bypassAccessor` 兼容；移除 `addTouchPad` 系列；控制台改全屏白字黑描边、支持模组换图；`MobileData.setModMap` 读目录前判存在（修 dustin-mod 闪退） |
+<<<<<<< ours
 =======
   Check out our [guide](building/README.md).
 </details>
@@ -441,3 +459,5 @@ addons/ mods/ adb/ key.keystore/ project.xml/ shell.nix/ ...
   - Credits to [Ninjamuffin99](https://github.com/ninjamuffin99) and the [Funkin Crew](https://github.com/FunkinCrew) for the base game Friday Night Funkin'
 </details>
 >>>>>>> v1.1.0
+=======
+>>>>>>> theirs

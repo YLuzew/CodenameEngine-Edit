@@ -132,11 +132,6 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		this.controls = controls;
 		this.notes = new NoteGroup();
 
-<<<<<<< HEAD
-		var v = Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, vocalPrefix);
-		vocals = vocalPrefix != "" ? FlxG.sound.load(Options.streamedVocals ? Assets.getMusic(v) : v) : new FlxSound();
-		vocals.persist = false;
-=======
 		var v = (PlayState.instance != null) ? Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, vocalSuffix) : null;
 		if (v != null && vocalSuffix != "" && Assets.exists(v))
 			vocals = FlxG.sound.load(Options.streamedVocals ? v : flixel.sound.FlxSoundData.fromAssetKey(v, false));
@@ -145,7 +140,6 @@ class StrumLine extends FlxTypedGroup<Strum> {
 			vocals = FlxG.sound.list.recycle(FlxSound);
 			vocals.alive = vocals.exists = true;
 		}
->>>>>>> v1.1.0
 	}
 
 	/**
@@ -457,8 +451,8 @@ class StrumLine extends FlxTypedGroup<Strum> {
 
 	override function destroy() {
 		super.destroy();
-		if(startingPos != null)
-			startingPos.put();
+		vocals?.destroy();
+		if (startingPos != null) startingPos.put();
 		notes = FlxDestroyUtil.destroy(notes);
 	}
 
@@ -497,20 +491,9 @@ class StrumLine extends FlxTypedGroup<Strum> {
 			babyArrow.antialiasing = true;
 			babyArrow.setGraphicSize(Std.int((babyArrow.width * Flags.DEFAULT_NOTE_SCALE) * strumScale));
 
-<<<<<<< HEAD
-			babyArrow.animation.addByPrefix('static', 'arrow${event.animPrefix.toUpperCase()}');
-			babyArrow.animation.addByPrefix('pressed', '${event.animPrefix} press', 24, false);
-			babyArrow.animation.addByPrefix('confirm', '${event.animPrefix} confirm', 24, false);
-			#if linux
-			if (event.animPrefix == "right") {
-				babyArrow.animation.addByPrefix('static', 'arrowRIGHT');
-			}
-			#end
-=======
 			babyArrow.addStrumAnim('static', event.animPrefix, event.strumFPS, event.staticLooped);
 			babyArrow.addStrumAnim('pressed', event.animPrefix, event.strumFPS, event.pressedLooped);
 			babyArrow.addStrumAnim('confirm', event.animPrefix, event.strumFPS, event.confirmLooped);
->>>>>>> v1.1.0
 		}
 
 		babyArrow.cpu = cpu;
@@ -532,8 +515,6 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		return babyArrow;
 	}
 
-<<<<<<< HEAD
-=======
 	public function resetStrumPositions() {
 		var spacing = data?.strumSpacing ?? 1;
 
@@ -545,7 +526,6 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		}
 	}
 
->>>>>>> v1.1.0
 	/**
 	 * Deletes a note from this strumline.
 	 * @param note Note to delete

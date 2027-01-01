@@ -14,70 +14,6 @@ import sys.io.FileOutput;
 class AsyncUpdater {
 	private var path:String = #if windows '${Sys.getEnv("TEMP")}\\Codename Engine\\Updater\\'; #else '.temp/updater/'; #end
 
-<<<<<<< HEAD
-	public function execute() {
-		Main.execAsync(installUpdates);
-	}
-	#end
-
-
-	public static var executableName:String = UpdateUtil.getNameOfExecutable();
-	public static var executableGitHubName:String = UpdateUtil.getNameOfUpdateExecutable();
-
-	public var releases:Array<GitHubRelease>;
-	public var progress:UpdaterProgress = new UpdaterProgress();
-	public var path:String;
-	public var downloadStream:URLLoader;
-	public var executableReplaced:Bool = false;
-
-	public var lastTime:Float = 0;
-	public var oldBytesLoaded:Float = 0;
-
-	public function installUpdates() {
-		prepareInstallationEnvironment();
-		downloadFiles();
-	}
-
-	public function installFiles(files:Array<String>) {
-		progress.step = INSTALLING;
-		progress.files = files.length+1;
-		for(k=>e in files) {
-			var path = '$path$e';
-			progress.curFile = k+1;
-			progress.curFileName = e;
-			trace('extracting file ${path}');
-			var reader = ZipUtil.openZip(path);
-
-			progress.curZipProgress = new ZipProgress();
-			ZipUtil.uncompressZip(reader, Sys.getCwd(), null, progress.curZipProgress);
-			// FileSystem.deleteFile(path);
-		}
-		if (executableReplaced = FileSystem.exists('$path$executableName')) {
-			progress.curFile = files.length;
-			progress.curFileName = executableName;
-
-			var progPath = Sys.programPath();
-			var bakFile = '${Path.withoutExtension(progPath)}.bak';
-			if (FileSystem.exists(bakFile))
-				FileSystem.deleteFile(bakFile);
-			FileSystem.rename(progPath, bakFile);
-			FileSystem.rename('$path$executableName', progPath);
-		}
-	}
-
-	public function downloadFiles() {
-		var files:Array<String> = [];
-		var fileNames:Array<String> = [];
-		var exePath:String = "";
-		for(r in releases) {
-			for(e in r.assets) {
-				if (e.name.toLowerCase() == "update-assets.zip") {
-					files.push(e.browser_download_url);
-					fileNames.push('${Path.withoutExtension(e.name)}-${r.tag_name}.${Path.extension(e.name)}');
-				} else if (e.name.toLowerCase() == executableGitHubName) {
-					exePath = e.browser_download_url;
-				}
-=======
 	public function new(release:GitHubRelease, ?file_names:Array<UpdaterExport>) {
 		this.release = release;
 		this.files_to_download = file_names ?? [{
@@ -88,7 +24,6 @@ class AsyncUpdater {
 				assetName: executableGitHubName,
 				extractTo: '$path${Path.withoutExtension(executableGitHubName)}/',
 				func: replaceBins
->>>>>>> v1.1.0
 			}
 		];
 
@@ -265,12 +200,6 @@ typedef UpdaterExport = {
 
 enum abstract UpdateStep(Int) {
 	var PREPARING = 0;
-<<<<<<< HEAD
-	var DOWNLOADING_ASSETS = 1;
-	var DOWNLOADING_EXECUTABLE = 2;
-	var INSTALLING = 3;
-}
-=======
 	var DOWNLOADING = 1;
 	var EXTRACTING = 2;
 	var COMPLETE = 3;
@@ -281,4 +210,3 @@ typedef UpdateSwap = {
 	var dst:String;  // destination
 	var rel:String;  // its path inside the zip
 }
->>>>>>> v1.1.0

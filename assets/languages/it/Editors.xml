@@ -172,112 +172,6 @@
 		<group name="ChartEditor" prefix="charter.">
 			<!-- Charter.hx -->
 			<group name="TopBar">
-<<<<<<< HEAD
-				<str id="topBar.file">File</str>
-					<group name="FileMenu" prefix="file.">
-						<str id="new">Nuovo</str>
-						<str id="save">Salva</str>
-						<str id="saveAs">Salva come...</str>
-						<str id="saveGlobalEvents">Salva Eventi Globali</str>
-						<str id="saveGlobalEventsAs">Salva Eventi Globali come...</str>
-						<str id="saveNoLocalEvents">Salva Chart senza Eventi Locali</str>
-						<str id="saveNoLocalEventsAs">Salva Chart senza Eventi Locali come...</str>
-						<str id="saveMeta">Salva Metadata</str>
-						<str id="saveMetaAs">Salva Metadata come...</str>
-						<str id="exportFnfLegacy">Esporta per FNF Legacy...</str>
-						<str id="exportPsych">Esporta per Psych Engine...</str>
-						<str id="exit">Esci</str>
-					</group>
-
-					<str id="topBar.edit">Modifica</str>
-					<group name="EditMenu" prefix="edit.">
-						<str id="undo">Annulla</str>
-						<str id="redo">Ripristina</str>
-						<str id="copy">Copia</str>
-						<str id="paste">Incolla</str>
-						<str id="cut">Taglia</str>
-						<str id="delete">Elimina</str>
-						<str id="deletestacked">Elimina Note Impilate</str>
-					</group>
-
-					<str id="topBar.chart">Chart</str>
-					<group name="ChartMenu" prefix="chart.">
-						<str id="playtest">Prova il chart</str>
-						<str id="playtestHere">Prova il chart quà</str>
-						<str id="playtestOpponent">Prova il chart come avversario</str>
-						<str id="playtestOpponentHere">Prova il chart come avversario quà</str>
-						<str id="enableScripts">Abilita gli script durante il playtest</str>
-						<str id="editChartData">Modifica informazioni Chart</str>
-						<str id="editMetadata">Modifica informazioni Metadata</str>
-					</group>
-
-					<str id="topBar.view">Vedi</str>
-					<group name="ViewMenu" prefix="view.">
-						<str id="zoomIn">Zoom avanti</str>
-						<str id="zoomOut">Zoom indietro</str>
-						<str id="resetZoom">Ripristina Zoom</str>
-						<str id="showSectionsSeparator">Mostra Separatore delle Sezioni</str>
-						<str id="showBeatsSeparator">Mostra Separatore delle Battute</str>
-						<str id="rainbowWaveforms">Waveform Arcobaleno</str>
-                        <str id="lowDetailWaveforms">Waveform a Dettagli Ridotti</str> <!--Letteralmente sarebbe "Forme d'onda", ma ha più senso tenere "Waveforms" - Nile-->
-						<str id="scrollLeft">Scorri a sinistra</str>
-						<str id="scrollRight">Scorri a destra</str>
-						<str id="scrollReset">Resetta Scorrimento</str>
-                    </group>
-
-					<str id="topBar.song">Canzone</str>
-					<group name="SongMenu" prefix="song.">
-						<str id="goStart">Torna all'inizio</str>
-						<str id="goEnd">Vai alla fine della canzone</str> <!-- used to be "Go to the end" -->
-						<str id="muteInst">Muta l'audio Strumentale</str>
-						<str id="muteVoices">Muta l'audio delle Voci</str>
-					</group>
-
-                    <group name="BookmarkMenu" prefix="bookmarks.">
-						<str id="addBookmarkHere">Aggiungi Segnalibro Qui</str>
-						<str id="editBookmarkList">Modifica Lista Segnalibri</str>
-						<str id="goTo">Vai a "{0}"</str>
-						<str id="createBookmarkTitle">Creazione nuovo Segnalibro...</str>
-						<str id="createBookmarkName">Nome Segnalibro:</str>
-						<str id="createBookmarkColor">Colore Segnalibro:</str>
-						<str id="editBookmarkListTitle">Lista Segnalibri</str>
-						<str id="editBookmarksTitle">Modifica Segnalibro</str>
-						<str id="newBookmarkName">Nuovo Segnalibro</str>
-					</group>
-
-					<str id="topBar.note">Note</str>
-					<group name="NoteMenu" prefix="note.">
-						<str id="addSustainLength">Estendi nota</str>
-						<str id="subtractSustainLength">Accorcia nota</str>
-						<str id="selectAll">Seleziona tutto</str>
-						<str id="selectMeasure">Seleziona misura</str>
-						<str id="editNoteTypesList">Modifica Lista dei Tipi di Note</str>
-					</group>
-
-					<str id="topBar.snap">Suddivisioni</str>
-					<group name="SnapMenu" prefix="snap.">
-						<str id="increaseSnap">Aumenta Suddivisioni Griglia</str>
-						<str id="resetSnap">Resetta Suddivisioni Griglia</str>
-						<str id="decreaseSnap">Diminuisci Suddivisioni Griglia</str>
-
-						<str id="snap">{0}x Suddivisioni Griglia</str>
-					</group>
-
-					<str id="topBar.playback">Playback</str>
-					<group name="PlaybackMenu" prefix="playback.">
-						<str id="play">Inizia/Pausa</str>
-						<str id="speedRaise">↑ {0}% Velocità</str>
-						<str id="speedReset">Ripristina Velocità</str>
-						<str id="speedLower">↓ {0}% Velocità</str>
-						<str id="sectionBack">Torna indietro di una sezione</str>
-						<str id="sectionForward">Vai avanti di una sezione</str>
-						<str id="sectionStart">Vai all'inizio della sezione</str>
-						<str id="backStep">Vai indietro di un movimento</str>
-						<str id="forwardStep">Vai avanti di un movimento</str>
-						<str id="metronome">Metronomo</str>
-						<str id="visualMetronome">Metronomo Visivo</str>
-                    </group>
-=======
 				<group name="FileMenu" prefix="file.">
 					<str id="new">Nuovo</str>
 					<str id="save">Salva</str>
@@ -291,7 +185,6 @@
 					<str id="exportFnfLegacy">Esporta per FNF Legacy...</str>
 					<str id="exportPsych">Esporta per Psych Engine...</str>
 					<str id="exit">Esci</str>
->>>>>>> v1.1.0
 				</group>
 
 				<str id="topBar.edit">Modifica</str>
@@ -636,57 +529,6 @@
 		</group>
 	</group>
 
-<<<<<<< HEAD
-	<group name="StageCreationScreen" prefix="stageCreationScreen.">
-		<str id="win-title">Creazione Nuovo Palcoscenico</str>
-		<str id="title">Informazioni Palcoscenico</str>
-		<str id="stageName">Nome Palcoscenico</str>
-		<str id="stagePath">Percorso file Palcoscenico</str>
-	</group>
-
-	<group name="StageInfoScreen" prefix="stageInfoScreen.">
-		<str id="win-title">Modificando Informazioni Palcoscenico "{0}"</str>
-		<str id="title">Informazioni Palcoscenico</str>
-		<str id="stageName">Nome Palcoscenico</str>
-		<str id="spritePath">Percorso file Sprite\n(E' necessario ricaricare la pagina)</str>
-		<str id="startCamPos">Posizioni iniziali della Telecamera\n(X, Y)</str>
-		<str id="zoom">Zoom</str>
-	</group>
-
-	<group name="StageElementEditScreen" prefix="stageElementEditScreen.">
-		<str id="win-character-title">Modificando Personaggio "{0}"</str>
-		<str id="win-sprite-title">Modificando Sprite "{0}"</str>
-		<str id="win-title">Modificando XML &lt;{0} /&gt;</str>
-
-		<str id="character-title">Informazioni Personaggio</str>
-		<str id="sprite-title">Informazioni Sprite</str>
-		<str id="title">Informazioni XML</str>
-
-		<str id="elementName">Nome Elemento</str>
-		<str id="nameID">Nome Identificatore</str>
-		<str id="imageFile">File Immagine\n(in "{0}")</str> 
-		<str id="scroll">Scorrimento {0}</str>
-		<str id="scale">Scala {0}</str>
-		<str id="camera">Teleamera {0}</str>
-		<str id="spacing">Spaziatura (X, Y)</str>
-		<str id="skew">Distorsione {0}</str>
-		<str id="alpha">Opacità</str>
-		<str id="angle">Angolazione</str>
-		<str id="zoomFactor">Fattore di Ingrandimento</str>
-		<str id="positionName">Nome Posizione</str>
-		<str id="flipX">Inverti X</str>
-		<str id="antialiasing">Antialiasing</str>
-		<str id="highMemory">Utilizzo di memoria alto</str>
-		<str id="lowMemory">Utilizzo di memoria basso</str>
-		<str id="attributes">Attributi</str>
-		<str id="transformPreview">Anteprima Trasformazione:</str>
-
-		<str id="animType">Tipo di Animazione</str>
-		<group name="AnimTypeDropdown" prefix="animType.">
-			<str id="none">NESSUNO</str>
-			<str id="beat">SUL BEAT</str>
-			<str id="loop">IN LOOP</str>
-=======
 	<group name="StageEditor">
 		<group name="StageSelection" prefix="stageSelection.">
 			<str id="desc">Seleziona un palcoscenico da modificare. Palcoscenici che usano solo HSCRIPT non sono supportati.</str>
@@ -695,7 +537,6 @@
 			<str id="acceptNewStage">Premi CONFERMA per creare un nuovo palcoscenico.</str>
 			<str id="acceptFolder">Premi CONFERMA per modificare questa cartella.</str>
 			<str id="desc-folder">Seleziona un palcoscenico da modificare in {0}</str>
->>>>>>> v1.1.0
 		</group>
 
 		<group name="StageEditor" prefix="stageEditor.">

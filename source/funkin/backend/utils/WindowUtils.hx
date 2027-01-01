@@ -1,20 +1,35 @@
 package funkin.backend.utils;
 
+import lime.graphics.Image;
 import openfl.Lib;
+#if windows
+import funkin.backend.utils.native.Windows;
+#end
 
 final class WindowUtils {
+	/**
+	 * Text title of the game application window.
+	**/
 	public static var title(default, set):String;
 	private static function set_title(value:String):String {
 		title = value;
 		updateTitle();
 		return value;
 	}
+
+	/**
+	 * The text to add before the title window.
+	**/
 	public static var prefix(default, set):String = "";
 	private static function set_prefix(value:String):String {
 		prefix = value;
 		updateTitle();
 		return value;
 	}
+
+	/**
+	 * The text to add after the title window.
+	**/
 	public static var suffix(default, set):String = "";
 	private static function set_suffix(value:String):String {
 		suffix = value;
@@ -22,13 +37,25 @@ final class WindowUtils {
 		return value;
 	}
 
+	/**
+	 * Whether or not to prevent the main game application window from closing first time,
+	 * call WindowUtils.resetClosing in WindowUtils.onClosing to keep preventing the game window from closing.
+	**/
 	public static var preventClosing:Bool = true;
+
+	/**
+	 * The callback when the main game application window is closing.
+	**/
 	public static var onClosing:Void->Void;
 
-	static var __triedClosing:Bool = false;
+	/**
+	 * Resets the preventClosing to keep prevent the main game application window from closing.
+	 * see WindowUtils.preventClosing
+	**/
 	public static inline function resetClosing() __triedClosing = false;
+	static var __triedClosing:Bool = false;
 
-	@:dox(hide) public static inline function init() {
+	@:dox(hide) public static function init() {
 		Lib.application.window.onClose.add(function () {
 			if (preventClosing && !__triedClosing) {
 				Lib.application.window.onClose.cancel();
@@ -41,11 +68,8 @@ final class WindowUtils {
 	/**
 	 * Resets the window title to the application name and resets the prefix and suffix.
 	**/
-	public static inline function resetTitle() {
+	public static function resetTitle() {
 		resetAffixes(false);
-<<<<<<< HEAD
-		title = Flags.TITLE;
-=======
 		title = Flags.WINDOW_TITLE_USE_MOD_NAME ? Flags.MOD_NAME : Flags.TITLE;
 	}
 
@@ -84,14 +108,13 @@ final class WindowUtils {
 		}
 
 		if (FlxG.scaleMode != null) FlxG.scaleMode.onMeasure(width, height);
->>>>>>> v1.1.0
 	}
 
 	/**
 	 * Resets the prefix and suffix.
 	 * @param update Should it update window title.
 	**/
-	public static inline function resetAffixes(update = true) {
+	public static function resetAffixes(update = true) {
 		prefix = suffix = "";
 		if (update) updateTitle();
 	}
@@ -101,13 +124,11 @@ final class WindowUtils {
 	 * @param title The title to set.
 	 * @param image The image to set as the icon.
 	**/
-	public static inline function setWindow(?title:String, ?image:String)
-	{
-		// TODO: Implement ICON SIZES in Flags.
+	public static function setWindow(?title:String, ?image:String) {
 		WindowUtils.title = title != null ? title : (Flags.WINDOW_TITLE_USE_MOD_NAME ? Flags.MOD_NAME : Flags.TITLE);
 
-		var iconPath = image != null ? image : Flags.MOD_ICON;
-		if (Assets.exists(Paths.image(iconPath))) Lib.application.window.setIcon(lime.graphics.Image.fromBytes(Assets.getBytes(Paths.image(iconPath))));
+		if (image != null && Assets.exists(image = Paths.image(image)))
+			Lib.application.window.setIcon(Image.fromBytes(Assets.getBytes(image)));
 	}
 
 	/**

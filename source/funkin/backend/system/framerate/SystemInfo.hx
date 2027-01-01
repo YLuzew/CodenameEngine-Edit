@@ -8,9 +8,8 @@ import funkin.backend.utils.native.HiddenProcess;
 import cpp.Float64;
 import cpp.UInt64;
 #end
-#if android
-import android.os.Build;
-import android.os.Build.VERSION;
+#if windows
+import funkin.backend.utils.native.Windows;
 #end
 #if linux
 import sys.io.File;
@@ -19,15 +18,6 @@ import sys.io.File;
 using StringTools;
 import funkin.backend.system.macros.StringMacro;
 
-#if cpp
-#if windows
-@:cppFileCode('#include <windows.h>')
-#elseif (mac || ios)
-@:cppFileCode('#include <mach-o/arch.h>')
-#else
-@:headerInclude('sys/utsname.h')
-#end
-#end
 class SystemInfo extends FramerateCategory {
 	public static var osInfo:String = "Unknown";
 	public static var gpuName:String = "Unknown";
@@ -77,26 +67,30 @@ class SystemInfo extends FramerateCategory {
 			if (osName != "")
 				osInfo = '${osName} ${osVersion}'.trim();
 		}
-		#elseif windows
-		var windowsCurrentVersionPath = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
-		var buildNumber = Std.parseInt(RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, "CurrentBuildNumber"));
-		var edition = RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, "ProductName");
-
-		var lcuKey = "WinREVersion"; // Last Cumulative Update Key On Older Windows Versions
-		if (buildNumber >= 22000) { // Windows 11 Initial Release Build Number
-			edition = edition.replace("Windows 10", "Windows 11");
-			lcuKey = "LCUVer"; // Last Cumulative Update Key On Windows 11
-		}
-
-		var lcuVersion = RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, lcuKey);
-
-		osInfo = edition;
-
-		if (lcuVersion != null && lcuVersion != "")
-			osInfo += ' ${lcuVersion}';
-		else if (lime.system.System.platformVersion != null && lime.system.System.platformVersion != "")
-			osInfo += ' ${lime.system.System.platformVersion}';
 		#else
+		#if windows
+		final buildNumber = Windows.getBuildNumber();
+
+		if (buildNumber >= 9200) {
+			final windowsCurrentVersionPath = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
+			var edition = RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, "ProductName");
+
+			var lcuKey = "WinREVersion"; // Last Cumulative Update Key On Older Windows Versions
+			if (buildNumber >= 22000) {
+				edition = edition.replace("Windows 10", "Windows 11");
+				lcuKey = "LCUVer";
+			}
+
+			final lcuVersion = RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, lcuKey);
+
+			osInfo = edition;
+			if (lcuVersion != null && lcuVersion != "")
+				osInfo += ' ${lcuVersion}';
+			else if (lime.system.System.platformVersion != null && lime.system.System.platformVersion != "")
+				osInfo += ' ${lime.system.System.platformVersion}';
+		}
+		else
+		#end
 		if (lime.system.System.platformLabel != null && lime.system.System.platformLabel != "" && lime.system.System.platformVersion != null && lime.system.System.platformVersion != "")
 			osInfo = '${lime.system.System.platformLabel.replace(lime.system.System.platformVersion, "").trim()} ${lime.system.System.platformVersion}';
 		else
@@ -105,8 +99,16 @@ class SystemInfo extends FramerateCategory {
 
 		try {
 			#if windows
-			cpuName = RegistryUtil.get(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "ProcessorNameString");
-			#elseif (mac || ios)
+			if (buildNumber >= 9200) {
+				cpuName = RegistryUtil.get(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "ProcessorNameString");
+			}
+			else {
+				var process = new HiddenProcess("wmic", ["cpu", "get", "name"]);
+				if (process.exitCode() != 0) throw 'Could not fetch CPU information';
+
+				cpuName = process.stdout.readAll().toString().trim().split("\n")[1].trim();
+			}
+			#elseif mac
 			var process = new HiddenProcess("sysctl -a | grep brand_string"); // Somehow this isn't able to use the args but it still works
 			if (process.exitCode() != 0) throw 'Could not fetch CPU information';
 
@@ -124,8 +126,6 @@ class SystemInfo extends FramerateCategory {
 					break;
 				}
 			}
-			#elseif android
-			cpuName = (VERSION.SDK_INT >= VERSION_CODES.S) ? Build.SOC_MODEL : Build.HARDWARE;
 			#end
 		} catch (e) {
 			Logs.error('Unable to grab CPU Name: $e');
@@ -208,8 +208,8 @@ class SystemInfo extends FramerateCategory {
 		visible = Options.fpsCounterSystem;
 	}
 
-	public override function __enterFrame(t:Int) {
-		if (alpha <= 0.05) return;
+	public override function __enterFrame(t:Float) {
+		if (alpha <= 0.05 || !visible) return;
 
 		var buf = new StringBuf();
 		buf.add(__formattedSysText);
@@ -220,48 +220,4 @@ class SystemInfo extends FramerateCategory {
 		this.text.text = _text;
 		super.__enterFrame(t);
 	}
-<<<<<<< HEAD
-
-	#if windows
-	@:functionCode('
-		SYSTEM_INFO osInfo;
-
-		GetSystemInfo(&osInfo);
-
-		switch(osInfo.wProcessorArchitecture)
-		{
-			case 9:
-				return ::String("x86_64");
-			case 5:
-				return ::String("ARM");
-			case 12:
-				return ::String("ARM64");
-			case 6:
-				return ::String("IA-64");
-			case 0:
-				return ::String("x86");
-			default:
-				return ::String("Unknown");
-		}
-	')
-	#elseif (mac || ios)
-	@:functionCode('
-		const NXArchInfo *archInfo = NXGetLocalArchInfo();
-		return ::String(archInfo == NULL ? "Unknown" : archInfo->name);
-	')
-	#elseif cpp
-	@:functionCode('
-		struct utsname osInfo{};
-		uname(&osInfo);
-		return ::String(osInfo.machine);
-	')
-	#end
-	@:noCompletion
-	private static function getCPUArch():String
-	{
-		return "Unknown";
-	}
 }
-=======
-}
->>>>>>> v1.1.0

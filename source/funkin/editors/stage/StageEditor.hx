@@ -62,12 +62,6 @@ class StageEditor extends UIState {
 	public var storedAngle:Float = 0;
 	public var angleOffset:Float = 0;
 
-	var _isPressed:Bool = false;
-    var _isJustPressed:Bool = false;
-    var _isJustReleased:Bool = false;
-    var _deltaX:Float = 0;
-    var _deltaY:Float = 0;
-
 	public var showCharacters:Bool = true;
 
 	public static inline var SPRITE_WINDOW_WIDTH:Int = 400;
@@ -231,7 +225,6 @@ class StageEditor extends UIState {
 
 		axisGizmo = new AxisGizmo();
 		axisGizmo.cameras = [gizmosCamera];
-		add(axisGizmo);
 
 		uiCamera = new FlxCamera();
 		uiCamera.bgColor = 0;
@@ -281,6 +274,7 @@ class StageEditor extends UIState {
 
 		add(topMenuSpr);
 		add(uiGroup);
+		add(axisGizmo);
 
 		if(Framerate.isLoaded) {
 			Framerate.fpsCounter.alpha = 0.4;
@@ -408,7 +402,9 @@ class StageEditor extends UIState {
 		char.extra.set(exID("lowMemory"), parent.name == "low-memory");
 
 		chars.push(char);
-		stage.applyCharStuff(char, charPos.name, 0);
+		// stage.applyCharStuff(char, charPos.name, 0); it can grab characterPoses[char.curCharacter] which is REALLY BAD SINCE I DESTROY THEM
+		charPos.prepareCharacter(char, 0);
+		insert(members.indexOf(charPos), char);
 		charMap[charName] = char;
 
 		remove(charPos, true);
@@ -436,54 +432,41 @@ class StageEditor extends UIState {
 	private var nextScroll:FlxPoint = FlxPoint.get(0,0);
 
 	public override function update(elapsed:Float) {
-        super.update(elapsed);
+		super.update(elapsed);
 
-        // --- INPUT ABSTRACTION ---
-        _isPressed = FlxG.mouse.pressed;
-        _isJustPressed = FlxG.mouse.justPressed;
-        _isJustReleased = FlxG.mouse.justReleased;
-        _deltaX = FlxG.mouse.deltaScreenX;
-        _deltaY = FlxG.mouse.deltaScreenY;
+		if (true) {
+			if(FlxG.keys.justPressed.ANY)
+				UIUtil.processShortcuts(topMenu);
+		}
 
-        FlxG.mouse.getWorldPosition(stageCamera, mousePoint);
+		//if (character != null)
+		//	characterPropertiresWindow.characterInfo.text = '${character.getNameList().length} Animations\nFlipped: ${character.flipX}\nSprite: ${character.sprite}\nAnim: ${character.getAnimName()}\nOffset: (${character.frameOffset.x}, ${character.frameOffset.y})';
 
-        if (controls.mobileC) {
-            var touchUtil = ScreenUtil.touch;
-            if (touchUtil.pressed) _isPressed = true;
-            if (touchUtil.justPressed) _isJustPressed = true;
-            if (touchUtil.justReleased) _isJustReleased = true;
+		currentCursor = ARROW;
 
-            var touchInst = touchUtil.instance;
-            if (touchInst != null) {
-                _deltaX = touchUtil.deltaScreenX;
-                _deltaY = touchUtil.deltaScreenY;
-                touchInst.getWorldPosition(stageCamera, mousePoint);
-            }
-        }
+		FlxG.mouse.getWorldPosition(stageCamera, mousePoint);
+		if ((!stageSpritesWindow.hovered && !stageSpritesWindow.dragging) && !topMenuSpr.hovered) {
+			if (FlxG.mouse.wheel != 0) {
+				zoom += 0.25 * FlxG.mouse.wheel;
+				updateZoom();
+			}
 
-        if (true) {
-            if(FlxG.keys.justPressed.ANY)
-                UIUtil.processShortcuts(topMenu);
-        }
+			var prevMode = mouseMode;
 
-        currentCursor = ARROW;
+			// TODO: make this work with multiple selections
+			if(selection.length == 1) {
+				for(sprite in selection) {
+					if(sprite is FunkinSprite) {
+						handleSelection(cast sprite);
+					}
+				}
+			}
 
-        if ((!stageSpritesWindow.hovered && !stageSpritesWindow.dragging) && !topMenuSpr.hovered) {
-            var wheelDelta:Float = FlxG.mouse.wheel;
-            
-            if (controls.mobileC) {
-                var pDelta = ScreenUtil.touch.pinchDelta;
-                if (pDelta != 0) {
-                    wheelDelta = pDelta * 0.02; 
-                }
-            }
+			//if (FlxG.mouse.justReleasedRight) {
+			//	closeCurrentContextMenu();
+			//	openContextMenu(topMenu[2].childs);
+			//}
 
-<<<<<<< HEAD
-            if (wheelDelta != 0) {
-                zoom += 0.25 * wheelDelta;
-                updateZoom();
-            }
-=======
 			if (mouseMode == NONE && prevMode == NONE) {
 				if (FlxG.mouse.pressed) {
 					var x = FlxG.mouse.deltaViewX;
@@ -492,55 +475,39 @@ class StageEditor extends UIState {
 					nextScroll.set(nextScroll.x - x, nextScroll.y - y);
 					currentCursor = HAND;
 				}
->>>>>>> v1.1.0
 
-            var prevMode = mouseMode;
+				if (FlxG.mouse.justReleased) {
+					if (Math.abs(movedTillRel.x) < 16 && Math.abs(movedTillRel.y) < 16) {
+						var point = FlxG.mouse.getWorldPosition(stageCamera, _point);
+						var sprites = getRealSprites();
+						for (i in 0...sprites.length) {
+							var sprite = sprites[sprites.length - i - 1];
+							//if(sprite.animateAtlas != null) continue;
 
-            if(selection.length == 1) {
-                for(sprite in selection) {
-                    if(sprite is FunkinSprite) {
-                        handleSelection(cast sprite);
-                    }
-                }
-            }
+							calcSpriteBounds(sprite);
+							//trace("Sprite: " + sprite);
+							//trace("Sprite bounds: " + sprite.extra.get(exID("bounds")));
+							if (cast(sprite.extra.get(exID("bounds")), FlxRect).containsPoint(point)) {
+								selectSprite(sprite); break;
+							}
+						}
+					}
+					movedTillRel.set();
+				}
+			}
+		}/* else if (!FlxG.mouse.pressed)
+			currentCursor = ARROW;*/
 
-            if (mouseMode == NONE && prevMode == NONE) {
-                var isPinching = controls.mobileC && ScreenUtil.touch.activeTouchesCount >= 2;
-                
-                if (_isPressed && !isPinching) { 
-                    movedTillRel.x += _deltaX; movedTillRel.y += _deltaY; 
-                    nextScroll.set(nextScroll.x - _deltaX, nextScroll.y - _deltaY);
-                    currentCursor = HAND;
-                }
+		stageCamera.scroll.set(
+			lerp(stageCamera.scroll.x, nextScroll.x, 0.35),
+			lerp(stageCamera.scroll.y, nextScroll.y, 0.35)
+		);
 
-                if (_isJustReleased) {
-                    if (Math.abs(movedTillRel.x) < 16 && Math.abs(movedTillRel.y) < 16) {
-                        var point = mousePoint;
-                        var sprites = getRealSprites();
-                        for (i in 0...sprites.length) {
-                            var sprite = sprites[sprites.length - i - 1];
+		stageCamera.zoom = lerp(stageCamera.zoom, __camZoom, 0.125);
 
-                            calcSpriteBounds(sprite);
-                            if (cast(sprite.extra.get(exID("bounds")), FlxRect).containsPoint(point)) {
-                                selectSprite(sprite); break;
-                            }
-                        }
-                    }
-                    movedTillRel.set();
-                }
-            }
-        }
-
-        stageCamera.scroll.set(
-            lerp(stageCamera.scroll.x, nextScroll.x, 0.35),
-            lerp(stageCamera.scroll.y, nextScroll.y, 0.35)
-        );
-
-        stageCamera.zoom = lerp(stageCamera.zoom, __camZoom, 0.125);
-
-        WindowUtils.prefix = undos.unsaved ? "* " : "";
-        SaveWarning.showWarning = undos.unsaved;
-    }
+		WindowUtils.prefix = undos.unsaved ? "* " : "";
+		SaveWarning.showWarning = undos.unsaved;
+	}
 
 	// TOP MENU OPTIONS
 	#if REGION
@@ -625,14 +592,12 @@ class StageEditor extends UIState {
 		stage.stageXML.x.addChild(node.x);
 		node.att.name = "character_" + stageSpritesWindow.buttons.members.length;
 
-		var char = new Character(0,0, "bf", false, true);
+		var char = new Character(0,0, Flags.DEFAULT_OPPONENT, false, true);
 		char.name = node.att.name;
 		char.debugMode = true;
-		// Play first anim, and make it the last frame
+		// Play first anim, and make it the last frame by reversing and stopping
 		var animToPlay = char.getAnimOrder()[0];
-		char.playAnim(animToPlay, true, NONE);
-		var lastIndx = char.animation.curAnim.numFrames - 1;
-		char.playAnim(animToPlay, true, NONE, false, lastIndx);
+		char.playAnim(animToPlay, true, NONE, true, 0);
 		char.stopAnimation();
 
 		// Add it to the stage
@@ -1096,120 +1061,126 @@ class StageEditor extends UIState {
 	}
 
 	function handleSelection(sprite:FunkinSprite) {
-        if(!sprite.extra.exists(exID("buttonBoxes"))) return;
-        var buttonBoxes:Array<FlxPoint> = cast sprite.extra.get(exID("buttonBoxes"));
+		if(!sprite.extra.exists(exID("buttonBoxes"))) return;
+		var buttonBoxes:Array<FlxPoint> = cast sprite.extra.get(exID("buttonBoxes"));
 
-        dotCheckSize = DrawUtil.dot.frameWidth / 0.7/stageCamera.zoom; 
+		dotCheckSize = DrawUtil.dot.frameWidth / 0.7/stageCamera.zoom; // basically adjust it to the zoom.
 
-        var prevMode = mouseMode;
-        if(_isJustPressed) { // Swapped
-            for (i in StageEditorMouseMode.SKEW_TOP...(StageEditorMouseMode.SKEW_BOTTOM + 1)) {
-                var cappedI1 = CoolUtil.maxInt(i - StageEditorMouseMode.SKEW_TOP - 1, 0);
-                var cappedI2 = CoolUtil.minInt(i - StageEditorMouseMode.SKEW_TOP + 1, 3);
-                var point1 = buttonBoxes[cappedI1];
-                var point2 = buttonBoxes[cappedI2];
-                if (checkLine(point1, point2, point2.x - point1.x, point2.y - point1.y)) {
-                    mousePoint.copyTo(clickPoint);
-                    storedPos.set(sprite.x, sprite.y);
-                    storedSkew.copyFrom(sprite.skew);
-                    storedScale.copyFrom(sprite.scale);
-                    storedAngle = sprite.angle;
-                    mouseMode = i;
-                }
-            }
+		var prevMode = mouseMode;
+		if(FlxG.mouse.justPressed) {
+			for (i in StageEditorMouseMode.SKEW_TOP...(StageEditorMouseMode.SKEW_BOTTOM + 1)) {
+				var cappedI1 = CoolUtil.maxInt(i - StageEditorMouseMode.SKEW_TOP - 1, 0);
+				var cappedI2 = CoolUtil.minInt(i - StageEditorMouseMode.SKEW_TOP + 1, 3);
+				var point1 = buttonBoxes[cappedI1];
+				var point2 = buttonBoxes[cappedI2];
+				if (checkLine(point1, point2, point2.x - point1.x, point2.y - point1.y)) {
+					mousePoint.copyTo(clickPoint);
+					storedPos.set(sprite.x, sprite.y);
+					storedSkew.copyFrom(sprite.skew);
+					storedScale.copyFrom(sprite.scale);
+					storedAngle = sprite.angle;
+					mouseMode = i;
+				}
+			}
 
-            for(i=>edge in edges) {
-                if(checkDot(buttonBoxes[i])) {
-                    mouseMode = switch(edge) {
-                        case TOP_LEFT: SCALE_TOP_LEFT;
-                        case TOP_MIDDLE: SCALE_TOP;
-                        case TOP_RIGHT: SCALE_TOP_RIGHT;
-                        case MIDDLE_LEFT: SCALE_LEFT;
-                        case MIDDLE_RIGHT: SCALE_RIGHT;
-                        case BOTTOM_LEFT: SCALE_BOTTOM_LEFT;
-                        case BOTTOM_MIDDLE: SCALE_BOTTOM;
-                        case BOTTOM_RIGHT: SCALE_BOTTOM_RIGHT;
-                        case CENTER_CIRCLE: MOVE_CENTER;
-                        case ROTATE_CIRCLE:
-                            angleOffset = 90;
-                            ROTATE;
-                        case ROTATE_CORNER:
-                            angleOffset = Math.atan(sprite.height / sprite.width) * FlxAngle.TO_DEG;
-                            ROTATE;
-                        default: NONE;
-                    }
-                    Logs.trace("Clicked Dot: " + mouseMode.toString());
-                    mousePoint.copyTo(clickPoint);
-                    storedPos.set(sprite.x, sprite.y);
-                    storedSkew.set(sprite.skew.x, sprite.skew.y);
-                    storedScale.copyFrom(sprite.scale);
-                    storedAngle = sprite.angle;
-                }
-                
-                if(mouseMode == MOVE_CENTER){
-                    trace(mouseMode);
-                    storedPos.set(sprite.x, sprite.y);
-                }
-            }
-        }
-        for(i=>edge in edges) {
-            if(checkDot(buttonBoxes[i])) {
-                currentCursor = switch(edge) {
-                    case TOP_LEFT: RESIZE_TL;
-                    case TOP_MIDDLE: RESIZE_T;
-                    case TOP_RIGHT: RESIZE_TR;
-                    case MIDDLE_LEFT: RESIZE_L;
-                    case CENTER_CIRCLE: 
-                        #if (mac) _isPressed ? DRAG : DRAG_OPEN 
-                        #elseif (linux) _isPressed ? DRAG : CLICK 
-                        #else MOVE #end;
-                    case MIDDLE_RIGHT: RESIZE_R;
-                    case BOTTOM_LEFT: RESIZE_BL;
-                    case BOTTOM_MIDDLE: RESIZE_B;
-                    case BOTTOM_RIGHT: RESIZE_BR;
+			for(i=>edge in edges) {
+				if(checkDot(buttonBoxes[i])) {
+					mouseMode = switch(edge) {
+						case TOP_LEFT: SCALE_TOP_LEFT;
+						case TOP_MIDDLE: SCALE_TOP;
+						case TOP_RIGHT: SCALE_TOP_RIGHT;
+						case MIDDLE_LEFT: SCALE_LEFT;
+						case MIDDLE_RIGHT: SCALE_RIGHT;
+						case BOTTOM_LEFT: SCALE_BOTTOM_LEFT;
+						case BOTTOM_MIDDLE: SCALE_BOTTOM;
+						case BOTTOM_RIGHT: SCALE_BOTTOM_RIGHT;
+						case CENTER_CIRCLE: MOVE_CENTER;
+						case ROTATE_CIRCLE:
+							angleOffset = 90;
+							ROTATE;
+						case ROTATE_CORNER:
+							angleOffset = Math.atan(sprite.height / sprite.width) * FlxAngle.TO_DEG;
+							ROTATE;
+						default: NONE;
+					}
+					Logs.trace("Clicked Dot: " + mouseMode.toString());
+					mousePoint.copyTo(clickPoint);
+					storedPos.set(sprite.x, sprite.y);
+					storedSkew.set(sprite.skew.x, sprite.skew.y);
+					storedScale.copyFrom(sprite.scale);
+					storedAngle = sprite.angle;
+				}
+				
+				if(mouseMode == MOVE_CENTER){
+					trace(mouseMode);
+					storedPos.set(sprite.x, sprite.y);
+				}
+			}
+		}
+		for(i=>edge in edges) {
+			if(checkDot(buttonBoxes[i])) {
+				// TODO: make it show both sided arrows when resizing, unless its at minimum size then show only one
+				// TODO: make this rotate with the sprite
+				currentCursor = switch(edge) {
+					// RESIZE_NESW; //RESIZE_NS; //RESIZE_NWSE; //RESIZE_WE;
+					case TOP_LEFT: RESIZE_TL;
+					case TOP_MIDDLE: RESIZE_T;
+					case TOP_RIGHT: RESIZE_TR;
+					case MIDDLE_LEFT: RESIZE_L;
+					case CENTER_CIRCLE: 
+						#if (mac) FlxG.mouse.pressed ? DRAG : DRAG_OPEN 
+						#elseif (linux) FlxG.mouse.pressed ? DRAG : CLICK 
+						#else MOVE #end;
+					case MIDDLE_RIGHT: RESIZE_R;
+					case BOTTOM_LEFT: RESIZE_BL;
+					case BOTTOM_MIDDLE: RESIZE_B;
+					case BOTTOM_RIGHT: RESIZE_BR;
+					//case TOP_LEFT | BOTTOM_RIGHT: MouseCursor.RESIZE_NWSE;
+					//case TOP_MIDDLE | BOTTOM_MIDDLE: MouseCursor.RESIZE_NS;
+					//case TOP_RIGHT | BOTTOM_LEFT: MouseCursor.RESIZE_NESW;
+					//case MIDDLE_LEFT | MIDDLE_RIGHT: MouseCursor.RESIZE_WE;
 
-                    case ROTATE_CIRCLE | ROTATE_CORNER: _isPressed ? DRAG : #if mac DRAG_OPEN #else CLICK #end;
-                    default: ARROW;
-                }
-                break;
-            }
-        }
+					case ROTATE_CIRCLE | ROTATE_CORNER: FlxG.mouse.pressed ? DRAG : #if mac DRAG_OPEN #else CLICK #end;
+					default: ARROW;
+				}
+				break;
+			}
+		}
 
-        mouseMode = (_isJustReleased) ? NONE : mouseMode;
-
+		mouseMode = (FlxG.mouse.justReleased) ? NONE : mouseMode;
 		if (prevMode != mouseMode)
 			call("mouseModeChanged", [sprite]);
+		
+		if (prevMode == NONE && mouseMode == NONE) return;
 
-        if (prevMode == NONE && mouseMode == NONE) return;
-
-        if (prevMode != NONE && mouseMode == NONE) {
+		if (prevMode != NONE && mouseMode == NONE) {
 			storeSpriteTransform(sprite);
-            undos.addToUndo(CTransform(sprite, {
-                x: storedPos.x,
-                y: storedPos.y,
-                scaleX: storedScale.x,
-                scaleY: storedScale.y,
-                skewX: storedSkew.x,
-                skewY: storedSkew.y,
-                angle: storedAngle
-            }, {
-                x: sprite.x,
-                y: sprite.y,
-                scaleX: sprite.scale.x,
-                scaleY: sprite.scale.y,
-                skewX: sprite.skew.x,
-                skewY: sprite.skew.y,
-                angle: sprite.angle
-            }));
-        }
+			undos.addToUndo(CTransform(sprite, {
+				x: storedPos.x,
+				y: storedPos.y,
+				scaleX: storedScale.x,
+				scaleY: storedScale.y,
+				skewX: storedSkew.x,
+				skewY: storedSkew.y,
+				angle: storedAngle
+			}, {
+				x: sprite.x,
+				y: sprite.y,
+				scaleX: sprite.scale.x,
+				scaleY: sprite.scale.y,
+				skewX: sprite.skew.x,
+				skewY: sprite.skew.y,
+				angle: sprite.angle
+			}));
+		}
 
-        if(mouseMode == NONE) return;
+		if(mouseMode == NONE) return;
 
-        var relative = clickPoint.subtractNew(mousePoint);
-        call(mouseMode.toString(), [sprite, relative]);
-        cast(sprite.extra.get(exID("button")), StageElementButton).updateInfo();
-        relative.put();
-    }
+		var relative = clickPoint.subtractNew(mousePoint);
+		call(mouseMode.toString(), [sprite, relative]);
+		cast(sprite.extra.get(exID("button")), StageElementButton).updateInfo();
+		relative.put();
+	}
 
 	public static var dotCheckSize:Float = 53;
 

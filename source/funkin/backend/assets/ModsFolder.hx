@@ -12,11 +12,7 @@ import openfl.utils.AssetManifest;
 
 using StringTools;
 #if MOD_SUPPORT
-#if sys
 import sys.FileSystem;
-#elseif js
-import js.html.FileSystem;
-#end
 #end
 
 
@@ -33,11 +29,11 @@ class ModsFolder {
 	/**
 	 * Path to the `mods` folder.
 	 */
-	public static var modsPath:String = #if mobile MobileUtil.getDirectory() + #else Sys.getCwd() + #end "mods/";
+	public static var modsPath:String = "./mods/";
 	/**
 	 * Path to the `addons` folder.
 	 */
-	public static var addonsPath:String = #if mobile MobileUtil.getDirectory() + #else Sys.getCwd() + #end "addons/";
+	public static var addonsPath:String = "./addons/";
 
 	/**
 	 * If accessing a file as assets/data/global/LIB_mymod.hx should redirect to mymod:assets/data/global.hx
@@ -55,17 +51,8 @@ class ModsFolder {
 	 * Initializes `mods` folder.
 	 */
 	public static function init() {
-<<<<<<< HEAD
-		if (!FileSystem.exists(modsPath)) FileSystem.createDirectory(modsPath);
-		if (!FileSystem.exists(addonsPath)) FileSystem.createDirectory(addonsPath);
-
-		if(!getModsList().contains(Options.lastLoadedMod)) {
-			if(Options.lastLoadedMod != null)
-				Logs.warn("Mod \"" + Options.lastLoadedMod + "\" not found in mods list, switching to base game!");
-=======
 		if (!getModsList().contains(Options.lastLoadedMod)) {
 			if (Options.lastLoadedMod != null) Logs.warn("Mod \"" + Options.lastLoadedMod + "\" not found in mods list, switching to base game!");
->>>>>>> v1.1.0
 			Options.lastLoadedMod = null;
 		}
 	}
@@ -117,9 +104,35 @@ class ModsFolder {
 		#end
 	}
 
+	public static function getModConfig(mod:String):Map<String, Map<String, String>> {
+		for (ext in Flags.ALLOWED_ZIP_EXTENSIONS) {
+			var path = modsPath + mod + "." + ext;
+			if (!FileSystem.exists(path))
+				continue;
+
+			var zip = new SysZip(path);
+			for (entry in zip.entries) {
+				if (entry.fileName.toLowerCase() == "data/config/modpack.ini") {
+					var bytes = zip.unzipEntry(entry);
+					return IniUtil.parseString(bytes.getString(0, bytes.length));
+				}
+			}
+			break; // theoretically once it finds a zip mod, it'll stop even if there's no config
+		}
+
+		var filePath = modsPath + mod + "/data/config/modpack.ini";
+		if (FileSystem.exists(filePath))
+			return IniUtil.parseString(sys.io.File.getContent(filePath));
+
+		return [];
+	}
+
 	public static function getModsList(?sortingOptions:ModSortingOptions):Array<String> {
 		var mods:Array<String> = [];
 		#if MOD_SUPPORT
+		// Mods directory does not exist yet, create it
+		if (!FileSystem.exists(modsPath)) FileSystem.createDirectory(modsPath);
+		
 		final modsList:Array<String> = FileSystem.readDirectory(modsPath);
 
 		if (modsList == null || modsList.length <= 0) return mods;
@@ -128,7 +141,7 @@ class ModsFolder {
 			if (FileSystem.isDirectory(modsPath + modFolder)) mods.push(modFolder);
 			else if (Flags.ALLOWED_ZIP_EXTENSIONS.contains(Path.extension(modFolder))) mods.push(Path.withoutExtension(modFolder));
 		}
-
+		
 		if (sortingOptions != null) {
 		    var sortForge:StringBuf = new StringBuf();
 			for (i in mods) {

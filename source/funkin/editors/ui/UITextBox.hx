@@ -117,15 +117,9 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		framesOffset = (selected ? 18 : (hovered ? 9 : 0));
 		@:privateAccess {
 			if (selected) {
-<<<<<<< HEAD
-				FlxG.stage.window.textInputEnabled = true;
-				__wasFocused = true;
-				caretSpr.alpha = (FlxG.game.ticks % 666) >= 333 ? 1 : 0;
-=======
 				if (!__wasFocused) {
 					FlxG.stage.window.textInputEnabled = true;
 					__wasFocused = true;
->>>>>>> v1.1.0
 
 					// if a state changes the text,clear the histroy
 					if(label.text != __textBefore) {
@@ -145,13 +139,10 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				caretSpr.follow(this, 4 + caretRect.x, off + caretRect.y);
 			} else {
 				if (__wasFocused) {
-<<<<<<< HEAD
-=======
 					// dont disable typing if another text box took focus
 					if(!(UIState.state.currentFocus is UITextBox)) {
 						FlxG.stage.window.textInputEnabled = false;
 					}
->>>>>>> v1.1.0
 					__wasFocused = false;
 					__anchor = -1;
 					__lastCaretActivityMs = -1000;

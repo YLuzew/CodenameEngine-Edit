@@ -4,45 +4,22 @@ import funkin.options.PlayerSettings;
 import flixel.input.keyboard.FlxKey;
 import flixel.FlxGame;
 import flixel.FlxG;
+import funkin.backend.system.modules.CrashHandler;
 import openfl.events.KeyboardEvent;
+import openfl.events.Event;
 
 class FunkinGame extends FlxGame {
 	var skipNextTickUpdate:Bool = false;
+	var manualPause:Bool = false; //fake autopause
 
-<<<<<<< HEAD
-	#if desktop
-	var fullscreenListener:KeyboardEvent->Void;
-
-	override function create(_):Void {
-		super.create(_);
-
-		if (stage == null) return;
-
-		// In the future, make it so any keybinds are able to toggle fullscreen instead of just F11
-		stage.addEventListener(KeyboardEvent.KEY_DOWN, function(e:KeyboardEvent) {
-			if (e.keyCode == 122) {
-				FlxG.fullscreen = !FlxG.fullscreen;
-			}
-		});
-	}
-	#end
-=======
->>>>>>> v1.1.0
 	public override function switchState() {
 		super.switchState();
 		// draw once to put all images in gpu then put the last update time to now to prevent lag spikes or whatever
 		draw();
-		_total = ticks = getTicks();
+		ticks = getTicks();
 		skipNextTickUpdate = true;
 	}
 
-<<<<<<< HEAD
-	public override function onEnterFrame(t) {
-		if (skipNextTickUpdate != (skipNextTickUpdate = false)) _total = ticks = getTicks();
-		super.onEnterFrame(t);
-	}
-}
-=======
 	var __skipNextFullscreenToggle:Bool = false;
 	override function __enterFrame(deltaTime:Float) {
 		// The state that threw must not update again, or it throws on every frame.
@@ -105,4 +82,3 @@ class FunkinGame extends FlxGame {
 		FlxG.autoPause = prevAutoPause;
 	}
 }
->>>>>>> v1.1.0

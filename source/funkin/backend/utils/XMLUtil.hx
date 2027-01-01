@@ -15,6 +15,8 @@ import funkin.backend.scripting.ScriptPack;
 import flixel.util.typeLimit.OneOfTwo;
 import funkin.backend.system.interfaces.IOffsetCompatible;
 import haxe.xml.Access;
+import flixel.graphics.frames.FlxFramesCollection;
+import flixel.graphics.frames.FlxAtlasFrames;
 import animate.FlxAnimateFrames;
 
 using StringTools;
@@ -112,8 +114,6 @@ final class XMLUtil {
 
 
 	/**
-<<<<<<< HEAD
-=======
 	 * Loads multiple sheets into 1 sprite,
 	 * @param spr The sprite
 	 * @param node The XML node
@@ -165,7 +165,6 @@ final class XMLUtil {
 	}
 
 	/**
->>>>>>> v1.1.0
 	 * Sets the properties of a sprite based on a XML node.
 	 * @param spr The sprite
 	 * @param node The XML node
@@ -177,9 +176,9 @@ final class XMLUtil {
 
 		spr.name = node.getAtt("name");
 		spr.antialiasing = true;
-		if (loadGraphic)
-			spr.loadSprite(Paths.image('$parentFolder${node.getAtt("sprite").getDefault(spr.name)}', null, true));
-
+		if (loadGraphic) {
+			appendSpriteSheetsFromXML(spr, node, parentFolder);
+		}
 		spr.spriteAnimType = defaultAnimType;
 		if (node.has.type) {
 			spr.spriteAnimType = XMLAnimType.fromString(node.att.type, spr.spriteAnimType);
@@ -255,6 +254,9 @@ final class XMLUtil {
 
 		if (node.has.zoomfactor)
 			spr.zoomFactor = Std.parseFloat(node.getAtt("zoomfactor")).getDefaultFloat(spr.zoomFactor);
+
+		if (node.has.anglefactor)
+			spr.angleFactor = Std.parseFloat(node.getAtt("anglefactor")).getDefaultFloat(spr.angleFactor);
 
 		if (node.has.alpha)
 			spr.alpha = Std.parseFloat(node.getAtt("alpha")).getDefaultFloat(spr.alpha);
@@ -341,6 +343,7 @@ final class XMLUtil {
 		if (anim.has.forced) animData.forced = anim.att.forced == "true";
 		if (anim.has.indices) animData.indices = CoolUtil.parseNumberRange(anim.att.indices);
 		if (anim.has.label) animData.label = anim.att.label == "true";
+		if (anim.has.isAnimate) animData.isAnimate = anim.att.isAnimate == "true";
 
 		return animData;
 	}
@@ -367,11 +370,17 @@ final class XMLUtil {
 		if (animData.name != null) {
 			if (animData.fps <= 0 #if web || animData.fps == null #end) animData.fps = 24;
 
-			if (sprite.frames is FlxAnimateFrames) {
+			var checkForSparrow = true;
+
+			if ((sprite.frames is FlxAnimateFrames) == (animData.isAnimate ?? true)) {
 				if(animData.anim == null)
 					return MISSING_PROPERTY;
 
-				var animateAnim = cast(sprite, FunkinSprite).anim;
+				var funkSpr = cast(sprite, FunkinSprite);
+
+				var animateAnim = funkSpr.anim;
+
+				checkForSparrow = false;
 
 				if (animData.label) {
 					if (animData.indices != null && animData.indices.length > 0)
@@ -379,12 +388,17 @@ final class XMLUtil {
 					else
 						animateAnim.addByFrameLabel(animData.name, animData.anim, animData.fps, animData.loop);
 				} else {
-					if (animData.indices != null && animData.indices.length > 0)
-						animateAnim.addBySymbolIndices(animData.name, animData.anim, animData.indices, animData.fps, animData.loop);
-					else
-						animateAnim.addBySymbol(animData.name, animData.anim, animData.fps, animData.loop);
+					if(funkSpr.library.getSymbol(animData.anim) != null){
+						if (animData.indices != null && animData.indices.length > 0)
+							animateAnim.addBySymbolIndices(animData.name, animData.anim, animData.indices, animData.fps, animData.loop);
+						else
+							animateAnim.addBySymbol(animData.name, animData.anim, animData.fps, animData.loop);
+					} else
+						checkForSparrow = true;
 				}
-			} else {
+			} 
+			
+			if(checkForSparrow){
 				if (animData.indices != null && animData.indices.length > 0) {
 					if (animData.anim == null)
 						sprite.animation.add(animData.name, animData.indices, animData.fps, animData.loop);
@@ -541,6 +555,7 @@ typedef AnimData = {
 	var animType:XMLAnimType;
 	var label:Bool;
 	var ?forced:Bool;
+	var ?isAnimate:Bool;
 }
 
 typedef BeatAnim = {
