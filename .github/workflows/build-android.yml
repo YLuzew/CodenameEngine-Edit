@@ -84,8 +84,6 @@ jobs:
             ~/haxelib/
             export/release/android/haxe/
             export/release/android/obj/
-          restore-keys: |
-            cache-build-android-
 
       - name: 装依赖
         # 与官方一致：不传 --lib。Setup.hx 里 #if desktop 在 Linux 为真、走 libs.xml，
