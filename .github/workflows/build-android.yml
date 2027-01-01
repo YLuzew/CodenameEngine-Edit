@@ -106,13 +106,13 @@ jobs:
       - name: 补 lime ndll（git 版不带 ndll，用官方 release 的）
         run: |
           curl -sL -o /tmp/lime.zip https://github.com/CodenameCrew/cne-lime/releases/download/cne-7320e93/release.zip
-          # haxelib setup 到 ~/haxelib，lime 装在那边的 lime/git；本地 .haxelib 也覆盖一份
-          for D in "$HOME/haxelib/lime/git" ".haxelib/lime/git"; do
-            rm -rf "$D"
-            mkdir -p "$D"
-            unzip -qo /tmp/lime.zip -d "$D"
-          done
-          ls "$HOME/haxelib/lime/git/ndll/Linux64/" | head -3
+          # 直接用 haxelib 自己查出来的 lime 路径覆盖，别猜目录
+          LIME_PATH=$(haxelib path lime | head -1 | sed 's#/src/.*##')
+          echo "lime path: $LIME_PATH"
+          rm -rf "$LIME_PATH"
+          mkdir -p "$LIME_PATH"
+          unzip -qo /tmp/lime.zip -d "$LIME_PATH"
+          ls "$LIME_PATH/ndll/Linux64/" | head -3
           ls .haxelib/lime/git/ndll/Linux64/ | head
 
       - name: 配置 lime
