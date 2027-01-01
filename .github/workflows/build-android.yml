@@ -68,6 +68,15 @@ jobs:
           neko -version || true
           echo "haxe=$(which haxe)  haxelib=$(which haxelib)"
 
+      - name: 系统包（构建 lime 用，照官方 linux.yml）
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq \
+            libegl1-mesa-dev libgl1-mesa-dev libibus-1.0-dev libdbus-1-dev libdecor-0-dev libudev-dev libgbm-dev libdrm-dev \
+            libpng-dev libturbojpeg-dev libvorbis-dev libopenal-dev libsdl2-dev libglu1-mesa-dev libmbedtls-dev libuv1-dev libsqlite3-dev \
+            libx11-dev libxext-dev libxfixes-dev libxi-dev libxinerama-dev libxkbcommon-dev libxcursor-dev libxrandr-dev libxss-dev libxt-dev libxtst-dev libxv-dev libxxf86vm-dev \
+            libpulse-dev libasound2-dev libpipewire-0.3-dev libwayland-dev wayland-protocols libvlc-dev libvlccore-dev
+
       - name: Android NDK r25c
         id: setup-ndk
         uses: nttld/setup-ndk@main
@@ -92,7 +101,7 @@ jobs:
         run: |
           rm -rf ~/.haxelib
           haxelib setup ~/haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si
 
       - name: 配置 lime
         run: |
