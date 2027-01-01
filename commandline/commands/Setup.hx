@@ -156,7 +156,8 @@ class Setup {
 		final defines = args.args.copy();
 		defines.push(platform);
 		defines.push("true");
-		if (args.args.length == 0) defines.push("all");
+		// [Y-E] --no-lime-rebuild 时只装库（update），不触发 all 的重建
+		if (args.args.length == 0) defines.push(args.existsOption("no-lime-rebuild") ? "update" : "all");
 		if (args.existsOption("no-lime-rebuild")) defines.push("no-lime-rebuild");
 
 		function parse(libNode:Access) {

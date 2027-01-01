@@ -101,7 +101,13 @@ jobs:
         run: |
           rm -rf ~/.haxelib
           haxelib setup ~/haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild
+
+      - name: 补 lime ndll（git 版不带 ndll，用官方 release 的）
+        run: |
+          curl -sL -o /tmp/lime.zip https://github.com/CodenameCrew/cne-lime/releases/download/cne-7320e93/release.zip
+          unzip -qo /tmp/lime.zip 'ndll/*' -d .haxelib/lime/git/
+          ls .haxelib/lime/git/ndll/Linux64/ | head
 
       - name: 配置 lime
         run: |
