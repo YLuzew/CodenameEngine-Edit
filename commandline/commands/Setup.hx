@@ -158,7 +158,7 @@ class Setup {
 		defines.push("true");
 		// [Y-E] 传了 --no-lime-rebuild 时不要自动加 all（否则会触发 lime 重建，
 		// 在没装 wayland-scanner 的 CI 上直接挂）
-		if (args.args.length == 0 && !args.existsOption("no-lime-rebuild")) defines.push("all");
+		if (args.args.length == 0) defines.push(args.existsOption("no-lime-rebuild") ? "update" : "all");
 		if (args.existsOption("no-lime-rebuild")) defines.push("no-lime-rebuild");
 
 		function parse(libNode:Access) {
