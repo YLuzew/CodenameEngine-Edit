@@ -106,7 +106,8 @@ jobs:
       - name: 补 lime ndll（git 版不带 ndll，用官方 release 的）
         run: |
           curl -sL -o /tmp/lime.zip https://github.com/CodenameCrew/cne-lime/releases/download/cne-7320e93/release.zip
-          unzip -qo /tmp/lime.zip -d .haxelib/lime/git/   # 全量覆盖：src/ndll/templates 同一版本，避免 ndll 与源码不匹配
+          rm -rf .haxelib/lime/git
+          unzip -qo /tmp/lime.zip -d .haxelib/lime/git   # 用 release 的整份 lime（src 与 ndll 同版本）
           ls .haxelib/lime/git/ndll/Linux64/ | head
 
       - name: 配置 lime
