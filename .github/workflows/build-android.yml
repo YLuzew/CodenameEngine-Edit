@@ -77,7 +77,7 @@ jobs:
       - name: 缓存
         uses: actions/cache@v4
         with:
-          key: cache-build-android-${{ hashFiles('building/libs-mobile.xml','project.xml') }}
+          key: cache-build-android-${{ hashFiles('building/libs.xml','building/libs-mobile.xml','project.xml') }}
           path: |
             ~/.gradle
             .haxelib/
@@ -103,15 +103,6 @@ jobs:
           haxelib run lime config ANDROID_NDK_ROOT $ANDROID_NDK_HOME
           haxelib run lime config JAVA_HOME $JAVA_HOME_17_X64
           haxelib run lime config ANDROID_SETUP true
-
-      - name: 修 haxelib 指向 git 版
-        run: |
-          haxelib set lime git
-          haxelib set hxcpp git
-          haxelib set flixel git
-          haxelib set flixel-addons git
-          haxelib set flixel-animate git
-          haxelib set hxdiscord_rpc git
 
       - name: 编译
         run: |
