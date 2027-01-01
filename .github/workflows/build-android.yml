@@ -107,7 +107,7 @@ jobs:
         run: |
           curl -sL -o /tmp/lime.zip https://github.com/CodenameCrew/cne-lime/releases/download/cne-7320e93/release.zip
           # 直接用 haxelib 自己查出来的 lime 路径覆盖，别猜目录
-          LIME_PATH=$(haxelib path lime | head -1 | sed 's#/src/.*##')
+          LIME_PATH=$(haxelib path lime | tr ' ' '\n' | grep '/src' | head -1 | sed 's#/src$##')
           echo "lime path: $LIME_PATH"
           rm -rf "$LIME_PATH"
           mkdir -p "$LIME_PATH"
