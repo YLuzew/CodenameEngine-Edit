@@ -113,6 +113,9 @@ jobs:
           unzip -qo /tmp/lime.zip -d "$LIME_PATH"
           cp -r "$LIME_PATH/ndll/Linux64" "$LIME_PATH/ndll/Linux"
           ls "$LIME_PATH/ndll/Linux64/" | head -3
+          echo "--- ldd ---"
+          ldd "$LIME_PATH/ndll/Linux64/lime.ndll" 2>&1 | grep -i "not found" || echo "all libs found"
+          ldd "$LIME_PATH/ndll/Linux64/lime.ndll" 2>&1 | head -20
 
       - name: 配置 lime
         run: |
