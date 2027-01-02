@@ -101,7 +101,18 @@ jobs:
         run: |
           rm -rf ~/.haxelib
           haxelib setup ~/haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild
+
+      - name: 补 lime（整份 release：src + ndll 同版本，跳过 rebuild）
+        run: |
+          curl -sL -o /tmp/lime.zip https://github.com/CodenameCrew/cne-lime/releases/download/cne-7320e93/release.zip
+          LIME_PATH=$(haxelib path lime | tr ' ' '\n' | grep '/src' | head -1 | sed 's#/src$##')
+          echo "lime path: $LIME_PATH"
+          rm -rf "$LIME_PATH"
+          mkdir -p "$LIME_PATH"
+          unzip -qo /tmp/lime.zip -d "$LIME_PATH"
+          cp -r "$LIME_PATH/ndll/Linux64" "$LIME_PATH/ndll/Linux"
+          ls "$LIME_PATH/ndll/Linux64/" | head -3
 
       - name: 配置 lime
         run: |
